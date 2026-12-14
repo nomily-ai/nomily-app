@@ -286,7 +286,7 @@
       </header>
       <div class="content">
 
-        <!-- ============ 总览 ============ -->
+        <!-- ============ Overview ============ -->
         <section id="tab-overview">
           <div class="page-head"><p>这台服务器上跑了什么、存了多少，以及怎么把新手机接进来。</p>
           </div>
@@ -317,7 +317,7 @@
           <div class="card panel"><div id="server-kv"></div></div>
         </section>
 
-        <!-- ============ Agent 接入 ============ -->
+        <!-- ============ Agent access ============ -->
         <section id="tab-agent" class="hidden">
           <div class="page-head"><p>Nomily 用标准 MCP 暴露工具。生成一次密钥，然后把下面任意一张卡上的「复制指令」贴给你的 Agent —— 它自己会完成接入，不用你手改配置文件。</p>
           </div>
@@ -380,7 +380,7 @@
           </div>
         </section>
 
-        <!-- ============ 设备 ============ -->
+        <!-- ============ Devices ============ -->
         <section id="tab-devices" class="hidden">
           <div class="page-head"><p>配对过的手机与录音卡。撤销后该设备需要重新配对。</p></div>
           <div class="card table-card">
@@ -392,7 +392,7 @@
           </div>
         </section>
 
-        <!-- ============ 录音 ============ -->
+        <!-- ============ Recordings ============ -->
         <section id="tab-clips" class="hidden">
           <div class="page-head"><p>云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。</p></div>
           <div class="card table-card">
@@ -435,7 +435,7 @@
           </div>
         </section>
 
-        <!-- ============ 事件记录 ============ -->
+        <!-- ============ Event log ============ -->
         <section id="tab-automation" class="hidden">
           <div class="page-head"><p>每次自动化投递的结果：哪个事件、成功还是失败、重试了几次。</p></div>
           <div class="card table-card">
@@ -447,7 +447,7 @@
           </div>
         </section>
 
-        <!-- ============ API 密钥 ============ -->
+        <!-- ============ API keys ============ -->
         <section id="tab-keys" class="hidden">
           <div class="page-head"><p>给脚本或自建服务用的长期密钥，只在创建时显示一次。</p></div>
           <h2 class="section-title">新建密钥</h2>
@@ -476,7 +476,7 @@
           </div>
         </section>
 
-        <!-- ============ 试验台 ============ -->
+        <!-- ============ Playground ============ -->
         <section id="tab-playground" class="hidden">
           <div class="page-head"><p>不装任何客户端，直接在浏览器里验证问答和 MCP 工具。</p></div>
           <div class="tabs-line" id="pg-tabs">
@@ -498,7 +498,7 @@
           </div>
         </section>
 
-        <!-- ============ 审计 ============ -->
+        <!-- ============ Audit ============ -->
         <section id="tab-audit" class="hidden">
           <div class="page-head"><p>谁在什么时候调用了什么，包括 Agent 的只读访问。</p></div>
           <div class="card table-card">
@@ -510,7 +510,7 @@
           </div>
         </section>
 
-        <!-- ============ 账号 ============ -->
+        <!-- ============ Account ============ -->
         <section id="tab-account" class="hidden">
           <div class="page-head"><p>这是你自己这个账号的信息。看到的设备、录音、密钥都只属于它。</p>
           </div>
@@ -564,7 +564,7 @@
           </div>
         </section>
 
-        <!-- ============ 用户与权限 ============ -->
+        <!-- ============ Users and permissions ============ -->
         <section id="tab-users" class="hidden">
           <div class="page-head"><p>给家人或同事开一个账号。每个账号只看得到自己的设备和录音，看不到别人的。</p>
           </div>
@@ -601,7 +601,7 @@
           </div>
         </section>
 
-        <!-- ============ 系统设置 ============ -->
+        <!-- ============ System settings ============ -->
         <section id="tab-settings" class="hidden">
           <div class="page-head"><p>这台服务器对外提供的服务：用哪个模型回答问题，用哪个邮箱发通知。改完立即生效，不用重启。</p>
           </div>
@@ -696,7 +696,7 @@
   function enterApp(){
     $('login').style.display='none'; $('app').style.display='block';
     // Who is signed in decides what the sidebar shows, so resolve it first and
-    // paint the tab afterwards — otherwise a viewer briefly sees 用户与权限.
+    // Paint the tab afterwards — otherwise a viewer briefly sees the users tab.
     loadMe().catch(report).then(()=>switchTab(state.tab));
   }
   async function loadMe(){
@@ -808,7 +808,7 @@
   ];
 
   function agentEndpoint(){ return (state.agentCfg && state.agentCfg.endpoint) || (state.info && state.info.overview && state.info.overview.server && state.info.overview.server.publicUrl ? state.info.overview.server.publicUrl.replace(/\/$/,'')+'/v1/mcp' : ''); }
-  // Empty until 生成密钥: the two consumers want different fallbacks — a config
+  // Empty until the key is generated: the two consumers want different fallbacks — a config
   // file needs a token-shaped placeholder, a chat prompt needs an instruction.
   function agentKey(){ return state.agentKey || ''; }
   function keyForConfig(){ return agentKey() || '<YOUR_KEY>'; }

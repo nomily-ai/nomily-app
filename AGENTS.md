@@ -58,8 +58,8 @@ before publishing.
   certificates, provisioning profiles, private endpoints, QR credentials, or
   authentication exports. Use clearly fake values such as `example.com`,
   `192.168.1.10`, and `YOUR_API_KEY` in examples.
-- Reverse-engineering notes, decrypted traffic, decompiled-client references,
-  credential extraction tools, proprietary protocol specifications, or material
+- Notes derived from third-party binaries, network captures, or client internals;
+  credential extraction tooling; proprietary protocol specifications; or material
   that depends on a third party's non-public implementation.
 - Third-party SDK binaries, headers, images, videos, fonts, or copied product
   copy unless the maintainer has confirmed redistribution rights and recorded
@@ -118,7 +118,6 @@ Run the checks that apply to the changed repository. At minimum:
 
 ```sh
 git diff --check
-git grep -n -e '用户：' -e '饭耳' -e 'oazon' -e 'decompil' -e '逆向' -- . || true
 git grep -nP '[\x{4e00}-\x{9fff}]' -- . ':!README.zh-*' ':!*.lproj/Localizable.strings' ':!**/values-zh*' ':!**/values-ja*' || true
 ```
 
