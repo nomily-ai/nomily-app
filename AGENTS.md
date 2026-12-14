@@ -3,14 +3,16 @@
 ## Scope
 
 This repository is the public project entry point: documentation, compatibility
-boundaries, reference assets, and the local ASR reference service. It is not an
-installable mobile client and it does not contain a shared Nomily cloud service.
+boundaries, reference assets, the local ASR reference service, and the optional
+self-hosted server under `self-host/`. It is not an installable mobile client and
+it does not contain a shared Nomily cloud service.
 
 ## Repository map
 
 - iPhone and Apple Watch client: [`nomily-ai/nomily-ios`](https://github.com/nomily-ai/nomily-ios)
 - Android client: [`nomily-ai/nomily-android`](https://github.com/nomily-ai/nomily-android)
 - Local transcription reference service: [`examples/local-asr-server/`](examples/local-asr-server/)
+- Optional self-hosted server (backend, deploy stacks, guide): [`self-host/`](self-host/README.md)
 - Device compatibility matrix: [`media/devices/README.md`](media/devices/README.md)
 - Public project guide and fixed-data demo: [geekis.com](https://geekis.com)
 

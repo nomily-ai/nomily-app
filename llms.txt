@@ -17,6 +17,7 @@ transcription account or a shared recording cloud.
 - iPhone and Apple Watch source: https://github.com/Nomily-Ai/nomily-ios
 - Android source: https://github.com/Nomily-Ai/nomily-android
 - Local ASR reference service: https://github.com/nomily-ai/nomily-app/tree/main/examples/local-asr-server
+- Optional self-hosted server (Docker stacks, guide, deploy prompt): https://github.com/nomily-ai/nomily-app/tree/main/self-host
 - Agent contribution guide: https://github.com/nomily-ai/nomily-app/blob/main/AGENTS.md
 - Architecture and integration boundary: https://github.com/nomily-ai/nomily-app/blob/main/ARCHITECTURE.md
 - Public roadmap: https://github.com/nomily-ai/nomily-app/blob/main/ROADMAP.md

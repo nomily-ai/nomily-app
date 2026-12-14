@@ -52,9 +52,42 @@ Nomily AI 将录音带入原生客户端，使用你配置的服务商转录，�
 | 在 Android 安装 Nomily AI | [在 Google Play 下载 Nomily AI](https://play.google.com/store/apps/details?id=com.nomily.app)。 |
 | 构建 Android 客户端 | [nomily-android](https://github.com/Nomily-Ai/nomily-android) |
 | 不使用设备、Key 或上传文件，先体验流程 | [体验固定示例 Demo](https://geekis.com/demo/) |
+| 运行自己的服务器（可选的自托管服务端） | [`self-host/`](self-host/README.md) |
 | 获取支持、反馈文档或咨询许可 | [SUPPORT.md](SUPPORT.md) · [nomily@geekis.com](mailto:nomily@geekis.com) |
 
-本仓库不是可直接安装的客户端，也不是 Docker 部署项目。开始本地构建前，请阅读对应客户端仓库的构建说明。
+本仓库不是可直接安装的移动客户端：可运行的客户端在 `nomily-ios` 与 `nomily-android`。
+本仓库包含可选的自托管服务端及其 Docker 部署配置（[`self-host/`](self-host/README.md)）。开始本地构建前，请阅读对应客户端仓库的构建说明。
+
+## 自托管服务端（可选）
+
+App 不依赖任何服务器也能工作。如果你想要一份自己掌握的常驻副本——让其他设备和你交给它的
+Agent 通过 MCP 访问录音与转写——本仓库在 [`self-host/`](self-host/README.md) 提供了服务端
+与 Docker 部署配置：
+
+- [自托管指南](self-host/docs/self-hosting.md)：部署、手机配对、Agent 接入、备份、升级、排错。
+- [方案 B — 挂在你自己的 nginx 后面，音频落盘](self-host/deploy/vps/README.md)（面向 2 vCPU / 1.6 GB 小机）。
+- [方案 A — 独立部署，自带 Caddy + MinIO](self-host/deploy/README.md)。
+
+部署这种活交给 Agent 最省事。复制下面这段提示词（App 里「设置 → 自托管服务 → 复制部署提示词」和
+[`self-host/README.md`](self-host/README.md) 里也是同一段）：
+
+```text
+请帮我把 Nomily AI 的自托管服务部署到一台 Linux 服务器上，部署完成后把要填进 App 的信息打印给我。
+
+代码仓库：https://github.com/Nomily-Ai/Nomily-app
+自托管代码在仓库的 self-host/ 目录：server/（服务端）、deploy/（Docker Compose、bootstrap.sh、nginx-nomily.conf、.env.example）、docs/self-hosting.md（说明）
+
+要求按这个顺序做：
+1. 机器至少 2 vCPU / 2 GB 内存，Docker 和 docker compose 可用。git clone https://github.com/Nomily-Ai/Nomily-app.git，把 self-host/server/、self-host/docs/、self-host/deploy/ 传到服务器的 /opt/nomily（传到后 /opt/nomily 下应是 server/、docs/、deploy/ 三个目录；不要传整个仓库，也不需要任何 App 源码）。
+2. 在 /opt/nomily/deploy/vps 里 cp .env.example .env，然后生成全部密钥：POSTGRES_PASSWORD、NOMILY_APP_SECRET、NOMILY_ADMIN_PASSWORD 都用 openssl rand -hex 32 生成，写进 .env（权限 600）。再把 NOMILY_PUBLIC_URL 改成我的域名、NOMILY_ADMIN_EMAIL 改成我的邮箱。密钥不要打印到日志，也不要把 .env 提交进 git。
+3. 我的域名是 ______（没有就先用服务器公网 IP + 8080 端口验证）。容器只监听 127.0.0.1:8787，Postgres 不对公网开放。用 deploy/vps/nginx-nomily.conf 做 vhost，HTTPS 证书用 certbot 申请；音频是流式播放，vhost 里必须保留 proxy_buffering off。
+4. 如果这台机器的 443 已经被别的站点占用，不要动那些站点：先备份 nginx 配置，再用 nginx stream 模块按 SNI 把新域名分流到本机另一个端口，或者直接给我另一个方案说明。
+5. docker compose up -d --build 之后自检三件事：curl -s http://127.0.0.1:8787/v1/health 返回 ok；curl -s https://<域名>/v1/info 能看到 capabilities；docker compose ps 两个容器都是 running。如果音频卷属主不对（容器里是 node 用户，卷要属于 1000:1000），用 docker run --rm -v nomily_audio:/data/audio alpine chown -R 1000:1000 /data/audio 修一次。
+6. 用管理员账号在我的域名 /admin 后台生成一个配对码并告诉我，手机端「设置 → 自托管服务」要填的就是「https://域名」+ 这个六位配对码。
+7. 做完后打印五行人类可读的信息：① 服务地址；② 管理员登录邮箱；③ 管理员初始密码（只打印这一次）；④ 刚生成的配对码；⑤ 有没有配置 NOMILY_LLM_*（不配也能用，手机端会继续用本机模型）。
+
+注意：这是我自己服务器上的部署，不要上传任何录音文件到第三方服务，不要改动机器上已有的其它站点和数据库。
+```
 
 ## 项目导航
 
@@ -232,7 +265,7 @@ hostname -I
 
 | 仓库 | 角色 | 关系 |
 |---|---|---|
-| **nomily-app** | 项目入口、跨项目文档、许可与预览素材 | 从这里开始；本仓库本身不包含可安装客户端。 |
+| **nomily-app** | 项目入口、跨项目文档、许可、预览素材，以及可选的自托管服务端（`self-host/`） | 从这里开始；本仓库本身不包含可安装的移动客户端。 |
 | [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) | iPhone 与 Apple Watch 的 SwiftUI 客户端 | 有独立原生工程、构建说明与 Issue 追踪。 |
 | [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) | Android Kotlin / Jetpack Compose 客户端 | 有独立原生工程、构建说明与 Issue 追踪。 |
 | `nomily-site` | 私有静态站点部署源码 | 承载设置和演示材料；不是移动客户端源码仓库。 |

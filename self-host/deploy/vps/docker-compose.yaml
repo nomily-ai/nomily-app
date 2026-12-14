@@ -1,0 +1,90 @@
+# Nomily self-hosted stack for a small VPS that already runs nginx.
+#
+# Differences from `deploy/docker-compose.yaml` (which is the laptop/one-click
+# stack with Caddy, MinIO and a public 80/443):
+#
+#   * no `edge`: the host's nginx owns 80/443 and terminates TLS, so the app is
+#     published on loopback only and never exposed directly;
+#   * `BLOB_DRIVER=fs`: audio goes to a volume instead of MinIO, which is what
+#     makes a 2 vCPU / 1.6 GB box viable (about 250 MB instead of ~600 MB);
+#   * memory limits and a small Postgres: the box usually runs other things.
+#
+# Usage on the server, from this directory:
+#   cp .env.example .env   # then fill it in (see README.md)
+#   docker compose up -d --build
+#
+name: nomily
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - max_connections=30
+      - -c
+      - work_mem=4MB
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nomily}
+      POSTGRES_USER: ${POSTGRES_USER:-nomily}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-nomily} -d ${POSTGRES_DB:-nomily}",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 256m
+    networks: [internal]
+
+  app:
+    image: ${NOMILY_IMAGE:-nomily-server:local}
+    build:
+      context: ../..
+      dockerfile: server/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-nomily}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nomily}
+      BLOB_DRIVER: fs
+      BLOB_DIR: /data/audio
+      NOMILY_PUBLIC_URL: ${NOMILY_PUBLIC_URL:?set NOMILY_PUBLIC_URL in .env}
+      NOMILY_APP_SECRET: ${NOMILY_APP_SECRET:?set NOMILY_APP_SECRET in .env}
+      NOMILY_ADMIN_EMAIL: ${NOMILY_ADMIN_EMAIL:-admin@example.com}
+      NOMILY_ADMIN_PASSWORD: ${NOMILY_ADMIN_PASSWORD:?set NOMILY_ADMIN_PASSWORD in .env}
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      # Hard cap on audio per tenant (3 GiB). beginUpload refuses anything that
+      # would push usage past this, so the volume cannot fill the whole VPS.
+      NOMILY_TENANT_QUOTA: ${NOMILY_TENANT_QUOTA:-3221225472}
+      # Optional. Without a key the `llm` capability reports itself as off.
+      NOMILY_LLM_BASE_URL: ${NOMILY_LLM_BASE_URL:-}
+      NOMILY_LLM_KEY: ${NOMILY_LLM_KEY:-}
+      NOMILY_LLM_MODEL: ${NOMILY_LLM_MODEL:-}
+      # Optional. Without a relay the `mail` capability reports itself as off.
+      NOMILY_MAIL_RELAY_URL: ${NOMILY_MAIL_RELAY_URL:-}
+      NOMILY_MAIL_FROM: ${NOMILY_MAIL_FROM:-}
+    volumes:
+      - audio:/data/audio
+    ports:
+      # Loopback only: nginx proxies to it. Never publish this to 0.0.0.0.
+      - "127.0.0.1:8787:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    mem_limit: 320m
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  pgdata:
+  audio:

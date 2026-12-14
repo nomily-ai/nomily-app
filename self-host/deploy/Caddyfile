@@ -1,0 +1,33 @@
+# Automatic HTTPS: Caddy gets and renews the certificate for the domain the
+# user put in .env. With NOMILY_DOMAIN unset it serves plain HTTP on :80, which
+# is what the local smoke test needs.
+#
+# With the `app` profile off (plain `make up`), upstream app does not exist and
+# a request answers 502. That is expected; use `make up-app` to run the gateway.
+
+{$NOMILY_DOMAIN:localhost} {
+	encode zstd gzip
+
+	reverse_proxy app:8080 {
+		header_up X-Forwarded-Proto {scheme}
+		# Audio uploads are chunked and can be large; do not cut them at the
+		# default limits.
+		flush_interval -1
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	request_body {
+		max_size 2GB
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

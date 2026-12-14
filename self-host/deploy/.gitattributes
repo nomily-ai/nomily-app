@@ -1,0 +1,3 @@
+# Keep every deployable file LF, whatever the host. A Windows checkout that
+# rewrites shell scripts with CRLF makes them fail with "bad interpreter".
+* text eol=lf

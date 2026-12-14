@@ -55,10 +55,45 @@ This repository is the project entry point. The runnable native clients live in
 | Install Nomily AI on Android | [Get Nomily AI on Google Play](https://play.google.com/store/apps/details?id=com.nomily.app). |
 | Build for Android | [nomily-android](https://github.com/Nomily-Ai/nomily-android) |
 | Explore the workflow without a device, key, or upload | [Try the fixed-data demo](https://geekis.com/demo/) |
+| Run your own server (optional self-hosted gateway) | [`self-host/`](self-host/README.md) |
 | Get help, report a documentation issue, or ask about licensing | [SUPPORT.md](SUPPORT.md) · [nomily@geekis.com](mailto:nomily@geekis.com) |
 
-This repository is not an installable client or a Docker deployment. Read the
+This repository is not an installable mobile client: the runnable clients live in
+`nomily-ios` and `nomily-android`. It does carry the optional self-hosted server
+and its deploy stacks under [`self-host/`](self-host/README.md). Read the
 client-specific build instructions before starting a local build.
+
+## Self-hosting the server (optional)
+
+The app works without any server. If you want your own always-on copy — reachable
+from your other devices and from agents over MCP — this repository ships the
+server and its Docker stacks under [`self-host/`](self-host/README.md):
+
+- [Self-hosting guide](self-host/docs/self-hosting.md): deploy, pair a phone, agents, backup, upgrade, troubleshooting.
+- [Stack B — behind your own nginx, audio on disk](self-host/deploy/vps/README.md) (sized for 2 vCPU / 1.6 GB).
+- [Stack A — standalone with Caddy + MinIO](self-host/deploy/README.md).
+
+Standing it up is a job for an agent. Copy this prompt (the same text is in the
+app under **Settings → Self-hosted server → Copy deployment prompt** and in
+[`self-host/README.md`](self-host/README.md)):
+
+```text
+Deploy the Nomily AI self-hosted server on one of my Linux machines, then print the values I have to type into the app.
+
+Repository: https://github.com/Nomily-Ai/Nomily-app
+Self-host code lives under self-host/ in that repository: server/ (backend), deploy/ (Docker Compose, bootstrap.sh, nginx-nomily.conf, .env.example), docs/self-hosting.md (full guide).
+
+Do it in this order:
+1. Use a box with at least 2 vCPU / 2 GB RAM and working Docker + docker compose. Clone https://github.com/Nomily-Ai/Nomily-app.git and copy self-host/server/, self-host/docs/ and self-host/deploy/ to /opt/nomily (afterwards /opt/nomily must contain server/, docs/ and deploy/; do not copy the whole repository, and no app source is needed).
+2. In /opt/nomily/deploy/vps run cp .env.example .env, then generate every secret with openssl rand -hex 32: POSTGRES_PASSWORD, NOMILY_APP_SECRET, NOMILY_ADMIN_PASSWORD. Set NOMILY_PUBLIC_URL to my domain and NOMILY_ADMIN_EMAIL to my address, chmod 600 .env. Never print the secrets to a log and never commit .env.
+3. My domain is ______ (if I have none yet, verify against the public IP on port 8080 first). The app container must listen on 127.0.0.1:8787 only and Postgres must stay off the public interface. Publish it with deploy/vps/nginx-nomily.conf plus a certbot certificate; keep `proxy_buffering off` in the vhost — audio is streamed with HTTP Range requests.
+4. If port 443 on that box already serves other sites, leave them alone: back up the nginx config first, then either route the new domain through the nginx stream module by SNI to another local port, or tell me the alternative you picked.
+5. After `docker compose up -d --build` verify three things: `curl -s http://127.0.0.1:8787/v1/health` says ok, `curl -s https://<domain>/v1/info` lists the capabilities, and both containers are running. If the audio volume has the wrong owner (the image runs as node, so the volume must be 1000:1000), fix it once with `docker run --rm -v nomily_audio:/data/audio alpine chown -R 1000:1000 /data/audio`.
+6. Generate one pairing code in /admin on my domain and tell me; in the phone app under Settings → Self-hosted server I then enter https://<domain> plus that six-character code.
+7. Finish by printing five human-readable lines: (1) the service URL; (2) the admin email; (3) the admin password, this one time only; (4) the pairing code you just generated; (5) whether NOMILY_LLM_* is configured (optional — without it the phone keeps using its own model).
+
+Do not upload any recording to a third-party service, and do not touch the other sites or databases already on that machine.
+```
 
 ## Project navigation
 
@@ -280,7 +315,7 @@ After Nomily AI is installed on the paired iPhone, install its Watch companion:
 
 | Repository | Role | Relationship |
 |---|---|---|
-| **nomily-app** | Project entry, cross-project documentation, licence, and preview assets | Start here. It does not contain an installable client by itself. |
+| **nomily-app** | Project entry, cross-project documentation, licence, preview assets, and the optional self-hosted server (`self-host/`) | Start here. It does not contain an installable mobile client by itself. |
 | [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) | SwiftUI client for iPhone and Apple Watch | Its own native project, build instructions, and issue tracker. |
 | [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) | Kotlin / Jetpack Compose client for Android | Its own native project, build instructions, and issue tracker. |
 | `nomily-site` | Private static-site deployment source | Hosts setup and demo material; it is not a mobile-client source repository. |

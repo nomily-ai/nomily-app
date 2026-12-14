@@ -1,0 +1,114 @@
+# Nomily self-hosted stack
+#
+# `make init` fills the secrets in .env, then `make up` starts the backing
+# services. The `app` profile is the Nomily server itself; the default `up`
+# brings up Postgres, the object store and the edge proxy only, and `make up-app`
+# additionally builds and starts the gateway from server/Dockerfile.
+#
+#   make init      create .env with generated secrets
+#   make up        docker compose up -d
+#   make up-app    docker compose --profile app up -d --build
+#   make logs      follow logs
+#
+# Every path inside the containers is absolute and identical on macOS, Windows
+# (WSL2) and Linux, which is the point: the Compose file is the environment.
+
+name: nomily
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nomily}
+      POSTGRES_USER: ${POSTGRES_USER:-nomily}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run make init first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nomily} -d ${POSTGRES_DB:-nomily}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+  objects:
+    # Pin the tag before distributing images; `latest` is a moving target.
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-nomily}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?run make init first}
+    volumes:
+      - objects:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [internal]
+
+  app:
+    profiles: ["app"]
+    # Locally `make up-app` builds from source; CI deploy pulls a prebuilt image
+    # by setting NOMILY_IMAGE. Both paths end up running the same Dockerfile.
+    image: ${NOMILY_IMAGE:-nomily-server:local}
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-nomily}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-nomily}
+      STORE_DRIVER: postgres
+      BLOB_DRIVER: minio
+      S3_ENDPOINT: http://objects:9000
+      S3_BUCKET: ${S3_BUCKET:-nomily-audio}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-nomily}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD}
+      NOMILY_PUBLIC_URL: ${NOMILY_PUBLIC_URL:-http://localhost}
+      NOMILY_APP_SECRET: ${NOMILY_APP_SECRET:?run make init first}
+      NOMILY_ADMIN_EMAIL: ${NOMILY_ADMIN_EMAIL:-admin@example.com}
+      NOMILY_ADMIN_PASSWORD: ${NOMILY_ADMIN_PASSWORD:?run make init first}
+      RETENTION_DAYS: ${RETENTION_DAYS:-30}
+      # Hard cap on stored audio per tenant. beginUpload refuses an upload that
+      # would push usage past it, so one phone cannot fill the host disk.
+      NOMILY_TENANT_QUOTA: ${NOMILY_TENANT_QUOTA:-3221225472}
+      # Optional. Without a key the `llm` capability reports itself as off and
+      # the phone falls back to its own model for summaries and ask.
+      NOMILY_LLM_BASE_URL: ${NOMILY_LLM_BASE_URL:-}
+      NOMILY_LLM_KEY: ${NOMILY_LLM_KEY:-}
+      NOMILY_LLM_MODEL: ${NOMILY_LLM_MODEL:-}
+      # Optional. Without a relay the `mail` capability reports itself as off.
+      NOMILY_MAIL_RELAY_URL: ${NOMILY_MAIL_RELAY_URL:-}
+      NOMILY_MAIL_FROM: ${NOMILY_MAIL_FROM:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      objects:
+        condition: service_healthy
+    networks: [internal]
+
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      NOMILY_DOMAIN: ${NOMILY_DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [internal]
+
+networks:
+  internal:
+
+volumes:
+  pgdata:
+  objects:
+  caddy_data:
+  caddy_config:

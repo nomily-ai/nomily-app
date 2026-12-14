@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Nomily 控制台</title>
+<style>
+  :root {
+    --bg: #f7f8fa;
+    --surface: #ffffff;
+    --surface-2: #fbfcfd;
+    --line: #e7e9ee;
+    --line-2: #f0f2f5;
+    --ink: #0f1419;
+    --ink-2: #5a6472;
+    --ink-3: #8b95a5;
+    --accent: #4f46e5;
+    --accent-ink: #3730c4;
+    --accent-soft: #eef0ff;
+    --danger: #d0342c;
+    --danger-soft: #fdeeec;
+    --ok: #12805c;
+    --ok-soft: #e8f6f0;
+    --warn: #9a5b00;
+    --warn-soft: #fff4e2;
+    --r-lg: 14px;
+    --r-md: 10px;
+    --r-sm: 8px;
+    --shadow: 0 1px 2px rgba(15,20,25,.04);
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--accent-ink); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--ink-2); }
+  .tiny { font-size: 12px; color: var(--ink-3); }
+  .hidden { display: none !important; }
+
+  /* ---------- login ---------- */
+  #login { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+  .login-card { width: 100%; max-width: 392px; padding: 32px; }
+  .brand-mark { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(160deg, #6366f1, #4f46e5); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; letter-spacing: -.02em; }
+  .brand-row { display: flex; align-items: center; gap: 11px; margin-bottom: 26px; }
+  .brand-name { font-weight: 620; letter-spacing: -.01em; font-size: 15px; }
+  .brand-sub { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+
+  label { display: block; font-size: 12.5px; color: var(--ink-2); margin: 0 0 6px; font-weight: 500; }
+  input[type=text], input[type=email], input[type=password], input[type=url], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-sm);
+    background: #fff; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder, textarea::placeholder { color: #b4bcc8; }
+  textarea { resize: vertical; min-height: 72px; font-family: var(--mono); font-size: 12.5px; }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .field { margin-bottom: 14px; }
+  /* Two fields per row, collapsing to one on a phone-width window. */
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .form-grid .span-2 { grid-column: 1 / -1; }
+  @media (max-width: 640px) {
+    .form-grid { grid-template-columns: 1fr; }
+    /* Squeezed into a phone width a six-column table stacks every header one
+       character per line; let the wrapper scroll instead, with columns at their
+       natural width instead of shrinking to fit. */
+    .table-scroll table { min-width: 620px; }
+    .table-scroll th, .table-scroll td { white-space: nowrap; }
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: var(--r-sm); border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); font-weight: 550; font-size: 13.5px; white-space: nowrap;
+    transition: background .15s, border-color .15s, color .15s, box-shadow .15s;
+  }
+  .btn:hover { background: var(--surface-2); border-color: #d8dce4; }
+  .btn:active { transform: translateY(.5px); }
+  .btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 1px 2px rgba(79,70,229,.28); }
+  .btn-primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--ink-2); }
+  .btn-ghost:hover { background: var(--line-2); color: var(--ink); }
+  .btn-danger { color: var(--danger); border-color: #f2d4d1; }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .btn-sm { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 7px; }
+  .btn-block { width: 100%; height: 40px; }
+  .btn-copied { background: var(--ok-soft); border-color: #bfe6d5; color: var(--ok); }
+
+  .alert { padding: 11px 13px; border-radius: var(--r-sm); font-size: 13px; margin-bottom: 14px; display: none; }
+  .alert.show { display: block; }
+  .alert-error { background: var(--danger-soft); color: #8f2a23; }
+  .alert-ok { background: var(--ok-soft); color: #0d6b4c; }
+
+  /* ---------- shell ---------- */
+  #app { display: none; min-height: 100vh; }
+  .shell { display: flex; min-height: 100vh; }
+  .sidebar {
+    width: 236px; flex: none; background: var(--surface); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh;
+  }
+  .sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 16px; }
+  .sidebar-brand .brand-mark { width: 28px; height: 28px; font-size: 13px; border-radius: 8px; }
+  .sidebar-brand b { font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; }
+  .nav { padding: 4px 10px 10px; overflow-y: auto; }
+  .nav-label { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--ink-3); padding: 16px 10px 6px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; width: 100%; height: 34px; padding: 0 10px; margin: 1px 0;
+    border: 0; border-radius: var(--r-sm); background: transparent; color: var(--ink-2); font-size: 13.5px; text-align: left;
+    transition: background .14s, color .14s;
+  }
+  .nav-item:hover { background: var(--line-2); color: var(--ink); }
+  .nav-item.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 560; }
+  .nav-item .ic { width: 15px; height: 15px; flex: none; opacity: .85; }
+  .sidebar-foot { margin-top: auto; padding: 14px 18px; border-top: 1px solid var(--line-2); font-size: 11.5px; color: var(--ink-3); }
+
+  .main { flex: 1; min-width: 0; }
+  .topbar {
+    display: flex; align-items: center; gap: 10px; height: 56px; padding: 0 28px;
+    background: rgba(247,248,250,.86); backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5;
+  }
+  .topbar h1 { font-size: 14px; margin: 0; font-weight: 600; letter-spacing: -.005em; }
+  .crumb { font-size: 13px; color: var(--ink-3); }
+  .crumb-sep { font-size: 13px; color: var(--line); }
+  .topbar .spacer { flex: 1; }
+  .whoami { font-size: 12px; color: var(--ink-3); margin-right: 4px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .content { max-width: 1010px; margin: 0 auto; padding: 28px 28px 72px; }
+
+  .page-head { margin: 0 0 20px; }
+  .page-head p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; max-width: 64ch; }
+  h2.section-title { font-size: 13px; margin: 28px 0 10px; font-weight: 600; color: var(--ink-2); letter-spacing: .01em; }
+  .section-title:first-child { margin-top: 0; }
+  .panel { padding: 18px 20px; }
+
+  .grid { display: grid; gap: 12px; }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .stat { padding: 16px 18px; }
+  .stat-label { font-size: 12px; color: var(--ink-3); }
+  .stat-value { font-size: 23px; font-weight: 640; letter-spacing: -.02em; margin: 8px 0 2px; }
+  .stat-sub { font-size: 11.5px; color: var(--ink-3); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--line-2); vertical-align: middle; }
+  th { font-size: 11.5px; font-weight: 600; color: var(--ink-3); background: var(--surface-2); letter-spacing: .01em; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+  .table-card { overflow: hidden; }
+  .table-scroll { overflow-x: auto; }
+  .empty { padding: 30px 16px; text-align: center; color: var(--ink-3); font-size: 13px; }
+
+  .pill { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 550; background: #eef0f4; color: var(--ink-2); }
+  .pill-ok { background: var(--ok-soft); color: var(--ok); }
+  .pill-warn { background: var(--warn-soft); color: var(--warn); }
+  .pill-off { background: #f1f2f5; color: var(--ink-3); }
+  .pill-red { background: var(--danger-soft); color: var(--danger); }
+
+  .code-box { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .code { font-size: 25px; font-weight: 700; letter-spacing: .2em; font-family: var(--mono); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .row-end { margin-left: auto; }
+  .kv { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-2); font-size: 13px; }
+  .kv:last-child { border-bottom: none; }
+  .kv-k { color: var(--ink-2); }
+  .kv-v { font-weight: 550; text-align: right; word-break: break-all; }
+  .cap-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line-2); font-size: 13px; }
+  .cap-row:last-child { border-bottom: none; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+  .hint { font-size: 12.5px; color: var(--ink-2); margin: 0 0 14px; max-width: 68ch; }
+  .tabs-line { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .tab-line { padding: 8px 12px; border: 0; background: transparent; color: var(--ink-2); border-bottom: 2px solid transparent; font-weight: 550; font-size: 13px; margin-bottom: -1px; }
+  .tab-line.active { color: var(--accent-ink); border-bottom-color: var(--accent); }
+  .json-view { background: #0f1419; color: #dbe3f0; border-radius: var(--r-md); padding: 14px 16px; font-family: var(--mono); font-size: 12px; line-height: 1.65; overflow-x: auto; white-space: pre-wrap; word-break: break-word; margin: 0; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #0f1419; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; z-index: 50; display: none; box-shadow: 0 8px 24px rgba(15,20,25,.18); }
+
+  /* ---------- agent onboarding ---------- */
+  .step { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 10px; }
+  .step-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: var(--accent-soft); color: var(--accent-ink); font-size: 11.5px; font-weight: 700; flex: none; margin-top: 1px; }
+  .step-body { min-width: 0; }
+  .step-title { font-size: 13.5px; font-weight: 600; }
+  .step-desc { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+
+  /* Exactly two per row: four cards land as a tidy 2×2 on every width. */
+  .agent-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .agent-card { display: flex; flex-direction: column; padding: 16px 18px; }
+  .agent-card.expanded { grid-column: 1 / -1; }
+  .agent-card-head { display: flex; align-items: center; gap: 9px; margin-bottom: 4px; }
+  .agent-logo { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; flex: none; }
+  .agent-name { font-size: 13.5px; font-weight: 600; }
+  .agent-for { font-size: 12px; color: var(--ink-3); }
+  .agent-desc { font-size: 12.5px; color: var(--ink-2); margin: 6px 0 14px; min-height: 36px; }
+  .agent-actions { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+  .agent-actions .btn-primary { flex: 1; }
+  .agent-raw { margin-top: 12px; }
+  .agent-raw pre { max-height: 208px; overflow: auto; }
+  .agent-card.expanded .agent-raw pre { max-height: 360px; }
+
+  .callout { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; line-height: 1.6; }
+  .callout b { font-weight: 650; }
+  .callout.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .meter { height: 6px; border-radius: 999px; background: var(--line-2); overflow: hidden; margin-top: 8px; }
+  .meter > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+  @media (max-width: 820px) {
+    .sidebar { width: 100%; height: auto; position: static; border-right: 0; border-bottom: 1px solid var(--line); }
+    .shell { flex-direction: column; }
+    /* One scrollable row instead of an accidental two-row wrap. */
+    .nav { display: flex; flex-wrap: nowrap; gap: 2px; overflow-x: auto; padding: 0 8px 8px; scrollbar-width: none; }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav-label, .sidebar-foot { display: none; }
+    .nav-item { width: auto; flex: none; height: 30px; padding: 0 11px; gap: 6px; }
+    .topbar, .content { padding-left: 16px; padding-right: 16px; }
+    .topbar { height: 50px; }
+    /* The brand sits right above the bar here, so the crumb would repeat it. */
+    .crumb, .crumb-sep { display: none; }
+    .whoami { display: none; }
+    .topbar h1 { font-size: 15px; }
+    .content { padding-top: 20px; }
+    .agent-desc { min-height: 0; }
+  }
+  @media (max-width: 520px) {
+    .agent-grid { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="card login-card" id="login-form">
+    <div class="brand-row">
+      <div class="brand-mark">N</div>
+      <div><div class="brand-name">Nomily 控制台</div><div class="brand-sub">Self-hosted control center</div></div>
+    </div>
+    <div class="alert alert-error" id="login-error"></div>
+    <div class="field"><label for="email">管理员邮箱</label><input id="email" type="email" autocomplete="username" required /></div>
+    <div class="field"><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" required /></div>
+    <button class="btn btn-primary btn-block" type="submit">登录</button>
+    <p class="tiny" style="margin:14px 0 0">首次启动会用 <span class="mono">NOMILY_ADMIN_EMAIL</span> / <span class="mono">NOMILY_ADMIN_PASSWORD</span> 初始化所有者账号，登录后可在这里改邮箱和密码。</p>
+  </form>
+</div>
+
+<div id="app">
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="sidebar-brand"><div class="brand-mark">N</div><b>Nomily 控制台</b></div>
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-tab="overview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>总览</button>
+        <button class="nav-item" data-tab="agent"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9.5 14h.01M14.5 14h.01"/></svg>接入 Agent</button>
+        <div class="nav-label">数据</div>
+        <button class="nav-item" data-tab="devices"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>设备</button>
+        <button class="nav-item" data-tab="clips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7v10M16 7v10"/></svg>录音</button>
+        <div class="nav-label">自动化</div>
+        <button class="nav-item" data-tab="webhooks"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>Webhook</button>
+        <button class="nav-item" data-tab="automation"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l4 4L20 4"/></svg>事件记录</button>
+        <div class="nav-label">开发者</div>
+        <button class="nav-item" data-tab="keys"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2"/></svg>API 密钥</button>
+        <button class="nav-item" data-tab="playground"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg>API 试验台</button>
+        <button class="nav-item" data-tab="audit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>审计日志</button>
+        <div class="nav-label">账户</div>
+        <button class="nav-item" data-tab="account"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>账号设置</button>
+        <button class="nav-item" data-tab="users" data-owner="1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16.5 5.5a3.2 3.2 0 0 1 0 6M18 20a6 6 0 0 0-2-4.5"/></svg>用户与权限</button>
+        <button class="nav-item" data-tab="settings" data-owner="1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>系统设置</button>
+      </nav>
+      <div class="sidebar-foot"><a href="/v1/health" target="_blank">服务端健康</a> · v0.1.0</div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <span class="crumb">Nomily</span>
+        <span class="crumb-sep">/</span>
+        <h1 id="page-title">总览</h1>
+        <div class="spacer"></div>
+        <span class="whoami mono" id="whoami"></span>
+        <button class="btn btn-sm btn-ghost" id="refresh">刷新</button>
+        <button class="btn btn-sm btn-ghost" id="logout">退出</button>
+      </header>
+      <div class="content">
+
+        <!-- ============ 总览 ============ -->
+        <section id="tab-overview">
+          <div class="page-head"><p>这台服务器上跑了什么、存了多少，以及怎么把新手机接进来。</p>
+          </div>
+          <div class="grid grid-4">
+            <div class="card stat"><div class="stat-label">已配对设备</div><div class="stat-value" id="s-devices">—</div><div class="stat-sub" id="s-devices-sub"></div></div>
+            <div class="card stat"><div class="stat-label">云端录音</div><div class="stat-value" id="s-clips">—</div><div class="stat-sub" id="s-clips-sub"></div></div>
+            <div class="card stat"><div class="stat-label">音频占用</div><div class="stat-value" id="s-bytes">—</div><div class="stat-sub" id="s-bytes-sub"></div></div>
+            <div class="card stat"><div class="stat-label">保留天数</div><div class="stat-value" id="s-retention">—</div><div class="stat-sub">自动清理周期</div></div>
+          </div>
+
+          <h2 class="section-title">配对新设备</h2>
+          <div class="card panel">
+            <p class="hint">在手机「设置 → 存储 → 自托管服务」填服务器地址和下面的配对码，配对后录音会自动上传。</p>
+            <div class="row" id="pair-idle">
+              <button class="btn btn-primary" id="pair-create">生成配对码</button>
+              <span class="tiny">有效期 10 分钟，用一次即作废</span>
+            </div>
+            <div class="code-box hidden" id="pair-live">
+              <div><div class="code" id="pair-code">------</div><div class="tiny" id="pair-expiry"></div></div>
+              <div class="row-end row"><button class="btn btn-sm" id="pair-copy">复制配对码</button><button class="btn btn-sm" id="pair-again">再生成</button></div>
+            </div>
+          </div>
+
+          <h2 class="section-title">服务器能力</h2>
+          <div class="card panel"><div id="cap-list"></div></div>
+
+          <h2 class="section-title">服务器信息</h2>
+          <div class="card panel"><div id="server-kv"></div></div>
+        </section>
+
+        <!-- ============ Agent 接入 ============ -->
+        <section id="tab-agent" class="hidden">
+          <div class="page-head"><p>Nomily 用标准 MCP 暴露工具。生成一次密钥，然后把下面任意一张卡上的「复制指令」贴给你的 Agent —— 它自己会完成接入，不用你手改配置文件。</p>
+          </div>
+
+          <div class="card panel" style="margin-bottom:14px">
+            <div class="step">
+              <span class="step-num">1</span>
+              <div class="step-body" style="flex:1">
+                <div class="step-title">生成接入密钥</div>
+                <div class="step-desc">密钥只显示一次，丢了就重新生成。写操作不会直接落库，会排队等手机确认。</div>
+              </div>
+            </div>
+            <div class="row" style="margin:12px 0 0">
+              <input id="agent-name" type="text" value="Local Agent" style="max-width:220px" />
+              <select id="agent-scope" style="max-width:260px">
+                <option value="rw">读写（记忆 + 转写）</option>
+                <option value="ro">只读（仅记忆）</option>
+              </select>
+              <button class="btn btn-primary" id="agent-create">生成密钥</button>
+            </div>
+            <div id="agent-secret" class="code-box hidden" style="margin-top:14px">
+              <div style="min-width:0;flex:1">
+                <div class="tiny">密钥（只显示这一次）</div>
+                <div class="mono" id="agent-key" style="font-size:12.5px;word-break:break-all;margin-top:2px"></div>
+              </div>
+              <button class="btn btn-sm" id="agent-copy">复制密钥</button>
+            </div>
+            <div class="agent-key-state tiny" id="agent-key-state" style="margin-top:10px">还没有生成密钥：先在上面第 1 步点「生成密钥」，复制出来的指令才会带上真实密钥。</div>
+          </div>
+
+          <div class="card panel" style="margin-bottom:14px">
+            <div class="step">
+              <span class="step-num">2</span>
+              <div class="step-body">
+                <div class="step-title">选一个 Agent，一键复制指令</div>
+                <div class="step-desc">指令里已经带好地址、密钥和这个客户端的接入步骤；Agent 收到后自己执行或写配置。</div>
+              </div>
+            </div>
+            <div class="code-box" style="margin:12px 0 14px">
+              <div style="min-width:0;flex:1">
+                <div class="tiny">MCP 地址</div>
+                <div class="mono" id="agent-endpoint" style="font-size:12.5px;word-break:break-all">—</div>
+              </div>
+              <button class="btn btn-sm" id="agent-copy-endpoint">复制地址</button>
+            </div>
+            <div class="agent-grid" id="agent-cards"></div>
+          </div>
+
+          <div class="card panel">
+            <div class="step">
+              <span class="step-num">3</span>
+              <div class="step-body">
+                <div class="step-title">接好之后验证一下</div>
+                <div class="step-desc">让 Agent 调用 <span class="mono">tools/list</span> 应该能看到记忆、录音、待办等工具；再用「API 试验台」直接打一个工具确认整条链路是通的。</div>
+              </div>
+            </div>
+            <div class="callout" style="margin-top:12px">
+              <b>安全：</b>密钥等同于你的数据权限。只贴给你信任的 Agent，不要写进会被 git 提交的文件，也不要发给第三方服务；泄露了就在这里重新生成、旧密钥立即作废。
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ 设备 ============ -->
+        <section id="tab-devices" class="hidden">
+          <div class="page-head"><p>配对过的手机与录音卡。撤销后该设备需要重新配对。</p></div>
+          <div class="card table-card">
+            <div class="table-scroll"><table>
+              <thead><tr><th>设备</th><th>配对时间</th><th>最后在线</th><th>状态</th><th></th></tr></thead>
+              <tbody id="devices-body"></tbody>
+            </table></div>
+            <div class="empty hidden" id="devices-empty">还没有配对过的设备。回到「总览」生成一个配对码。</div>
+          </div>
+        </section>
+
+        <!-- ============ 录音 ============ -->
+        <section id="tab-clips" class="hidden">
+          <div class="page-head"><p>云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。</p></div>
+          <div class="card table-card">
+            <div class="table-scroll"><table>
+              <thead><tr><th>标题</th><th>大小</th><th>状态</th><th>创建时间</th><th></th></tr></thead>
+              <tbody id="clips-body"></tbody>
+            </table></div>
+            <div class="empty hidden" id="clips-empty">云端还没有录音。手机上配对并开启自托管上传后会出现在这里。</div>
+          </div>
+        </section>
+
+        <!-- ============ Webhook ============ -->
+        <section id="tab-webhooks" class="hidden">
+          <div class="page-head"><p>录音上传完成、转录完成等事件发生时，服务器以 POST + HMAC-SHA256 通知你的地址。用它做「录完自动发消息」「转录完回写系统」。</p></div>
+          <h2 class="section-title">注册新地址</h2>
+          <div class="card panel">
+            <div class="field"><label>接收地址</label><input id="hook-url" type="url" placeholder="https://your-server.com/nomily-hook" /></div>
+            <div class="field"><label>订阅事件（留空 = 全部）</label>
+              <div class="row" id="hook-events">
+                <label class="pill" style="cursor:pointer;padding:5px 10px"><input type="checkbox" value="audio.ready" style="width:auto;margin-right:5px" />audio.ready</label>
+                <label class="pill" style="cursor:pointer;padding:5px 10px"><input type="checkbox" value="transcript.ready" style="width:auto;margin-right:5px" />transcript.ready</label>
+                <label class="pill" style="cursor:pointer;padding:5px 10px"><input type="checkbox" value="clip.created" style="width:auto;margin-right:5px" />clip.created</label>
+                <label class="pill" style="cursor:pointer;padding:5px 10px"><input type="checkbox" value="summary.ready" style="width:auto;margin-right:5px" />summary.ready</label>
+                <label class="pill" style="cursor:pointer;padding:5px 10px"><input type="checkbox" value="memory.created" style="width:auto;margin-right:5px" />memory.created</label>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="hook-create">注册</button>
+            <div id="hook-secret" class="code-box hidden" style="margin-top:14px">
+              <div style="min-width:0;flex:1"><div class="tiny">签名密钥（只显示这一次，用于校验 x-nomily-signature）</div><div class="mono" id="hook-secret-value" style="font-size:12px;word-break:break-all"></div></div>
+              <button class="btn btn-sm" id="hook-copy">复制</button>
+            </div>
+          </div>
+          <h2 class="section-title">已注册</h2>
+          <div class="card table-card">
+            <div class="table-scroll"><table>
+              <thead><tr><th>地址</th><th>事件</th><th>状态</th><th></th></tr></thead>
+              <tbody id="hooks-body"></tbody>
+            </table></div>
+            <div class="empty hidden" id="hooks-empty">还没有 Webhook。</div>
+          </div>
+        </section>
+
+        <!-- ============ 事件记录 ============ -->
+        <section id="tab-automation" class="hidden">
+          <div class="page-head"><p>每次自动化投递的结果：哪个事件、成功还是失败、重试了几次。</p></div>
+          <div class="card table-card">
+            <div class="table-scroll"><table>
+              <thead><tr><th>时间</th><th>事件</th><th>状态</th><th>尝试</th><th>结果</th></tr></thead>
+              <tbody id="auto-body"></tbody>
+            </table></div>
+            <div class="empty hidden" id="auto-empty">还没有自动化记录。配对并上传一条录音后会出现。</div>
+          </div>
+        </section>
+
+        <!-- ============ API 密钥 ============ -->
+        <section id="tab-keys" class="hidden">
+          <div class="page-head"><p>给脚本或自建服务用的长期密钥，只在创建时显示一次。</p></div>
+          <h2 class="section-title">新建密钥</h2>
+          <div class="card panel">
+            <div class="row">
+              <input id="int-name" type="text" placeholder="名称，例如 Cursor / 我的脚本" style="max-width:260px" />
+              <select id="int-scope" style="max-width:220px">
+                <option value="read:memory">只读（read:memory）</option>
+                <option value="write:memory">读写记忆</option>
+                <option value="full:transcripts">全部转写</option>
+              </select>
+              <button class="btn btn-primary" id="int-create">创建</button>
+            </div>
+            <div class="code-box hidden" id="int-key-box" style="margin-top:14px">
+              <div style="min-width:0;flex:1"><div class="tiny">密钥（只显示这一次）</div><div class="mono" id="int-key" style="font-size:12.5px;word-break:break-all"></div></div>
+              <button class="btn btn-sm" id="int-copy">复制</button>
+            </div>
+          </div>
+          <h2 class="section-title">已有密钥</h2>
+          <div class="card table-card">
+            <div class="table-scroll"><table>
+              <thead><tr><th>名称</th><th>权限</th><th>创建时间</th><th>状态</th><th></th></tr></thead>
+              <tbody id="int-body"></tbody>
+            </table></div>
+            <div class="empty hidden" id="int-empty">还没有创建过集成密钥。</div>
+          </div>
+        </section>
+
+        <!-- ============ 试验台 ============ -->
+        <section id="tab-playground" class="hidden">
+          <div class="page-head"><p>不装任何客户端，直接在浏览器里验证问答和 MCP 工具。</p></div>
+          <div class="tabs-line" id="pg-tabs">
+            <button class="tab-line active" data-pg="ask">Ask 问答</button>
+            <button class="tab-line" data-pg="mcp">MCP 工具</button>
+          </div>
+          <div class="card panel" id="pg-ask">
+            <p class="hint">用镜像到服务器的记忆回答问题，答案会标注数据的新鲜度。</p>
+            <div class="field"><label>问题</label><input id="ask-q" type="text" placeholder="例如：我和张三约了什么时候？" /></div>
+            <button class="btn btn-primary" id="ask-run">提问</button>
+            <pre class="json-view hidden" id="ask-out" style="margin-top:14px"></pre>
+          </div>
+          <div class="card panel hidden" id="pg-mcp">
+            <p class="hint">直接调用一个 MCP 工具。工具清单见 <a href="/v1/manifest" target="_blank">/v1/manifest</a>。</p>
+            <div class="field"><label>工具名</label><input id="mcp-name" type="text" placeholder="例如 list_memories" /></div>
+            <div class="field"><label>参数（JSON）</label><textarea id="mcp-args" style="min-height:90px">{}</textarea></div>
+            <button class="btn btn-primary" id="mcp-run">调用</button>
+            <pre class="json-view hidden" id="mcp-out" style="margin-top:14px"></pre>
+          </div>
+        </section>
+
+        <!-- ============ 审计 ============ -->
+        <section id="tab-audit" class="hidden">
+          <div class="page-head"><p>谁在什么时候调用了什么，包括 Agent 的只读访问。</p></div>
+          <div class="card table-card">
+            <div class="table-scroll"><table>
+              <thead><tr><th>时间</th><th>来源</th><th>操作</th><th>结果</th></tr></thead>
+              <tbody id="audit-body"></tbody>
+            </table></div>
+            <div class="empty hidden" id="audit-empty">还没有访问记录。</div>
+          </div>
+        </section>
+
+        <!-- ============ 账号 ============ -->
+        <section id="tab-account" class="hidden">
+          <div class="page-head"><p>这是你自己这个账号的信息。看到的设备、录音、密钥都只属于它。</p>
+          </div>
+
+          <h2 class="section-title">登录身份</h2>
+          <div class="card panel">
+            <div id="account-kv"><div class="kv"><span class="kv-k">加载中</span><span class="kv-v">—</span></div></div>
+          </div>
+
+          <h2 class="section-title">修改登录邮箱</h2>
+          <div class="card panel">
+            <p class="hint">改完之后用新邮箱登录。为了确认是你本人，需要输入当前密码。</p>
+            <div class="form-grid">
+              <div class="field"><label for="acct-email-new">新邮箱</label><input id="acct-email-new" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+              <div class="field"><label for="acct-email-pw">当前密码</label><input id="acct-email-pw" type="password" autocomplete="current-password" /></div>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" id="acct-email-save">保存邮箱</button>
+              <span class="tiny" id="acct-email-msg"></span>
+            </div>
+          </div>
+
+          <h2 class="section-title">修改密码</h2>
+          <div class="card panel">
+            <p class="hint">改完以后，其他浏览器上的登录会立刻失效，需要重新登录。</p>
+            <div class="form-grid">
+              <div class="field"><label for="acct-pw-old">当前密码</label><input id="acct-pw-old" type="password" autocomplete="current-password" /></div>
+              <div class="field"><label for="acct-pw-new">新密码（至少 8 位）</label><input id="acct-pw-new" type="password" autocomplete="new-password" /></div>
+              <div class="field"><label for="acct-pw-again">再输一次</label><input id="acct-pw-again" type="password" autocomplete="new-password" /></div>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" id="acct-pw-save">保存密码</button>
+              <span class="tiny" id="acct-pw-msg"></span>
+            </div>
+          </div>
+
+          <h2 class="section-title">存储配额</h2>
+          <div class="card panel">
+            <div class="row" style="justify-content:space-between;align-items:baseline">
+              <div><span class="stat-value" id="acct-used" style="font-size:19px">—</span><span class="tiny" style="margin-left:6px">/ <span class="mono" id="acct-quota">—</span></span></div>
+              <div class="tiny">已用 <span id="acct-percent">0%</span></div>
+            </div>
+            <div class="meter"><i id="acct-meter" style="width:0%"></i></div>
+            <p class="tiny" style="margin:10px 0 0">超出配额后新上传会被拒绝；「释放音频」会立刻腾出空间。</p>
+          </div>
+
+          <h2 class="section-title">会话</h2>
+          <div class="card panel">
+            <p class="hint">登录状态保存在当前浏览器，12 小时后自动过期。在公共电脑上用完请点退出。</p>
+            <button class="btn" id="acct-logout">退出登录</button>
+          </div>
+        </section>
+
+        <!-- ============ 用户与权限 ============ -->
+        <section id="tab-users" class="hidden">
+          <div class="page-head"><p>给家人或同事开一个账号。每个账号只看得到自己的设备和录音，看不到别人的。</p>
+          </div>
+
+          <h2 class="section-title">新增账号</h2>
+          <div class="card panel">
+            <div class="form-grid">
+              <div class="field"><label for="user-email">登录邮箱</label><input id="user-email" type="email" autocomplete="off" placeholder="teammate@example.com" /></div>
+              <div class="field"><label for="user-password">初始密码（至少 8 位）</label><input id="user-password" type="text" autocomplete="off" placeholder="交给对方后让对方自己改" /></div>
+              <div class="field"><label for="user-role">角色</label>
+                <select id="user-role">
+                  <option value="admin">管理员 · 可管理设备、录音、密钥、设置</option>
+                  <option value="viewer">只读 · 只能看，不能改</option>
+                  <option value="owner">所有者 · 等同你，可管理账号</option>
+                </select>
+              </div>
+              <div class="field"><label for="user-tenant">数据空间</label>
+                <select id="user-tenant"><option value="">新建一个独立空间</option></select>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" id="user-create">创建账号</button>
+              <span class="tiny" id="user-create-msg"></span>
+            </div>
+          </div>
+
+          <h2 class="section-title">已有账号</h2>
+          <div class="card table-card">
+            <div class="table-scroll"><table>
+              <thead><tr><th>邮箱</th><th>角色</th><th>数据空间</th><th>最近登录</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody id="users-body"></tbody>
+            </table></div>
+            <div class="empty hidden" id="users-empty">还没有其他账号。</div>
+          </div>
+        </section>
+
+        <!-- ============ 系统设置 ============ -->
+        <section id="tab-settings" class="hidden">
+          <div class="page-head"><p>这台服务器对外提供的服务：用哪个模型回答问题，用哪个邮箱发通知。改完立即生效，不用重启。</p>
+          </div>
+
+          <h2 class="section-title">大模型</h2>
+          <div class="card panel">
+            <p class="hint">OpenAI 兼容接口即可（如 <span class="mono">https://api.openai.com/v1</span>）。配置后「问答」「摘要」才有模型可用。</p>
+            <div class="form-grid">
+              <div class="field"><label for="llm-base">接口地址</label><input id="llm-base" type="url" placeholder="https://api.openai.com/v1" /></div>
+              <div class="field"><label for="llm-model">模型名</label><input id="llm-model" type="text" placeholder="gpt-4o-mini" /></div>
+              <div class="field span-2"><label for="llm-key">API 密钥</label><input id="llm-key" type="password" autocomplete="off" placeholder="留空表示不修改" /></div>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" id="llm-save">保存</button>
+              <button class="btn" id="llm-test">测试连接</button>
+              <span class="tiny" id="llm-msg"></span>
+            </div>
+            <p class="tiny" style="margin:12px 0 0" id="llm-state"></p>
+          </div>
+
+          <h2 class="section-title">邮件通知</h2>
+          <div class="card panel">
+            <p class="hint">转录完成后给账号邮箱发通知。需要服务器能连上的 SMTP 中继地址。</p>
+            <div class="form-grid">
+              <div class="field"><label for="mail-relay">中继地址</label><input id="mail-relay" type="text" placeholder="smtp://user:pass@smtp.example.com:587" /></div>
+              <div class="field"><label for="mail-from">发信地址</label><input id="mail-from" type="email" placeholder="no-reply@example.com" /></div>
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" id="mail-save">保存</button>
+              <span class="tiny" id="mail-msg"></span>
+            </div>
+            <p class="tiny" style="margin:12px 0 0" id="mail-state"></p>
+          </div>
+
+          <div class="callout" style="margin-top:18px">
+            页面里保存的值优先，没填的项仍然读服务器环境变量。清空某一项并保存，就回到环境变量的值。
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+  const KEY = 'nomily.admin.token';
+  const state = { token: sessionStorage.getItem(KEY) || '', tab: 'overview', agentCfg: null, agentKey: '', info: null };
+  const $ = (id) => document.getElementById(id);
+  const el = document.createElement.bind(document);
+  const TITLES = { overview:'总览', agent:'接入 Agent', devices:'设备', clips:'录音', webhooks:'Webhook', automation:'事件记录', keys:'API 密钥', playground:'API 试验台', audit:'审计日志', account:'账号设置', users:'用户与权限', settings:'系统设置' };
+
+  function toast(msg) { const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._x); t._x=setTimeout(()=>t.style.display='none',1800); }
+  function show(node,on){ node.classList.toggle('hidden',!on); }
+  function alertErr(node,msg){ node.textContent=msg; node.classList.add('show'); }
+  function clearAlert(node){ node.classList.remove('show'); node.textContent=''; }
+  function bytes(n){ if(!Number.isFinite(n)||n<=0)return '0 B'; const u=['B','KB','MB','GB','TB']; let i=0,v=n; while(v>=1024&&i<u.length-1){v/=1024;i++;} return (v>=10||i===0?Math.round(v):v.toFixed(1))+' '+u[i]; }
+  function when(ms){ ms=Number(ms); if(!ms)return '—'; const d=new Date(ms); const min=Math.round((Date.now()-ms)/60000); if(min<1)return '刚刚'; if(min<60)return min+' 分钟前'; if(min<1440)return Math.round(min/60)+' 小时前'; if(min<10080)return Math.round(min/1440)+' 天前'; return d.toLocaleDateString('zh-CN')+' '+d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}); }
+  function pill(text,kind){ const s=el('span'); s.className='pill'+(kind?' '+kind:''); s.textContent=text; return s; }
+  function cell(content){ const td=el('td'); if(typeof content==='string')td.textContent=content; else if(content instanceof Node)td.appendChild(content); else if(Array.isArray(content))content.forEach(c=>td.appendChild(c)); return td; }
+  async function copy(text,btn){ try{ await navigator.clipboard.writeText(text); if(btn){ const old=btn.textContent; btn.textContent='已复制'; btn.classList.add('btn-copied'); setTimeout(()=>{ btn.textContent=old; btn.classList.remove('btn-copied'); },1400); } else toast('已复制'); }catch{ toast('复制失败，请手动选择'); } }
+
+  async function api(path,options={}){
+    const headers=Object.assign({},options.headers||{});
+    if(state.token) headers.authorization='Bearer '+state.token;
+    if(options.body && typeof options.body==='object'){ headers['content-type']='application/json'; options.body=JSON.stringify(options.body); }
+    const res=await fetch(path,Object.assign({},options,{headers}));
+    const text=await res.text(); const data=text?JSON.parse(text):{};
+    // A 403 has two very different meanings here: no session at all, or a
+    // session whose role is too low. Only the first one deserves a logout.
+    if(res.status===401 || (res.status===403 && data.error==='admin session required')){
+      signOut(); throw new Error('登录已过期，请重新登录');
+    }
+    if(!res.ok) throw new Error(data.error||('请求失败（'+res.status+'）'));
+    return data;
+  }
+
+  $('login-form').addEventListener('submit',async(e)=>{
+    e.preventDefault(); clearAlert($('login-error')); const btn=e.target.querySelector('button'); btn.disabled=true;
+    try{
+      const res=await fetch('/v1/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
+      const data=await res.json().catch(()=>({}));
+      if(!res.ok||!data.token) throw new Error(data.error==='invalid credentials'?'邮箱或密码不正确':(data.error||'登录失败'));
+      state.token=data.token; sessionStorage.setItem(KEY,data.token); $('password').value=''; enterApp();
+    }catch(err){ alertErr($('login-error'),err.message); } finally{ btn.disabled=false; }
+  });
+  function signOut(){ state.token=''; sessionStorage.removeItem(KEY); $('app').style.display='none'; $('login').style.display='grid'; }
+  $('logout').addEventListener('click',signOut);
+  function enterApp(){
+    $('login').style.display='none'; $('app').style.display='block';
+    // Who is signed in decides what the sidebar shows, so resolve it first and
+    // paint the tab afterwards — otherwise a viewer briefly sees 用户与权限.
+    loadMe().catch(report).then(()=>switchTab(state.tab));
+  }
+  async function loadMe(){
+    state.me=await api('/v1/admin/me');
+    applyRole();
+    return state.me;
+  }
+  function applyRole(){
+    const me=state.me; if(!me) return;
+    const owner=me.role==='owner';
+    document.querySelectorAll('.nav-item[data-owner]').forEach(n=>{ n.style.display=owner?'':'none'; });
+    if(!owner && OWNER_TABS.has(state.tab)) state.tab='overview';
+    $('whoami').textContent=me.email+(owner?'':' · '+(ROLE_LABEL[me.role]||me.role));
+  }
+
+  // Pages that read or write service-wide configuration: owner only. The server
+  // enforces the same rule, this just keeps the sidebar honest.
+  const OWNER_TABS = new Set(['users','settings']);
+
+  $('nav').addEventListener('click',(e)=>{ const b=e.target.closest('.nav-item'); if(!b)return; switchTab(b.dataset.tab); });
+  function switchTab(name){
+    if(OWNER_TABS.has(name) && (!state.me || state.me.role!=='owner')) name='overview';
+    state.tab=name; $('page-title').textContent=TITLES[name]||name;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.tab===name));
+    Object.keys(TITLES).forEach(id=>show($('tab-'+id),id===name));
+    loadTab(name).catch(report);
+  }
+  function report(err){ console.error(err); toast(err.message||String(err)); }
+  $('refresh').addEventListener('click',()=>loadTab(state.tab).catch(report));
+  async function loadTab(name){
+    return ({
+      overview:loadOverview, devices:loadDevices, clips:loadClips, webhooks:loadWebhooks,
+      automation:loadAutomation, keys:loadIntegrations, audit:loadAudit, account:loadAccount,
+      agent:loadAgent, users:loadUsers, settings:loadSettings,
+      playground:()=>{},
+    }[name]||(()=>{}))();
+  }
+
+  async function loadOverview(){
+    const d=await api('/v1/admin/overview'); const {counts,server,tenant}=d;
+    state.info=Object.assign({},state.info||{},{overview:d});
+    $('s-devices').textContent=counts.devices; $('s-devices-sub').textContent=counts.revokedDevices?counts.revokedDevices+' 台已撤销':'全部可用';
+    $('s-clips').textContent=counts.clips; $('s-clips-sub').textContent=counts.textOnlyClips?counts.textOnlyClips+' 条仅文字':'音频均在云端';
+    $('s-bytes').textContent=bytes(counts.audioBytes);
+    $('s-bytes-sub').textContent='配额 '+bytes(tenant.quotaBytes)+'（'+Math.min(100,Math.round(counts.audioBytes/tenant.quotaBytes*100))+'%）';
+    $('s-retention').textContent=server.retentionDays+' 天';
+    const info=await api('/v1/info');
+    state.info=Object.assign({},state.info||{},{media:info});
+    const cap=$('cap-list'); cap.textContent='';
+    (info.capabilities||[]).forEach(c=>{
+      const row=el('div'); row.className='cap-row';
+      const dot=el('span'); dot.className='dot'; dot.style.background=c.enabled?'var(--ok)':'var(--ink-3)';
+      const name=el('span'); name.style.fontWeight='550'; name.textContent=c.label;
+      const tail=el('span'); tail.className='tiny'; tail.style.marginLeft='auto'; tail.textContent=(c.count!==undefined?c.count+' 个工具':'')+(c.enabled?'':'（未启用）');
+      row.append(dot,name,tail); cap.appendChild(row);
+    });
+    const kv=$('server-kv'); kv.textContent='';
+    [['公网地址',server.publicUrl],['数据存储',server.storeDriver==='postgres'?'PostgreSQL':'内存'],['音频存储',server.blobDriver==='fs'?'本地磁盘卷':'MinIO / S3'],['大模型',server.llmModel||'未配置'],['邮件域名',server.mailReady?server.mailDomain:(server.mailDomain?server.mailDomain+'（未配置发信中继）':'未配置')],['账户',tenant.email]].forEach(([k,v])=>{
+      const row=el('div'); row.className='kv'; const kk=el('span'); kk.className='kv-k'; kk.textContent=k; const vv=el('span'); vv.className='kv-v mono'; vv.textContent=v; row.append(kk,vv); kv.appendChild(row);
+    });
+  }
+
+  let pairTimer=null;
+  function renderPairing(code,exp){
+    $('pair-code').textContent=code; show($('pair-idle'),false); show($('pair-live'),true);
+    if(pairTimer)clearInterval(pairTimer);
+    const tick=()=>{ const left=exp-Date.now(); if(left<=0){ $('pair-expiry').textContent='已过期，请重新生成'; clearInterval(pairTimer); return; } const m=Math.floor(left/60000),s=Math.floor(left%60000/1000); $('pair-expiry').textContent='还剩 '+m+':'+String(s).padStart(2,'0'); };
+    tick(); pairTimer=setInterval(tick,1000);
+  }
+  async function createPairing(){ const b=$('pair-create'); b.disabled=true; try{ renderPairing(...Object.values(await api('/v1/admin/pairing',{method:'POST'}))); } finally{ b.disabled=false; } }
+  $('pair-create').addEventListener('click',()=>createPairing().catch(report));
+  $('pair-again').addEventListener('click',()=>createPairing().catch(report));
+  $('pair-copy').addEventListener('click',(e)=>copy($('pair-code').textContent,e.currentTarget));
+
+  async function loadDevices(){
+    const d=await api('/v1/admin/devices'); const body=$('devices-body'); body.textContent=''; show($('devices-empty'),!d.items.length);
+    d.items.slice().sort((a,b)=>b.paired_at-a.paired_at).forEach(dev=>{
+      const tr=el('tr'); tr.append(cell(dev.label||'未命名设备'),cell(when(dev.paired_at)),cell(dev.last_seen?when(dev.last_seen):'从未'),cell(dev.revoked?pill('已撤销','pill-off'):pill('可用','pill-ok')));
+      const a=el('td'); if(!dev.revoked){ const b=el('button'); b.className='btn btn-sm btn-danger'; b.textContent='撤销'; b.onclick=()=>{ if(!confirm('撤销后这台设备需重新配对。继续？'))return; api('/v1/admin/devices/'+dev.id+'/revoke',{method:'POST'}).then(loadDevices).catch(report); }; a.appendChild(b); } tr.append(a); body.appendChild(tr);
+    });
+  }
+
+  async function loadClips(){
+    const d=await api('/v1/admin/clips'); const body=$('clips-body'); body.textContent=''; show($('clips-empty'),!d.items.length);
+    d.items.forEach(c=>{
+      const tr=el('tr'); tr.append(cell(c.title||c.uid.slice(0,8)),cell(bytes(c.size)),cell(c.status==='available'?pill('音频在云端','pill-ok'):c.status==='text_only'?pill('仅文字','pill-warn'):pill(c.status,'pill-off')),cell(when(c.created_at)));
+      const a=el('td'); if(c.status==='available'){ const b=el('button'); b.className='btn btn-sm btn-danger'; b.textContent='释放音频'; b.onclick=()=>{ if(!confirm('删除服务器上的音频文件？文字记录会保留。'))return; api('/v1/admin/clips/'+c.uid,{method:'DELETE'}).then(loadClips).catch(report); }; a.appendChild(b); } tr.append(a); body.appendChild(tr);
+    });
+  }
+
+  // ---------------- agent onboarding ----------------
+  const CLIENTS = [
+    { id:'claudeCode', cfg:'cli', name:'Claude Code', for_:'终端 / IDE 里的编程 Agent', color:'#d97757', initials:'CC',
+      desc:'给它一条命令就能装好，之后每次会话都能读你的录音和记忆。',
+      target:'~/.claude.json（或项目里的 .mcp.json）',
+      command:(ep,key)=>`claude mcp add --transport http nomily ${ep} --header "Authorization: Bearer ${key}"` },
+    { id:'claudeDesktop', cfg:'claudeDesktop', name:'Claude Desktop', for_:'桌面客户端', color:'#c96442', initials:'CD',
+      desc:'改一次配置文件、重启客户端，适合日常问答和写材料。',
+      target:'~/Library/Application Support/Claude/claude_desktop_config.json',
+      command:(ep,key)=>`npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
+    { id:'cursor', cfg:'cursor', name:'Cursor', for_:'Cursor 编辑器', color:'#111827', initials:'CU',
+      desc:'写代码时直接问我会议结论、待办和上一条录音，不用切窗口。',
+      target:'~/.cursor/mcp.json（或项目里的 .cursor/mcp.json）',
+      command:(ep,key)=>`npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
+    { id:'generic', cfg:'generic', name:'其他 MCP 客户端', for_:'通过 mcp-remote 桥接', color:'#4f46e5', initials:'MCP',
+      desc:'任何支持 stdio 的客户端都能用：把这条命令配成 MCP server 即可。',
+      target:'客户端的 MCP server 配置',
+      command:(ep,key)=>`npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
+  ];
+
+  function agentEndpoint(){ return (state.agentCfg && state.agentCfg.endpoint) || (state.info && state.info.overview && state.info.overview.server && state.info.overview.server.publicUrl ? state.info.overview.server.publicUrl.replace(/\/$/,'')+'/v1/mcp' : ''); }
+  // Empty until 生成密钥: the two consumers want different fallbacks — a config
+  // file needs a token-shaped placeholder, a chat prompt needs an instruction.
+  function agentKey(){ return state.agentKey || ''; }
+  function keyForConfig(){ return agentKey() || '<YOUR_KEY>'; }
+  function cfgFor(client){
+    const ep=agentEndpoint()||location.origin+'/v1/mcp';
+    const key=keyForConfig();
+    // Claude Code reads project/user `.mcp.json`; the server's `cli` bag is a
+    // pair of env exports, which is not a config file, so build the shape here.
+    if(client.id==='claudeCode'){
+      return JSON.stringify({ mcpServers:{ nomily:{ type:'http', url:ep, headers:{ Authorization:'Bearer '+key } } } },null,2);
+    }
+    const bag=(state.agentCfg&&state.agentCfg.configs)||null;
+    const v=bag?bag[client.cfg]:null;
+    if(v) return typeof v==='string'?v:JSON.stringify(v,null,2);
+    return JSON.stringify({ mcpServers:{ nomily:{ command:'npx', args:['-y','mcp-remote',ep,'--header','Authorization: Bearer '+key] } } },null,2);
+  }
+  function promptFor(client){
+    const ep=agentEndpoint()||location.origin+'/v1/mcp';
+    const key=agentKey();
+    const keyLine=key||'（还没生成。请先让我在第 1 步点「生成密钥」，再把带密钥的指令发给你）';
+    return [
+      '帮我把 Nomily 云端接成你可以调用的工具。',
+      '',
+      '· MCP 地址：'+ep,
+      '· 访问密钥：'+keyLine,
+      '',
+      '请按顺序处理：',
+      '1) 如果你能执行 shell，运行这条命令完成接入：',
+      '   '+client.command(ep,key||'<YOUR_KEY>'),
+      '2) 如果你不能执行命令，把下面这段写进 '+client.target+'，然后重载你的 MCP 服务：',
+      cfgFor(client).split('\n').map(l=>'   '+l).join('\n'),
+      '3) 接好后调用 nomily 的 tools/list，把可用的工具名和用途列给我，并读一条最近的录音标题作为连通性验证。',
+      '',
+      '注意：这个密钥等同我的数据权限，只留在本机配置里，不要写进会被 git 提交的文件，也不要发到任何外部服务。',
+    ].join('\n');
+  }
+
+  function renderAgentCards(){
+    const wrap=$('agent-cards'); wrap.textContent='';
+    if(!agentEndpoint()) $('agent-endpoint').textContent='—';
+    else $('agent-endpoint').textContent=agentEndpoint();
+    CLIENTS.forEach(c=>{
+      const card=el('div'); card.className='card agent-card';
+
+      const head=el('div'); head.className='agent-card-head';
+      const logo=el('div'); logo.className='agent-logo'; logo.style.background=c.color; logo.textContent=c.initials;
+      const nameBox=el('div');
+      const nm=el('div'); nm.className='agent-name'; nm.textContent=c.name;
+      const fo=el('div'); fo.className='agent-for'; fo.textContent=c.for_;
+      nameBox.append(nm,fo); head.append(logo,nameBox);
+
+      const desc=el('div'); desc.className='agent-desc'; desc.textContent=c.desc;
+
+      const actions=el('div'); actions.className='agent-actions';
+      const copyBtn=el('button'); copyBtn.className='btn btn-primary btn-sm'; copyBtn.textContent='复制指令';
+      copyBtn.onclick=()=>copy(promptFor(c),copyBtn);
+      const rawBtn=el('button'); rawBtn.className='btn btn-sm'; rawBtn.textContent='查看配置';
+      actions.append(copyBtn,rawBtn);
+
+      const raw=el('div'); raw.className='agent-raw hidden';
+      const pre=el('pre'); pre.className='json-view'; pre.textContent=cfgFor(c);
+      const rawCopy=el('button'); rawCopy.className='btn btn-sm'; rawCopy.textContent='只复制配置'; rawCopy.style.marginTop='8px';
+      rawCopy.onclick=()=>copy(cfgFor(c),rawCopy);
+      raw.append(pre,rawCopy);
+      // Give the JSON the full row while it is open — a 300px column breaks URLs.
+      rawBtn.onclick=()=>{ const open=raw.classList.contains('hidden'); show(raw,open); card.classList.toggle('expanded',open); rawBtn.textContent=open?'收起配置':'查看配置'; };
+
+      card.append(head,desc,actions,raw); wrap.appendChild(card);
+    });
+    $('agent-key-state').textContent = state.agentKey
+      ? '密钥已生成：下面的「复制指令」会带上它。关掉页面后不再显示，需要时重新生成一个。'
+      : '还没有生成密钥：先在上面第 1 步点「生成密钥」，复制出来的指令才会带上真实密钥。';
+  }
+
+  async function loadAgent(){
+    try{
+      const cfg=await api('/v1/admin/agent/config');
+      state.agentCfg=Object.assign({},cfg);
+      if(!state.agentCfg.endpoint && cfg.endpoint) state.agentCfg.endpoint=cfg.endpoint;
+    }catch(err){ /* 没有密钥时也可能 404，卡片用兜底配置渲染 */ }
+    if(!state.info){ try{ state.info={overview:await api('/v1/admin/overview')}; }catch{} }
+    renderAgentCards();
+  }
+
+  $('agent-create').addEventListener('click',async()=>{
+    const b=$('agent-create'); b.disabled=true;
+    try{
+      const scope=$('agent-scope').value; const scopes=scope==='ro'?['read:memory']:['read:memory','write:memory','full:transcripts'];
+      const d=await api('/v1/admin/agent/bootstrap',{method:'POST',body:{name:$('agent-name').value.trim()||'Local Agent',scopes}});
+      state.agentKey=d.key;
+      $('agent-key').textContent=d.key; show($('agent-secret'),true);
+      state.agentCfg={ endpoint:d.endpoint, configs:d.configs||{} };
+      renderAgentCards(); toast('密钥已生成，去复制指令');
+    }catch(err){ report(err); } finally{ b.disabled=false; }
+  });
+  $('agent-copy').addEventListener('click',(e)=>copy($('agent-key').textContent,e.currentTarget));
+  $('agent-copy-endpoint').addEventListener('click',(e)=>copy(agentEndpoint()||'',e.currentTarget));
+
+  // ---------------- webhooks ----------------
+  async function loadWebhooks(){
+    const d=await api('/v1/admin/webhooks'); const body=$('hooks-body'); body.textContent=''; show($('hooks-empty'),!d.items.length);
+    d.items.forEach(h=>{
+      const tr=el('tr'); tr.append(cell(h.url),cell((h.events||[]).join(', ')),cell(h.revoked?pill('已撤销','pill-off'):pill('有效','pill-ok')));
+      const a=el('td'); if(!h.revoked){ const b=el('button'); b.className='btn btn-sm btn-danger'; b.textContent='撤销'; b.onclick=()=>{ if(!confirm('撤销这个 Webhook？'))return; api('/v1/admin/webhooks/'+h.id,{method:'DELETE'}).then(loadWebhooks).catch(report); }; a.appendChild(b); } tr.append(a); body.appendChild(tr);
+    });
+  }
+  $('hook-create').addEventListener('click',async()=>{
+    const b=$('hook-create'); b.disabled=true;
+    try{
+      const events=[...document.querySelectorAll('#hook-events input:checked')].map(i=>i.value);
+      const d=await api('/v1/admin/webhooks',{method:'POST',body:{url:$('hook-url').value.trim(),events}});
+      $('hook-secret-value').textContent=d.secret; show($('hook-secret'),true); $('hook-url').value=''; toast('Webhook 已注册'); await loadWebhooks();
+    }catch(err){ report(err); } finally{ b.disabled=false; }
+  });
+  $('hook-copy').addEventListener('click',(e)=>copy($('hook-secret-value').textContent,e.currentTarget));
+
+  async function loadAutomation(){
+    const d=await api('/v1/admin/automation'); const body=$('auto-body'); body.textContent=''; show($('auto-empty'),!d.items.length);
+    d.items.forEach(item=>{
+      const tr=el('tr'); tr.append(cell(when(item.next_at)),cell(item.event),cell(item.status==='delivered'?pill('成功','pill-ok'):item.status==='dead'?pill('失败','pill-red'):pill('重试中','pill-warn')),cell(String(item.attempts)),cell(item.last_error||'—')); body.appendChild(tr);
+    });
+  }
+
+  // ---------------- integrations ----------------
+  const SCOPE_LABEL={'read:memory':'只读','write:memory':'读写','full:transcripts':'全部转写','admin:gateway':'管理'};
+  async function loadIntegrations(){
+    const d=await api('/v1/admin/integrations'); const body=$('int-body'); body.textContent=''; show($('int-empty'),!d.items.length);
+    d.items.slice().sort((a,b)=>b.created_at-a.created_at).forEach(it=>{
+      const tr=el('tr'); tr.append(cell(it.name),cell((it.scopes||[]).map(s=>SCOPE_LABEL[s]||s).join('、')),cell(when(it.created_at)),cell(it.revoked?pill('已撤销','pill-off'):pill('有效','pill-ok')));
+      const a=el('td'); if(!it.revoked){ const b=el('button'); b.className='btn btn-sm btn-danger'; b.textContent='撤销'; b.onclick=()=>{ if(!confirm('撤销后使用这个密钥的客户端立即失效。继续？'))return; api('/v1/admin/integrations/'+it.id+'/revoke',{method:'POST'}).then(loadIntegrations).catch(report); }; a.appendChild(b); } tr.append(a); body.appendChild(tr);
+    });
+  }
+  $('int-create').addEventListener('click',async()=>{
+    const b=$('int-create'); b.disabled=true; try{
+      const scope=$('int-scope').value; const scopes=scope==='write:memory'?['read:memory','write:memory']:[scope];
+      const d=await api('/v1/admin/integrations',{method:'POST',body:{name:$('int-name').value.trim()||'Agent',scopes}});
+      $('int-key').textContent=d.key; show($('int-key-box'),true); $('int-name').value=''; await loadIntegrations();
+    }catch(err){ report(err); } finally{ b.disabled=false; }
+  });
+  $('int-copy').addEventListener('click',(e)=>copy($('int-key').textContent,e.currentTarget));
+
+  // ---------------- playground ----------------
+  $('pg-tabs').addEventListener('click',(e)=>{ const b=e.target.closest('.tab-line'); if(!b)return; document.querySelectorAll('#pg-tabs .tab-line').forEach(t=>t.classList.toggle('active',t===b)); show($('pg-ask'),b.dataset.pg==='ask'); show($('pg-mcp'),b.dataset.pg==='mcp'); });
+  $('ask-run').addEventListener('click',async()=>{ const b=$('ask-run'); b.disabled=true; try{ const d=await api('/v1/admin/ask',{method:'POST',body:{question:$('ask-q').value}}); $('ask-out').textContent=JSON.stringify(d,null,2); show($('ask-out'),true); }catch(err){ report(err); } finally{ b.disabled=false; } });
+  $('mcp-run').addEventListener('click',async()=>{ const b=$('mcp-run'); b.disabled=true; try{ let args={}; try{ args=JSON.parse($('mcp-args').value||'{}'); }catch{ throw new Error('参数不是合法 JSON'); } const d=await api('/v1/admin/mcp',{method:'POST',body:{name:$('mcp-name').value.trim(),arguments:args}}); $('mcp-out').textContent=JSON.stringify(d,null,2); show($('mcp-out'),true); }catch(err){ report(err); } finally{ b.disabled=false; } });
+
+  async function loadAudit(){
+    const d=await api('/v1/admin/audit'); const body=$('audit-body'); body.textContent=''; show($('audit-empty'),!d.items.length);
+    d.items.forEach(a=>{ const tr=el('tr'); tr.append(cell(when(a.at)),cell(a.actor||'—'),cell(a.tool||'—'),cell(a.ok?pill('成功','pill-ok'):pill('失败','pill-warn'))); body.appendChild(tr); });
+  }
+
+  // ---------------- account ----------------
+  const ROLE_LABEL = { owner:'所有者', admin:'管理员', viewer:'只读' };
+
+  async function loadAccount(){
+    let overview=null, me=null;
+    try{
+      [overview,me]=await Promise.all([api('/v1/admin/overview'), api('/v1/admin/me')]);
+    }catch(err){ report(err); return; }
+    const {counts,server,tenant}=overview;
+    state.me=me;
+    const kv=$('account-kv'); kv.textContent='';
+    [['登录邮箱',me.email],['角色',ROLE_LABEL[me.role]||me.role],['数据空间',tenant.name||'Personal'],
+     ['公网地址',server.publicUrl],['数据存储',server.storeDriver==='postgres'?'PostgreSQL':'内存'],
+     ['最近登录',me.lastLoginAt?when(me.lastLoginAt):'—'],
+     ['会话有效期','12 小时（到期自动退出）']].forEach(([k,v])=>{
+      const row=el('div'); row.className='kv'; const kk=el('span'); kk.className='kv-k'; kk.textContent=k; const vv=el('span'); vv.className='kv-v mono'; vv.textContent=v; row.append(kk,vv); kv.appendChild(row);
+    });
+    $('acct-email-new').value=me.email;
+    $('acct-used').textContent=bytes(counts.audioBytes);
+    $('acct-quota').textContent=bytes(tenant.quotaBytes);
+    const pct=tenant.quotaBytes?Math.min(100,Math.round(counts.audioBytes/tenant.quotaBytes*100)):0;
+    $('acct-meter').style.width=pct+'%';
+    $('acct-percent').textContent=pct+'%';
+  }
+  $('acct-logout').addEventListener('click',signOut);
+
+  $('acct-email-save').addEventListener('click',async(e)=>{
+    const btn=e.currentTarget; const msg=$('acct-email-msg');
+    msg.textContent=''; btn.disabled=true;
+    try{
+      const d=await api('/v1/admin/me',{method:'PATCH',body:{
+        email:$('acct-email-new').value.trim(), password:$('acct-email-pw').value }});
+      $('acct-email-pw').value='';
+      msg.textContent='已改为 '+d.email+'，下次用新邮箱登录';
+      await loadAccount();
+    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  });
+
+  $('acct-pw-save').addEventListener('click',async(e)=>{
+    const btn=e.currentTarget; const msg=$('acct-pw-msg');
+    const next=$('acct-pw-new').value, again=$('acct-pw-again').value;
+    msg.textContent='';
+    if(next.length<8){ msg.textContent='新密码至少 8 位'; return; }
+    if(next!==again){ msg.textContent='两次输入不一致'; return; }
+    btn.disabled=true;
+    try{
+      const d=await api('/v1/admin/me/password',{method:'POST',body:{
+        currentPassword:$('acct-pw-old').value, newPassword:next }});
+      if(d.token) sessionStorage.setItem(KEY,d.token);
+      ['acct-pw-old','acct-pw-new','acct-pw-again'].forEach(id=>{ $(id).value=''; });
+      msg.textContent='密码已更新';
+    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  });
+
+  // ---------------- users ----------------
+  function rolePill(role){
+    return role==='owner'?pill('所有者','pill-ok'):role==='admin'?pill('管理员','pill-ok'):pill('只读','pill-off');
+  }
+
+  async function loadUsers(){
+    const [d,overview]=await Promise.all([api('/v1/admin/users'), api('/v1/admin/overview')]);
+    const body=$('users-body'); body.textContent='';
+    show($('users-empty'),!d.items.length);
+    d.items.forEach(user=>{
+      const tr=el('tr');
+      const emailCell=cell(user.email);
+      if(user.id===d.self){ const me=el('span'); me.className='tiny'; me.style.marginLeft='6px'; me.textContent='（你）'; emailCell.appendChild(me); }
+      tr.append(emailCell, cell(''), cell(user.tenantName), cell(user.lastLoginAt?when(user.lastLoginAt):'从未'),
+        cell(user.disabled?pill('已停用','pill-off'):pill('正常','pill-ok')), cell(''));
+      // role is a select so changing it is one interaction
+      const roleCell=tr.children[1]; roleCell.textContent='';
+      const sel=el('select'); sel.style.width='auto'; sel.style.padding='4px 8px'; sel.style.fontSize='12.5px';
+      ['owner','admin','viewer'].forEach(role=>{
+        const opt=el('option'); opt.value=role; opt.textContent=ROLE_LABEL[role]; if(role===user.role) opt.selected=true; sel.appendChild(opt);
+      });
+      sel.onchange=async()=>{
+        try{ await api('/v1/admin/users/'+user.id,{method:'PATCH',body:{role:sel.value}}); toast('角色已更新'); await loadUsers(); }
+        catch(err){ toast(err.message); await loadUsers(); }
+      };
+      roleCell.appendChild(sel);
+
+      const actions=tr.children[5];
+      const reset=el('button'); reset.className='btn btn-sm'; reset.textContent='重置密码';
+      reset.onclick=async()=>{
+        const pw=prompt('给 '+user.email+' 设置新密码（至少 8 位）');
+        if(!pw) return;
+        try{ await api('/v1/admin/users/'+user.id+'/password',{method:'POST',body:{password:pw}}); toast('密码已重置'); }
+        catch(err){ toast(err.message); }
+      };
+      actions.appendChild(reset);
+      if(user.id!==d.self){
+        const toggle=el('button'); toggle.className='btn btn-sm'; toggle.textContent=user.disabled?'启用':'停用';
+        toggle.style.marginLeft='6px';
+        toggle.onclick=async()=>{
+          try{ await api('/v1/admin/users/'+user.id,{method:'PATCH',body:{disabled:!user.disabled}}); await loadUsers(); }
+          catch(err){ toast(err.message); }
+        };
+        actions.appendChild(toggle);
+        const del=el('button'); del.className='btn btn-sm btn-danger'; del.textContent='删除'; del.style.marginLeft='6px';
+        del.onclick=async()=>{
+          if(!confirm('删除账号 '+user.email+'？这个账号将无法登录。')) return;
+          try{ await api('/v1/admin/users/'+user.id,{method:'DELETE'}); await loadUsers(); }
+          catch(err){ toast(err.message); }
+        };
+        actions.appendChild(del);
+      }
+      body.appendChild(tr);
+    });
+    // tenant options for the create form
+    const select=$('user-tenant'); const current=select.value;
+    select.textContent='';
+    const optNew=el('option'); optNew.value=''; optNew.textContent='新建一个独立空间'; select.appendChild(optNew);
+    if(overview&&overview.tenant){ const o=el('option'); o.value=overview.tenant.id; o.textContent='共用「'+(overview.tenant.name||'Personal')+'」'; select.appendChild(o); }
+    select.value=current;
+  }
+
+  $('user-create').addEventListener('click',async(e)=>{
+    const btn=e.currentTarget; const msg=$('user-create-msg'); msg.textContent=''; btn.disabled=true;
+    try{
+      await api('/v1/admin/users',{method:'POST',body:{
+        email:$('user-email').value.trim(), password:$('user-password').value,
+        role:$('user-role').value, tenantId:$('user-tenant').value||undefined }});
+      $('user-email').value=''; $('user-password').value='';
+      msg.textContent='已创建';
+      await loadUsers();
+    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  });
+
+  // ---------------- settings ----------------
+  function settingsStateLine(target, configured, fromEnv, note){
+    const node=$(target);
+    if(configured) node.textContent = '当前：已配置'+(fromEnv?'（来自服务器环境变量）':'（页面里保存的值）')+(note?' · '+note:'');
+    else node.textContent = '当前：未配置'+(fromEnv?'':'，相关功能会降级');
+  }
+
+  async function loadSettings(){
+    const d=await api('/v1/admin/settings');
+    $('llm-base').value=d.llm.baseUrl||'';
+    $('llm-model').value=d.llm.model||'';
+    $('llm-key').value='';
+    $('llm-key').placeholder=d.llm.hasKey?'已保存，留空表示不修改':'粘贴 API 密钥';
+    settingsStateLine('llm-state', d.llm.hasKey, d.llm.fromEnv, d.llm.model||'');
+    $('mail-relay').value=d.mail.relayUrl||'';
+    $('mail-from').value=d.mail.from||'';
+    settingsStateLine('mail-state', Boolean(d.mail.relayUrl&&d.mail.from), d.mail.fromEnv);
+  }
+
+  $('llm-save').addEventListener('click',async(e)=>{
+    const btn=e.currentTarget; const msg=$('llm-msg'); msg.textContent=''; btn.disabled=true;
+    try{
+      const body={ baseUrl:$('llm-base').value.trim(), model:$('llm-model').value.trim() };
+      const key=$('llm-key').value.trim(); if(key) body.apiKey=key;
+      await api('/v1/admin/settings',{method:'PUT',body:{llm:body}});
+      msg.textContent='已保存'; await loadSettings();
+    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  });
+
+  $('llm-test').addEventListener('click',async(e)=>{
+    const btn=e.currentTarget; const msg=$('llm-msg'); msg.textContent='测试中…'; btn.disabled=true;
+    try{
+      const d=await api('/v1/admin/settings/test-llm',{method:'POST'});
+      msg.textContent = d.ok ? '连接正常'+(d.model?' · '+d.model:'') : ('失败：'+(d.error||'未知原因'));
+    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  });
+
+  $('mail-save').addEventListener('click',async(e)=>{
+    const btn=e.currentTarget; const msg=$('mail-msg'); msg.textContent=''; btn.disabled=true;
+    try{
+      await api('/v1/admin/settings',{method:'PUT',body:{mail:{
+        relayUrl:$('mail-relay').value.trim(), from:$('mail-from').value.trim() }}});
+      msg.textContent='已保存'; await loadSettings();
+    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  });
+
+  if(state.token){ api('/v1/admin/overview').then(()=>enterApp()).catch(()=>signOut()); }
+})();
+</script>
+</body>
+</html>

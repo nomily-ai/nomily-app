@@ -1,0 +1,1314 @@
+{
+  "contractVersion": "1.0.0",
+  "generatedFrom": [
+    "assets/mcp/mcp-tools.json",
+    "assets/mcp/extra-tools-library-template.json",
+    "lib/memory/gateway/tool_router.dart"
+  ],
+  "transport": {
+    "endpoint": "POST {base}/v1/mcp",
+    "protocol": "json-rpc-2.0",
+    "methods": [
+      "initialize",
+      "tools/list",
+      "tools/call",
+      "ping"
+    ],
+    "auth": "Authorization: Bearer <token>",
+    "agentHeader": "X-Nomily-Agent"
+  },
+  "scopes": [
+    {
+      "id": "read:memory",
+      "summary": "Read memories, todos, people, meetings and indexes."
+    },
+    {
+      "id": "write:memory",
+      "summary": "Create, update, delete or review memories, todos, cards, folders and file status."
+    },
+    {
+      "id": "full:transcripts",
+      "summary": "Read raw transcript bodies beyond the 500-character preview."
+    },
+    {
+      "id": "admin:gateway",
+      "summary": "Mint and revoke tokens; loopback-only in the app."
+    }
+  ],
+  "tools": [
+    {
+      "name": "list_day",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "列出时间窗内哪些本地日期有内容，以及各来源数量：录音条数（直接数手机磁盘上的音频，不依赖是否已抽取）、转写、记忆、待办等。用户问「昨天有没有录音」「哪几天有东西」时先调这个，再决定读什么。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "某一天，YYYY-MM-DD（也可写 today / yesterday）。给了它就只查那一天，忽略 days / from_ms / to_ms。"
+          },
+          "days": {
+            "type": "integer",
+            "description": "向前回看天数",
+            "default": 7
+          },
+          "from_ms": {
+            "type": "integer"
+          },
+          "to_ms": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_transcripts",
+      "scopes": [
+        "read:memory",
+        "full:transcripts"
+      ],
+      "description": "按时间窗分页返回逐字转写。记忆库尚未抽取时自动回退读取手机上的转写文件（返回项带 source=disk）。需要 full:transcripts 权限；无权限时返回 403 并提示改用 search_evidence 或 summarize_window。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "某一天，YYYY-MM-DD（也可写 today / yesterday）。给了它就只查那一天，忽略 days / from_ms / to_ms。"
+          },
+          "days": {
+            "type": "integer",
+            "default": 1
+          },
+          "from_ms": {
+            "type": "integer"
+          },
+          "to_ms": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer",
+            "default": 0
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "list_recordings",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "列出手机里真实存在的录音文件（音频本体），以及每条是否有转写、摘要、译文，并带录制时间与时长。用户问「今天录了什么」「手机里的录音/转录/摘要」「某个时间的录音」时优先用这个；list_files 只是文件库索引，可能为空。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "某一天，YYYY-MM-DD（也可写 today / yesterday）。给了它就只查那一天，忽略 days / from_ms / to_ms。"
+          },
+          "days": {
+            "type": "integer",
+            "default": 7
+          },
+          "from_ms": {
+            "type": "integer"
+          },
+          "to_ms": {
+            "type": "integer"
+          },
+          "query": {
+            "type": "string",
+            "description": "按标题包含匹配"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "read_recording",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "读取一条录音：元数据、转写文本与摘要（id 来自 list_recordings）。转写超过 500 字需要 full:transcripts 权限，否则只返回前 500 字并标注 truncated。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "list_recordings 返回的 id"
+          },
+          "include_transcript": {
+            "type": "boolean",
+            "default": true
+          },
+          "include_summary": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "search_evidence",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "围绕一个主题做窄范围证据检索，返回记忆、转写、卡片、待办、人物等命中片段。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "某一天，YYYY-MM-DD（也可写 today / yesterday）。给了它就只查那一天，忽略 days / from_ms / to_ms。"
+          },
+          "query": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "memories/transcripts/todos/people/timeline_cards/meetings/chats"
+          },
+          "from_ms": {
+            "type": "integer"
+          },
+          "to_ms": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "summarize_window",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "对时间窗做有界本地摘要；多日/月范围由服务端分块处理并重试，不要一次拉取整月原始转写。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "default": 1
+          },
+          "from_ms": {
+            "type": "integer"
+          },
+          "to_ms": {
+            "type": "integer"
+          },
+          "include_transcripts": {
+            "type": "boolean",
+            "default": false
+          },
+          "max_chars": {
+            "type": "integer",
+            "default": 12000
+          }
+        }
+      }
+    },
+    {
+      "name": "search_memories",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "检索记忆条目，返回未被替代的记忆及来源转写引用。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "search_transcripts",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "全文检索转写文本，返回片段和录制时间。索引为空时自动扫描手机上的转写文件（source=disk），所以不存在「库空就搜不到」的情况。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "某一天，YYYY-MM-DD（也可写 today / yesterday）。给了它就只查那一天，忽略 days / from_ms / to_ms。"
+          },
+          "query": {
+            "type": "string"
+          },
+          "from_ms": {
+            "type": "integer"
+          },
+          "to_ms": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "search_meetings",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按标题或正文检索会议纪要。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "search_chats",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "检索对话消息与相关卡片。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "topic_id": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "read_meeting",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按 id 读取完整会议纪要。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "read_transcript",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按 id 读取单条转写；完整逐字稿受权限与长度预算约束。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "get_memory_item",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按 source_type + id 获取单个完整条目；用于结果被截断时补读。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source_type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "source_type",
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "get_people_context",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "获取某个人的别名、备注、相关记忆/会议/卡片及受约束引用。人物问题优先用此工具，而不是 get_memory_item。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "person_id": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10
+          }
+        }
+      }
+    },
+    {
+      "name": "get_open_loops",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "获取未完成的待办与心愿（活跃承诺）。doneOnly=true 时改为已完成项。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "done_only": {
+            "type": "boolean",
+            "default": false
+          },
+          "days": {
+            "type": "integer",
+            "default": 30
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "get_decisions",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "从本地证据中查找决策与承诺候选。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "from_ms": {
+            "type": "integer"
+          },
+          "to_ms": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "get_context_bundle",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "围绕一个具体问题返回有界主题上下文包。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "max_chars": {
+            "type": "integer",
+            "default": 8000
+          }
+        },
+        "required": [
+          "question"
+        ]
+      }
+    },
+    {
+      "name": "get_timeline",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按日期范围读时间线。没有写入过卡片时用手机上的录音生成（type=recording，用 read_recording 读正文），不要让用户以为这段时间什么都没发生。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "某一天，YYYY-MM-DD（也可写 today / yesterday）。给了它就只查那一天，忽略 days / from_ms / to_ms。"
+          },
+          "from_ms": {
+            "type": "integer"
+          },
+          "to_ms": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 30
+          }
+        }
+      }
+    },
+    {
+      "name": "read_todo",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按 id 读取待办详情。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "read_card",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按 id 读取时间线卡片。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "read_person",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按 id 读取人物档案。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "read_settings",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "读取可见的偏好设置（不返回密钥）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "list_memory_review",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "列出待整理的记忆变更条目及其编号。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "list_memory_changes",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "列出记忆变更历史。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "review_memories",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "接受或驳回记忆变更建议。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "change_id": {
+            "type": "integer"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "dismiss",
+              "watch"
+            ]
+          }
+        },
+        "required": [
+          "change_id",
+          "decision"
+        ]
+      }
+    },
+    {
+      "name": "create_memory",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "新增一条记忆。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "default": "fact"
+          },
+          "importance": {
+            "type": "integer",
+            "default": 3
+          },
+          "source_transcript_ids": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "update_memory",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "更新记忆文本或重要性；默认保留旧版本写入 memory_changes。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "text": {
+            "type": "string"
+          },
+          "importance": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "delete_memory",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "删除记忆；默认用 superseded_by 标记替代，避免物理删除。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "hard": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "create_todo",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "新增待办。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "due_at_epoch_ms": {
+            "type": "integer"
+          },
+          "source_quote": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "title"
+        ]
+      }
+    },
+    {
+      "name": "update_todo",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "更新待办标题、截止时间或完成状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "due_at_epoch_ms": {
+            "type": "integer"
+          },
+          "done": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "delete_todo",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "删除或Dismissed待办。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "dismiss": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "upsert_person",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "按姓名或别名创建/更新人物档案。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "string",
+            "default": ""
+          },
+          "role": {
+            "type": "string",
+            "default": ""
+          },
+          "note": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "create_card",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "新增时间线卡片。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "payload_json": {
+            "type": "string",
+            "default": "{}"
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "update_card",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "更新时间线卡片。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "payload_json": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "delete_card",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "删除时间线卡片。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      }
+    },
+    {
+      "name": "update_setting",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "更新用户偏好设置键。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "string",
+              "integer",
+              "boolean"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "value"
+        ]
+      }
+    },
+    {
+      "name": "list_folders",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "列出本地文件夹树。Nomily 无账号，数据只在设备本地。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "parent_id": {
+            "type": "integer",
+            "description": "父文件夹 id，不传表示根目录"
+          }
+        }
+      }
+    },
+    {
+      "name": "create_folder",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "新建本地文件夹。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "parent_id": {
+            "type": "integer"
+          },
+          "color": {
+            "type": "string",
+            "default": ""
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "list_files",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "按文件夹、状态、来源类型、标签筛选本地文件库条目。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "folder_id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "trashed",
+              "archived"
+            ],
+            "default": "active"
+          },
+          "source_type": {
+            "type": "string"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "move_file",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "把录音/笔记/文档移动到指定文件夹。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "enum": [
+              "recording",
+              "note",
+              "document"
+            ]
+          },
+          "source_id": {
+            "type": "integer"
+          },
+          "folder_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "item_type",
+          "source_id",
+          "folder_id"
+        ]
+      }
+    },
+    {
+      "name": "tag_file",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "给文件库条目添加或移除标签。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "enum": [
+              "recording",
+              "note",
+              "document"
+            ]
+          },
+          "source_id": {
+            "type": "integer"
+          },
+          "tag": {
+            "type": "string"
+          },
+          "remove": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "item_type",
+          "source_id",
+          "tag"
+        ]
+      }
+    },
+    {
+      "name": "set_file_status",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "设置文件状态：active、archived 或 trashed。默认软删除，不物理删文件。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "enum": [
+              "recording",
+              "note",
+              "document"
+            ]
+          },
+          "source_id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived",
+              "trashed"
+            ]
+          }
+        },
+        "required": [
+          "item_type",
+          "source_id",
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "list_templates",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "列出可用的总结模板。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "enabled_only": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    {
+      "name": "render_template_prompt",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "用指定模板和转写内容渲染最终提示词，不直接调用 LLM。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "template_key": {
+            "type": "string"
+          },
+          "transcript": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "template_key",
+          "transcript"
+        ]
+      }
+    },
+    {
+      "name": "summarize_with_template",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "用指定模板对某条录音/笔记生成摘要；模型由 Nomily 本地或 BYOK 提供，无账号依赖。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "template_key": {
+            "type": "string"
+          },
+          "item_type": {
+            "type": "string",
+            "enum": [
+              "recording",
+              "note",
+              "document"
+            ]
+          },
+          "source_id": {
+            "type": "integer"
+          },
+          "model": {
+            "type": "string",
+            "default": "local-or-byok"
+          }
+        },
+        "required": [
+          "template_key",
+          "item_type",
+          "source_id"
+        ]
+      }
+    },
+    {
+      "name": "forget_memory",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "把一条记忆标记为「忘记」：以后抽取到同样的内容会被自动丢弃，不再进入审核。需要 write:memory。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "restore_memory",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "撤销一次「忘记」，让该内容可以重新被抽取。需要 write:memory。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "list_rejected_memories",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "列出所有已被「忘记」的记忆文本。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "default": 200
+          }
+        }
+      }
+    },
+    {
+      "name": "get_conversation_style",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "查看当前对话风格（persona）与可选项。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "set_conversation_style",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "切换当前对话风格。需要 write:memory。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "persona_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "persona_key"
+        ]
+      }
+    },
+    {
+      "name": "get_long_term_memory",
+      "scopes": [
+        "read:memory"
+      ],
+      "description": "读取长期记忆摘要；可按 topic 过滤。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "save_long_term_memory",
+      "scopes": [
+        "write:memory"
+      ],
+      "description": "写入或更新一个主题的长期记忆摘要。需要 write:memory。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string"
+          },
+          "covered_through_id": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "topic",
+          "summary"
+        ]
+      }
+    }
+  ]
+}
