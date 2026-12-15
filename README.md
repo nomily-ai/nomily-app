@@ -78,21 +78,28 @@ app under **Settings → Self-hosted server → Copy deployment prompt** and in
 [`self-host/README.md`](self-host/README.md)):
 
 ```text
-Deploy the Nomily AI self-hosted server on one of my Linux machines, then print the values I have to type into the app.
+Follow the official Nomily AI self-hosting procedure to deploy the service on one machine of mine; when done, print the values I have to enter in the app.
+
+[Step 1 — install Docker first, so the OS does not matter]
+Whatever OS this machine runs, deploy with Docker so system differences cannot break the setup. Make sure Docker is installed and working; if not, install it the right way for this OS:
+- macOS or Windows: install Docker Desktop (https://www.docker.com/products/docker-desktop/), open it, and confirm it shows Running.
+- Linux (Ubuntu / Debian / CentOS, etc.): install Docker Engine and the Docker Compose plugin from https://docs.docker.com/engine/install/.
+- If Docker is already installed, skip this.
+Then run docker --version and docker compose version; both must print a version before continuing.
 
 Repository: https://github.com/Nomily-Ai/Nomily-app
 Self-host code lives under self-host/ in that repository: server/ (backend), deploy/ (Docker Compose, bootstrap.sh, nginx-nomily.conf, .env.example), docs/self-hosting.md (full guide).
 
-Do it in this order:
-1. Use a box with at least 2 vCPU / 2 GB RAM and working Docker + docker compose. Clone https://github.com/Nomily-Ai/Nomily-app.git and copy self-host/server/, self-host/docs/ and self-host/deploy/ to /opt/nomily (afterwards /opt/nomily must contain server/, docs/ and deploy/; do not copy the whole repository, and no app source is needed).
-2. In /opt/nomily/deploy/vps run cp .env.example .env, then generate every secret with openssl rand -hex 32: POSTGRES_PASSWORD, NOMILY_APP_SECRET, NOMILY_ADMIN_PASSWORD. Set NOMILY_PUBLIC_URL to my domain and NOMILY_ADMIN_EMAIL to my address, chmod 600 .env. Never print the secrets to a log and never commit .env.
-3. My domain is ______ (if I have none yet, verify against the public IP on port 8080 first). The app container must listen on 127.0.0.1:8787 only and Postgres must stay off the public interface. Publish it with deploy/vps/nginx-nomily.conf plus a certbot certificate; keep `proxy_buffering off` in the vhost — audio is streamed with HTTP Range requests.
+[Step 2 — deploy in this official order]
+1. Use a machine with at least 2 vCPU / 2 GB RAM. Clone https://github.com/Nomily-Ai/Nomily-app.git and copy self-host/server/, self-host/docs/ and self-host/deploy/ to /opt/nomily (afterwards /opt/nomily must contain server/, docs/ and deploy/; do not copy the whole repository, and no app source is needed). If running locally on macOS / Windows, create a `nomily` folder in the home directory instead of /opt/nomily, put those three directories in it, and use that path wherever /opt/nomily appears below.
+2. In the deploy directory run cp .env.example .env, then generate every secret with openssl rand -hex 32: POSTGRES_PASSWORD, NOMILY_APP_SECRET, NOMILY_ADMIN_PASSWORD (on macOS / Linux run it in a terminal; on Windows use the Docker Desktop terminal or Git Bash). Set NOMILY_PUBLIC_URL to my domain and NOMILY_ADMIN_EMAIL to my address, chmod 600 .env. Never print the secrets to a log and never commit .env.
+3. My domain is ______ (if I have none yet, verify against the public IP on port 8080 first). The app container must listen on 127.0.0.1:8787 only and Postgres must stay off the public interface. On Linux publish it with deploy/vps/nginx-nomily.conf plus a certbot certificate; keep `proxy_buffering off` in the vhost — audio is streamed with HTTP Range requests. On macOS / Windows with no nginx, publish port 8787 through Docker and verify over plain HTTP locally first; add public HTTPS after it moves to a server.
 4. If port 443 on that box already serves other sites, leave them alone: back up the nginx config first, then either route the new domain through the nginx stream module by SNI to another local port, or tell me the alternative you picked.
-5. After `docker compose up -d --build` verify three things: `curl -s http://127.0.0.1:8787/v1/health` says ok, `curl -s https://<domain>/v1/info` lists the capabilities, and both containers are running. If the audio volume has the wrong owner (the image runs as node, so the volume must be 1000:1000), fix it once with `docker run --rm -v nomily_audio:/data/audio alpine chown -R 1000:1000 /data/audio`.
+5. After `docker compose up -d --build` verify three things: `curl -s http://127.0.0.1:8787/v1/health` says ok, `curl -s https://<domain>/v1/info` (locally use http://127.0.0.1:8787/v1/info) lists the capabilities, and both containers are running. If the audio volume has the wrong owner (the image runs as node, so the volume must be 1000:1000), fix it once with `docker run --rm -v nomily_audio:/data/audio alpine chown -R 1000:1000 /data/audio` (usually unnecessary on Windows with Docker Desktop).
 6. Generate one pairing code in /admin on my domain and tell me; in the phone app under Settings → Self-hosted server I then enter https://<domain> plus that six-character code.
 7. Finish by printing five human-readable lines: (1) the service URL; (2) the admin email; (3) the admin password, this one time only; (4) the pairing code you just generated; (5) whether NOMILY_LLM_* is configured (optional — without it the phone keeps using its own model).
 
-Do not upload any recording to a third-party service, and do not touch the other sites or databases already on that machine.
+Note: this is a deployment on my own machine; do not upload any recording to a third-party service, and do not touch the other sites or databases already on it.
 ```
 
 ## Project navigation

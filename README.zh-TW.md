@@ -69,21 +69,28 @@ App 不依賴任何伺服器也能運作。如果你想要一份自己掌握的�
 部署這種事交給 Agent 最省事。複製下面這段提示詞（App 裡「設定 → 自託管服務 → 複製部署提示詞」和 [`self-host/README.md`](self-host/README.md) 裡也是同一段）：
 
 ```text
-請幫我把 Nomily AI 的自託管服務部署到一臺 Linux 伺服器上，部署完成後把要填進 App 的資訊列印給我。
+請依照 Nomily AI 官方自託管流程，把服務部署到我的一臺機器上；完成後把需要填進 App 的資訊列印給我。
+
+【第一步：先裝 Docker，消除系統差異】
+不管這臺機器是什麼系統，都用 Docker 部署，避免系統不一致帶來的問題。先確認 Docker 已安裝並可用，沒裝就依照系統選一種方式安裝：
+- macOS 或 Windows：安裝 Docker Desktop（https://www.docker.com/products/docker-desktop/），裝完開啟它，確認介面顯示 Running。
+- Linux（Ubuntu / Debian / CentOS 等）：依照 https://docs.docker.com/engine/install/ 安裝 Docker Engine 和 Docker Compose 外掛。
+- 已裝過 Docker 的機器直接跳過安裝。
+裝完後執行 docker --version 和 docker compose version，兩條都能輸出版本號再繼續。
 
 程式碼倉庫：https://github.com/Nomily-Ai/Nomily-app
-自託管程式碼在倉庫的 self-host/ 目錄：server/（伺服器端）、deploy/（Docker Compose、bootstrap.sh、nginx-nomily.conf、.env.example）、docs/self-hosting.md（說明）
+自託管程式碼在倉庫的 self-host/ 目錄：server/（伺服器端）、deploy/（Docker Compose、bootstrap.sh、nginx-nomily.conf、.env.example）、docs/self-hosting.md（完整說明）
 
-要求按這個順序做：
-1. 機器至少 2 vCPU / 2 GB 記憶體，Docker 和 docker compose 可用。git clone https://github.com/Nomily-Ai/Nomily-app.git，把 self-host/server/、self-host/docs/、self-host/deploy/ 傳到伺服器的 /opt/nomily（傳完後 /opt/nomily 下應是 server/、docs/、deploy/ 三個目錄；不要傳整個倉庫，也不需要任何 App 原始碼）。
-2. 在 /opt/nomily/deploy/vps 裡 cp .env.example .env，然後產生全部金鑰：POSTGRES_PASSWORD、NOMILY_APP_SECRET、NOMILY_ADMIN_PASSWORD 都用 openssl rand -hex 32 產生，寫進 .env（權限 600）。再把 NOMILY_PUBLIC_URL 改成我的網域、NOMILY_ADMIN_EMAIL 改成我的信箱。金鑰不要列印到日誌，也不要把 .env 提交進 git。
-3. 我的網域是 ______（沒有就先用伺服器公網 IP + 8080 埠驗證）。容器只聽 127.0.0.1:8787，Postgres 不對公網開放。用 deploy/vps/nginx-nomily.conf 做 vhost，HTTPS 憑證用 certbot 申請；音訊是串流播放，vhost 裡必須保留 proxy_buffering off。
-4. 如果這臺機器的 443 已經被別的站點佔用，不要動那些站點：先備份 nginx 設定，再用 nginx stream 模組按 SNI 把新網域分流到本機另一個埠，或者直接給我另一個方案說明。
-5. docker compose up -d --build 之後自檢三件事：curl -s http://127.0.0.1:8787/v1/health 返回 ok；curl -s https://<網域>/v1/info 能看到 capabilities；docker compose ps 兩個容器都是 running。如果音訊卷擁有者不對（容器裡是 node 使用者，卷要屬於 1000:1000），用 docker run --rm -v nomily_audio:/data/audio alpine chown -R 1000:1000 /data/audio 修一次。
+【第二步：依照官方順序部署】
+1. 機器至少 2 vCPU / 2 GB 記憶體。git clone https://github.com/Nomily-Ai/Nomily-app.git，把 self-host/server/、self-host/docs/、self-host/deploy/ 傳到機器的 /opt/nomily（傳完後 /opt/nomily 下應是 server/、docs/、deploy/ 三個目錄；不要傳整個倉庫，也不需要任何 App 原始碼）。如果是在 macOS / Windows 本機執行，就在使用者目錄建一個 nomily 資料夾代替 /opt/nomily，把這三個目錄放進去，後面命令裡的 /opt/nomily 相應換成這個資料夾路徑。
+2. 在 deploy 目錄裡 cp .env.example .env，然後產生全部金鑰：POSTGRES_PASSWORD、NOMILY_APP_SECRET、NOMILY_ADMIN_PASSWORD 都用 openssl rand -hex 32 產生（macOS / Linux 可直接在終端機執行；Windows 用 Docker Desktop 內建的終端機或 Git Bash 執行），寫進 .env（權限 600）。再把 NOMILY_PUBLIC_URL 改成我的網域、NOMILY_ADMIN_EMAIL 改成我的信箱。金鑰不要列印到日誌，也不要把 .env 提交進 git。
+3. 我的網域是 ______（沒有就先用機器公網 IP + 8080 連接埠驗證）。容器只監聽 127.0.0.1:8787，Postgres 不對公網開放。Linux 上用 deploy/vps/nginx-nomily.conf 做 vhost、HTTPS 憑證用 certbot 申請；音訊是串流播放，vhost 裡必須保留 proxy_buffering off。如果機器是 macOS / Windows 本機、沒有 nginx，就直接用 Docker 把 8787 對映出來，先在本機 HTTP 驗證功能，公網 HTTPS 等部署到伺服器後再做。
+4. 如果這臺機器的 443 已經被別的站點佔用，不要動那些站點：先備份 nginx 設定，再用 nginx stream 模組按 SNI 把新網域分流到本機另一個連接埠，或者直接給我另一個方案說明。
+5. docker compose up -d --build 之後自檢三件事：curl -s http://127.0.0.1:8787/v1/health 返回 ok；curl -s https://<網域>/v1/info（本機驗證時用 http://127.0.0.1:8787/v1/info）能看到 capabilities；docker compose ps 兩個容器都是 running。如果音訊卷擁有者不對（容器裡是 node 使用者，卷要屬於 1000:1000），用 docker run --rm -v nomily_audio:/data/audio alpine chown -R 1000:1000 /data/audio 修一次（Windows 上通常在 Docker Desktop 裡不需要）。
 6. 用管理員帳號在我的網域 /admin 後臺產生一個配對碼並告訴我，手機端「設定 → 自託管服務」要填的就是「https://網域」+ 這個六位配對碼。
 7. 做完後列印五行人類可讀的資訊：① 服務位址；② 管理員登入信箱；③ 管理員初始密碼（只列印這一次）；④ 剛產生的配對碼；⑤ 有沒有設定 NOMILY_LLM_*（不設也能用，手機端會繼續用本機模型）。
 
-注意：這是我自己伺服器上的部署，不要上傳任何錄音檔到第三方服務，不要改動機器上已有的其它站點和資料庫。
+注意：這是我自己機器上的部署，不要上傳任何錄音檔到第三方服務，不要改動機器上已有的其它站點和資料庫。
 ```
 
 ## 專案導覽

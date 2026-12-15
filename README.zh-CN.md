@@ -72,21 +72,28 @@ Agent 通过 MCP 访问录音与转写——本仓库在 [`self-host/`](self-hos
 [`self-host/README.md`](self-host/README.md) 里也是同一段）：
 
 ```text
-请帮我把 Nomily AI 的自托管服务部署到一台 Linux 服务器上，部署完成后把要填进 App 的信息打印给我。
+请按 Nomily AI 官方自托管流程，把服务部署到我的一台机器上；完成后把需要填进 App 的信息打印给我。
+
+【第一步：先装 Docker，抹平系统差异】
+不管这台机器是什么系统，都用 Docker 部署，避免系统不一致带来的坑。先确认 Docker 已安装并可用，没装就按系统选一种方式安装：
+- macOS 或 Windows：安装 Docker Desktop（https://www.docker.com/products/docker-desktop/），装完打开它，确认界面显示 Running。
+- Linux（Ubuntu / Debian / CentOS 等）：按 https://docs.docker.com/engine/install/ 安装 Docker Engine 和 Docker Compose 插件。
+- 已装过 Docker 的机器直接跳过安装。
+装完后运行 docker --version 和 docker compose version，两条都能输出版本号再继续。
 
 代码仓库：https://github.com/Nomily-Ai/Nomily-app
-自托管代码在仓库的 self-host/ 目录：server/（服务端）、deploy/（Docker Compose、bootstrap.sh、nginx-nomily.conf、.env.example）、docs/self-hosting.md（说明）
+自托管代码在仓库的 self-host/ 目录：server/（服务端）、deploy/（Docker Compose、bootstrap.sh、nginx-nomily.conf、.env.example）、docs/self-hosting.md（完整说明）
 
-要求按这个顺序做：
-1. 机器至少 2 vCPU / 2 GB 内存，Docker 和 docker compose 可用。git clone https://github.com/Nomily-Ai/Nomily-app.git，把 self-host/server/、self-host/docs/、self-host/deploy/ 传到服务器的 /opt/nomily（传到后 /opt/nomily 下应是 server/、docs/、deploy/ 三个目录；不要传整个仓库，也不需要任何 App 源码）。
-2. 在 /opt/nomily/deploy/vps 里 cp .env.example .env，然后生成全部密钥：POSTGRES_PASSWORD、NOMILY_APP_SECRET、NOMILY_ADMIN_PASSWORD 都用 openssl rand -hex 32 生成，写进 .env（权限 600）。再把 NOMILY_PUBLIC_URL 改成我的域名、NOMILY_ADMIN_EMAIL 改成我的邮箱。密钥不要打印到日志，也不要把 .env 提交进 git。
-3. 我的域名是 ______（没有就先用服务器公网 IP + 8080 端口验证）。容器只监听 127.0.0.1:8787，Postgres 不对公网开放。用 deploy/vps/nginx-nomily.conf 做 vhost，HTTPS 证书用 certbot 申请；音频是流式播放，vhost 里必须保留 proxy_buffering off。
+【第二步：按官方顺序部署】
+1. 机器至少 2 vCPU / 2 GB 内存。git clone https://github.com/Nomily-Ai/Nomily-app.git，把 self-host/server/、self-host/docs/、self-host/deploy/ 传到机器的 /opt/nomily（传完后 /opt/nomily 下应是 server/、docs/、deploy/ 三个目录；不要传整个仓库，也不需要任何 App 源码）。如果是在 macOS / Windows 本机跑，就在用户目录建一个 nomily 文件夹代替 /opt/nomily，把这三个目录放进去，后面命令里的 /opt/nomily 相应换成这个文件夹路径。
+2. 在 deploy 目录里 cp .env.example .env，然后生成全部密钥：POSTGRES_PASSWORD、NOMILY_APP_SECRET、NOMILY_ADMIN_PASSWORD 都用 openssl rand -hex 32 生成（macOS / Linux 可直接在终端跑；Windows 用 Docker Desktop 自带的终端或 Git Bash 跑），写进 .env（权限 600）。再把 NOMILY_PUBLIC_URL 改成我的域名、NOMILY_ADMIN_EMAIL 改成我的邮箱。密钥不要打印到日志，也不要把 .env 提交进 git。
+3. 我的域名是 ______（没有就先用机器公网 IP + 8080 端口验证）。容器只监听 127.0.0.1:8787，Postgres 不对公网开放。Linux 上用 deploy/vps/nginx-nomily.conf 做 vhost、HTTPS 证书用 certbot 申请；音频是流式播放，vhost 里必须保留 proxy_buffering off。如果机器是 macOS / Windows 本机、没有 nginx，就直接用 Docker 把 8787 映射出来，先在本机 HTTP 验证功能，公网 HTTPS 等部署到服务器后再做。
 4. 如果这台机器的 443 已经被别的站点占用，不要动那些站点：先备份 nginx 配置，再用 nginx stream 模块按 SNI 把新域名分流到本机另一个端口，或者直接给我另一个方案说明。
-5. docker compose up -d --build 之后自检三件事：curl -s http://127.0.0.1:8787/v1/health 返回 ok；curl -s https://<域名>/v1/info 能看到 capabilities；docker compose ps 两个容器都是 running。如果音频卷属主不对（容器里是 node 用户，卷要属于 1000:1000），用 docker run --rm -v nomily_audio:/data/audio alpine chown -R 1000:1000 /data/audio 修一次。
-6. 用管理员账号在我的域名 /admin 后台生成一个配对码并告诉我，手机端「设置 → 自托管服务」要填的就是「https://域名」+ 这个六位配对码。
+5. docker compose up -d --build 之后自检三件事：curl -s http://127.0.0.1:8787/v1/health 返回 ok；curl -s https://<域名>/v1/info（本机验证时用 http://127.0.0.1:8787/v1/info）能看到 capabilities；docker compose ps 两个容器都是 running。如果音频卷属主不对（容器里是 node 用户，卷要属于 1000:1000），用 docker run --rm -v nomily_audio:/data/audio alpine chown -R 1000:1000 /data/audio 修一次（Windows 上一般在 Docker Desktop 里不需要）。
+6. 用管理员账号在我域名 /admin 后台生成一个配对码并告诉我，手机端「设置 → 自托管服务」要填的就是「https://域名」+ 这个六位配对码。
 7. 做完后打印五行人类可读的信息：① 服务地址；② 管理员登录邮箱；③ 管理员初始密码（只打印这一次）；④ 刚生成的配对码；⑤ 有没有配置 NOMILY_LLM_*（不配也能用，手机端会继续用本机模型）。
 
-注意：这是我自己服务器上的部署，不要上传任何录音文件到第三方服务，不要改动机器上已有的其它站点和数据库。
+注意：这是我自己机器上的部署，不要上传任何录音文件到第三方服务，不要改动机器上已有的其它站点和数据库。
 ```
 
 ## 项目导航
