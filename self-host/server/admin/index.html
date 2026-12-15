@@ -4,7 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex" />
-<title>Nomily 控制台</title>
+<meta name="color-scheme" content="dark light" />
+<title>Nomily Console</title>
 <style>
   :root {
     --bg: #f7f8fa;
@@ -46,10 +47,7 @@
   .tiny { font-size: 12px; color: var(--ink-3); }
   .hidden { display: none !important; }
 
-  /* ---------- login ---------- */
-  #login { display: grid; place-items: center; min-height: 100vh; padding: 24px; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
-  .login-card { width: 100%; max-width: 392px; padding: 32px; }
   .brand-mark { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(160deg, #6366f1, #4f46e5); display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 15px; letter-spacing: -.02em; }
   .brand-row { display: flex; align-items: center; gap: 11px; margin-bottom: 26px; }
   .brand-name { font-weight: 620; letter-spacing: -.01em; font-size: 15px; }
@@ -99,6 +97,145 @@
   .alert.show { display: block; }
   .alert-error { background: var(--danger-soft); color: #8f2a23; }
   .alert-ok { background: var(--ok-soft); color: #0d6b4c; }
+
+  /* ---------- language switch ---------- */
+  .lang-switch {
+    display: inline-flex; align-items: center; gap: 2px; padding: 2px; flex: none;
+    border-radius: 999px; background: #eef0f4; border: 1px solid var(--line);
+  }
+  .lang-switch button {
+    border: 0; background: transparent; color: var(--ink-3); font-size: 12px; font-weight: 600;
+    height: 22px; padding: 0 9px; border-radius: 999px; letter-spacing: .01em;
+    transition: background .15s, color .15s;
+  }
+  .lang-switch button:hover { color: var(--ink); }
+  .lang-switch button.active { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(15,20,25,.1); }
+
+  /* ---------- login ---------- */
+  /* Dark, slightly cinematic backdrop so the sign-in screen reads as a control
+     plane rather than a blank form. Everything here is decorative except the
+     card itself; the id/field names the script binds to are untouched. */
+  #login {
+    position: relative; display: grid; place-items: center; min-height: 100vh;
+    padding: 28px; overflow: hidden; isolation: isolate;
+    background: #070a12; color: #e9eef9;
+  }
+  .login-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .login-bg::before {
+    content: ''; position: absolute; inset: -60% -40%;
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.10) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.10) 1px, transparent 1px);
+    background-size: 54px 54px;
+    -webkit-mask-image: radial-gradient(1200px 880px at 50% 44%, #000 22%, transparent 74%);
+    mask-image: radial-gradient(1200px 880px at 50% 44%, #000 22%, transparent 74%);
+    animation: gridDrift 26s linear infinite;
+  }
+  @keyframes gridDrift { from { background-position: 0 0; } to { background-position: 0 -54px; } }
+  .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .6; }
+  .orb-a { width: 540px; height: 540px; left: 50%; top: -240px; margin-left: -290px;
+    background: radial-gradient(circle at 50% 50%, rgba(99,102,241,.85), rgba(99,102,241,0) 68%);
+    animation: floatA 19s ease-in-out infinite alternate; }
+  .orb-b { width: 460px; height: 460px; right: -150px; bottom: -200px;
+    background: radial-gradient(circle at 50% 50%, rgba(34,211,238,.40), rgba(34,211,238,0) 70%);
+    animation: floatB 23s ease-in-out infinite alternate; }
+  @keyframes floatA { to { transform: translate(-26px, 30px) scale(1.04); } }
+  @keyframes floatB { to { transform: translate(-22px, -30px) scale(1.06); } }
+  .scan { position: absolute; left: 0; right: 0; height: 200px; top: -220px;
+    background: linear-gradient(180deg, transparent, rgba(129,140,248,.10), transparent);
+    animation: scan 11s ease-in-out infinite; }
+  @keyframes scan { 0% { top: -220px; opacity: 0; } 12% { opacity: 1; } 72% { opacity: .85; } 100% { top: 108%; opacity: 0; } }
+
+  .login-lang { position: absolute; top: 20px; right: 22px; z-index: 2; }
+  #login .lang-switch { background: rgba(255,255,255,.05); border-color: rgba(129,140,248,.22); }
+  #login .lang-switch button { color: #93a0ba; }
+  #login .lang-switch button:hover { color: #dbe3f5; }
+  #login .lang-switch button.active { background: rgba(129,140,248,.24); color: #eef2ff; box-shadow: none; }
+
+  .login-card {
+    position: relative; z-index: 1; width: 100%; max-width: 400px; padding: 32px 30px 22px;
+    border-radius: 20px; border: 1px solid rgba(129,140,248,.34);
+    background:
+      radial-gradient(120% 90% at 50% -12%, rgba(99,102,241,.10), transparent 58%),
+      linear-gradient(180deg, rgba(24,30,47,.94), rgba(9,13,21,.96));
+    box-shadow:
+      0 40px 90px -30px rgba(0,0,0,.9),
+      0 0 110px -34px rgba(79,70,229,.8),
+      inset 0 1px 0 rgba(255,255,255,.08),
+      inset 0 0 0 1px rgba(255,255,255,.03);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    backdrop-filter: blur(20px) saturate(150%);
+    animation: cardIn .55s cubic-bezier(.2,.7,.2,1) both;
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(14px) scale(.99); } }
+  /* A single lit hairline along the top edge: the one accent that reads as
+     "powered on" at a glance. */
+  .login-card::before {
+    content: ''; position: absolute; left: 14%; right: 14%; top: 0; height: 1.5px; border-radius: 2px;
+    background: linear-gradient(90deg, transparent, rgba(129,140,248,1) 30%, rgba(125,211,252,.95) 62%, transparent);
+    box-shadow: 0 0 6px rgba(129,140,248,.55);
+  }
+  /* Four corner ticks, HUD-style, kept faint so they frame rather than decorate. */
+  .corner { position: absolute; width: 12px; height: 12px; pointer-events: none; border-color: rgba(129,140,248,.5); border-style: solid; border-width: 0; }
+  .corner.tl { top: 13px; left: 13px; border-top-width: 1px; border-left-width: 1px; border-top-left-radius: 5px; }
+  .corner.tr { top: 13px; right: 13px; border-top-width: 1px; border-right-width: 1px; border-top-right-radius: 5px; }
+  .corner.bl { bottom: 13px; left: 13px; border-bottom-width: 1px; border-left-width: 1px; border-bottom-left-radius: 5px; }
+  .corner.br { bottom: 13px; right: 13px; border-bottom-width: 1px; border-right-width: 1px; border-bottom-right-radius: 5px; }
+  .login-eyebrow {
+    display: flex; align-items: center; gap: 9px; margin-bottom: 20px;
+    font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: #8d9bb8;
+  }
+  .login-eyebrow::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(124,138,168,.45), transparent); }
+  #login .brand-row { margin-bottom: 24px; }
+  #login .brand-mark {
+    width: 44px; height: 44px; border-radius: 13px; font-size: 18px;
+    background: linear-gradient(150deg, #818cf8, #4f46e5 58%, #22d3ee 145%);
+    box-shadow: 0 12px 28px -12px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  #login .brand-name { color: #f2f5ff; font-size: 15.5px; }
+  #login .brand-sub { color: #8b98b3; }
+  #login label { color: #9aa7bd; }
+  #login input[type=email], #login input[type=password] {
+    background: rgba(7,11,18,.72); border-color: rgba(129,140,248,.26); color: #eef2fb;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.35);
+  }
+  #login input::placeholder { color: #5b6780; }
+  #login input:focus {
+    border-color: rgba(129,140,248,.9);
+    box-shadow: 0 0 0 3px rgba(99,102,241,.18), 0 0 22px -6px rgba(99,102,241,.85);
+  }
+  #login .alert-error { background: rgba(208,52,44,.14); color: #ffb4ae; border: 1px solid rgba(208,52,44,.32); }
+  #login .tiny { color: #7f8ca6; }
+  .btn-login {
+    position: relative; margin-top: 4px; height: 42px; overflow: hidden;
+    color: #fff; font-weight: 600; letter-spacing: .01em;
+    border: 1px solid rgba(129,140,248,.5); border-radius: 10px;
+    background: linear-gradient(120deg, #6366f1, #4f46e5 58%, #4338ca);
+    box-shadow: 0 14px 30px -14px rgba(79,70,229,.95), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .btn-login:hover { background: linear-gradient(120deg, #6d70f5, #574eea 58%, #4a3fd8); border-color: rgba(129,140,248,.7); }
+  .btn-login .arrow { width: 16px; height: 16px; transition: transform .2s; }
+  .btn-login:hover .arrow { transform: translateX(3px); }
+  .btn-login::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(100deg, transparent 32%, rgba(255,255,255,.28) 48%, transparent 64%);
+    transform: translateX(-120%);
+  }
+  .btn-login:hover::after { animation: sheen .9s ease; }
+  @keyframes sheen { to { transform: translateX(120%); } }
+  .login-foot {
+    display: flex; align-items: center; gap: 8px; margin-top: 22px; padding-top: 14px;
+    border-top: 1px solid rgba(129,140,248,.14); font-size: 11.5px; color: #7f8ca6;
+  }
+  .login-foot a { color: #a5b4fc; }
+  .login-foot .dot-sep { color: #3d475e; }
+  .login-foot .foot-brand { letter-spacing: .02em; }
+  .login-foot .foot-ver { margin-left: auto; opacity: .75; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb, .scan, .login-bg::before { animation: none !important; }
+    .login-card { animation: none; }
+  }
 
   /* ---------- shell ---------- */
   #app { display: none; min-height: 100vh; }
@@ -226,6 +363,9 @@
     .topbar h1 { font-size: 15px; }
     .content { padding-top: 20px; }
     .agent-desc { min-height: 0; }
+    #login { padding: 18px; }
+    .login-lang { top: 14px; right: 14px; }
+    .login-card { padding: 26px 22px 18px; border-radius: 18px; }
   }
   @media (max-width: 520px) {
     .agent-grid { grid-template-columns: 1fr; }
@@ -236,42 +376,63 @@
 <body>
 
 <div id="login">
-  <form class="card login-card" id="login-form">
+  <div class="login-bg" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="scan"></span>
+  </div>
+  <div class="login-lang">
+    <div class="lang-switch" role="group" data-i18n-aria="lang.label">
+      <button type="button" data-lang="zh">中文</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
+  </div>
+  <form class="login-card" id="login-form">
+    <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+    <div class="login-eyebrow mono" data-i18n="login.eyebrow">SELF-HOSTED · CONTROL PLANE</div>
     <div class="brand-row">
       <div class="brand-mark">N</div>
-      <div><div class="brand-name">Nomily 控制台</div><div class="brand-sub">Self-hosted control center</div></div>
+      <div><div class="brand-name" data-i18n="app.brand">Nomily 控制台</div><div class="brand-sub" data-i18n="login.sub">自托管控制中心</div></div>
     </div>
     <div class="alert alert-error" id="login-error"></div>
-    <div class="field"><label for="email">管理员邮箱</label><input id="email" type="email" autocomplete="username" required /></div>
-    <div class="field"><label for="password">密码</label><input id="password" type="password" autocomplete="current-password" required /></div>
-    <button class="btn btn-primary btn-block" type="submit">登录</button>
-    <p class="tiny" style="margin:14px 0 0">首次启动会用 <span class="mono">NOMILY_ADMIN_EMAIL</span> / <span class="mono">NOMILY_ADMIN_PASSWORD</span> 初始化所有者账号，登录后可在这里改邮箱和密码。</p>
+    <div class="field"><label for="email" data-i18n="login.email">管理员邮箱</label><input id="email" type="email" autocomplete="username" required /></div>
+    <div class="field"><label for="password" data-i18n="login.password">密码</label><input id="password" type="password" autocomplete="current-password" required /></div>
+    <button class="btn btn-primary btn-block btn-login" type="submit">
+      <span data-i18n="login.submit">登录</span>
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+    </button>
+    <div class="login-foot">
+      <span class="foot-brand">© Nomily</span>
+      <span class="dot-sep">·</span>
+      <a href="/v1/health" target="_blank" rel="noreferrer" data-i18n="nav.health">服务端健康</a>
+      <span class="foot-ver mono" data-i18n="app.version">v0.1.0</span>
+    </div>
   </form>
 </div>
 
 <div id="app">
   <div class="shell">
     <aside class="sidebar">
-      <div class="sidebar-brand"><div class="brand-mark">N</div><b>Nomily 控制台</b></div>
+      <div class="sidebar-brand"><div class="brand-mark">N</div><b data-i18n="app.brand">Nomily 控制台</b></div>
       <nav class="nav" id="nav">
-        <button class="nav-item active" data-tab="overview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>总览</button>
-        <button class="nav-item" data-tab="agent"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9.5 14h.01M14.5 14h.01"/></svg>接入 Agent</button>
-        <div class="nav-label">数据</div>
-        <button class="nav-item" data-tab="devices"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>设备</button>
-        <button class="nav-item" data-tab="clips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7v10M16 7v10"/></svg>录音</button>
-        <div class="nav-label">自动化</div>
-        <button class="nav-item" data-tab="webhooks"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>Webhook</button>
-        <button class="nav-item" data-tab="automation"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l4 4L20 4"/></svg>事件记录</button>
-        <div class="nav-label">开发者</div>
-        <button class="nav-item" data-tab="keys"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2"/></svg>API 密钥</button>
-        <button class="nav-item" data-tab="playground"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg>API 试验台</button>
-        <button class="nav-item" data-tab="audit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>审计日志</button>
-        <div class="nav-label">账户</div>
-        <button class="nav-item" data-tab="account"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>账号设置</button>
-        <button class="nav-item" data-tab="users" data-owner="1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16.5 5.5a3.2 3.2 0 0 1 0 6M18 20a6 6 0 0 0-2-4.5"/></svg>用户与权限</button>
-        <button class="nav-item" data-tab="settings" data-owner="1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>系统设置</button>
+        <button class="nav-item active" data-tab="overview"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span data-i18n="nav.overview">总览</span></button>
+        <button class="nav-item" data-tab="agent"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9.5 14h.01M14.5 14h.01"/></svg><span data-i18n="nav.agent">接入 Agent</span></button>
+        <div class="nav-label" data-i18n="nav.groupData">数据</div>
+        <button class="nav-item" data-tab="devices"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span data-i18n="nav.devices">设备</span></button>
+        <button class="nav-item" data-tab="clips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7v10M16 7v10"/></svg><span data-i18n="nav.clips">录音</span></button>
+        <div class="nav-label" data-i18n="nav.groupAutomation">自动化</div>
+        <button class="nav-item" data-tab="webhooks"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span data-i18n="nav.webhooks">Webhook</span></button>
+        <button class="nav-item" data-tab="automation"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l4 4L20 4"/></svg><span data-i18n="nav.automation">事件记录</span></button>
+        <div class="nav-label" data-i18n="nav.groupDeveloper">开发者</div>
+        <button class="nav-item" data-tab="keys"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2"/></svg><span data-i18n="nav.keys">API 密钥</span></button>
+        <button class="nav-item" data-tab="playground"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3"/></svg><span data-i18n="nav.playground">API 试验台</span></button>
+        <button class="nav-item" data-tab="audit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span data-i18n="nav.audit">审计日志</span></button>
+        <div class="nav-label" data-i18n="nav.groupAccount">账户</div>
+        <button class="nav-item" data-tab="account"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span data-i18n="nav.account">账号设置</span></button>
+        <button class="nav-item" data-tab="users" data-owner="1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><path d="M16.5 5.5a3.2 3.2 0 0 1 0 6M18 20a6 6 0 0 0-2-4.5"/></svg><span data-i18n="nav.users">用户与权限</span></button>
+        <button class="nav-item" data-tab="settings" data-owner="1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span data-i18n="nav.settings">系统设置</span></button>
       </nav>
-      <div class="sidebar-foot"><a href="/v1/health" target="_blank">服务端健康</a> · v0.1.0</div>
+      <div class="sidebar-foot"><a href="/v1/health" target="_blank" data-i18n="nav.health">服务端健康</a> · v0.1.0</div>
     </aside>
 
     <div class="main">
@@ -280,88 +441,92 @@
         <span class="crumb-sep">/</span>
         <h1 id="page-title">总览</h1>
         <div class="spacer"></div>
+        <div class="lang-switch" role="group" data-i18n-aria="lang.label">
+          <button type="button" data-lang="zh">中文</button>
+          <button type="button" data-lang="en">EN</button>
+        </div>
         <span class="whoami mono" id="whoami"></span>
-        <button class="btn btn-sm btn-ghost" id="refresh">刷新</button>
-        <button class="btn btn-sm btn-ghost" id="logout">退出</button>
+        <button class="btn btn-sm btn-ghost" id="refresh" data-i18n="top.refresh">刷新</button>
+        <button class="btn btn-sm btn-ghost" id="logout" data-i18n="top.logout">退出</button>
       </header>
       <div class="content">
 
         <!-- ============ Overview ============ -->
         <section id="tab-overview">
-          <div class="page-head"><p>这台服务器上跑了什么、存了多少，以及怎么把新手机接进来。</p>
+          <div class="page-head"><p data-i18n="overview.head">这台服务器上跑了什么、存了多少，以及怎么把新手机接进来。</p>
           </div>
           <div class="grid grid-4">
-            <div class="card stat"><div class="stat-label">已配对设备</div><div class="stat-value" id="s-devices">—</div><div class="stat-sub" id="s-devices-sub"></div></div>
-            <div class="card stat"><div class="stat-label">云端录音</div><div class="stat-value" id="s-clips">—</div><div class="stat-sub" id="s-clips-sub"></div></div>
-            <div class="card stat"><div class="stat-label">音频占用</div><div class="stat-value" id="s-bytes">—</div><div class="stat-sub" id="s-bytes-sub"></div></div>
-            <div class="card stat"><div class="stat-label">保留天数</div><div class="stat-value" id="s-retention">—</div><div class="stat-sub">自动清理周期</div></div>
+            <div class="card stat"><div class="stat-label" data-i18n="overview.devices">已配对设备</div><div class="stat-value" id="s-devices">—</div><div class="stat-sub" id="s-devices-sub"></div></div>
+            <div class="card stat"><div class="stat-label" data-i18n="overview.clips">云端录音</div><div class="stat-value" id="s-clips">—</div><div class="stat-sub" id="s-clips-sub"></div></div>
+            <div class="card stat"><div class="stat-label" data-i18n="overview.bytes">音频占用</div><div class="stat-value" id="s-bytes">—</div><div class="stat-sub" id="s-bytes-sub"></div></div>
+            <div class="card stat"><div class="stat-label" data-i18n="overview.retention">保留天数</div><div class="stat-value" id="s-retention">—</div><div class="stat-sub" data-i18n="overview.retentionSub">自动清理周期</div></div>
           </div>
 
-          <h2 class="section-title">配对新设备</h2>
+          <h2 class="section-title" data-i18n="overview.pairTitle">配对新设备</h2>
           <div class="card panel">
-            <p class="hint">在手机「设置 → 存储 → 自托管服务」填服务器地址和下面的配对码，配对后录音会自动上传。</p>
+            <p class="hint" data-i18n="overview.pairHint">在手机「设置 → 存储 → 自托管服务」填服务器地址和下面的配对码，配对后录音会自动上传。</p>
             <div class="row" id="pair-idle">
-              <button class="btn btn-primary" id="pair-create">生成配对码</button>
-              <span class="tiny">有效期 10 分钟，用一次即作废</span>
+              <button class="btn btn-primary" id="pair-create" data-i18n="overview.pairCreate">生成配对码</button>
+              <span class="tiny" data-i18n="overview.pairTtl">有效期 10 分钟，用一次即作废</span>
             </div>
             <div class="code-box hidden" id="pair-live">
               <div><div class="code" id="pair-code">------</div><div class="tiny" id="pair-expiry"></div></div>
-              <div class="row-end row"><button class="btn btn-sm" id="pair-copy">复制配对码</button><button class="btn btn-sm" id="pair-again">再生成</button></div>
+              <div class="row-end row"><button class="btn btn-sm" id="pair-copy" data-i18n="overview.pairCopy">复制配对码</button><button class="btn btn-sm" id="pair-again" data-i18n="overview.pairAgain">再生成</button></div>
             </div>
           </div>
 
-          <h2 class="section-title">服务器能力</h2>
+          <h2 class="section-title" data-i18n="overview.capTitle">服务器能力</h2>
           <div class="card panel"><div id="cap-list"></div></div>
 
-          <h2 class="section-title">服务器信息</h2>
+          <h2 class="section-title" data-i18n="overview.infoTitle">服务器信息</h2>
           <div class="card panel"><div id="server-kv"></div></div>
         </section>
 
         <!-- ============ Agent access ============ -->
         <section id="tab-agent" class="hidden">
-          <div class="page-head"><p>Nomily 用标准 MCP 暴露工具。生成一次密钥，然后把下面任意一张卡上的「复制指令」贴给你的 Agent —— 它自己会完成接入，不用你手改配置文件。</p>
+          <div class="page-head"><p data-i18n="agent.head">Nomily 用标准 MCP 暴露工具。生成一次密钥，然后把下面任意一张卡上的「复制指令」贴给你的 Agent —— 它自己会完成接入，不用你手改配置文件。</p>
           </div>
 
           <div class="card panel" style="margin-bottom:14px">
             <div class="step">
               <span class="step-num">1</span>
               <div class="step-body" style="flex:1">
-                <div class="step-title">生成接入密钥</div>
-                <div class="step-desc">密钥只显示一次，丢了就重新生成。写操作不会直接落库，会排队等手机确认。</div>
+                <div class="step-title" data-i18n="agent.step1">生成接入密钥</div>
+                <div class="step-desc" data-i18n="agent.step1Desc">密钥只显示一次，丢了就重新生成。写操作不会直接落库，会排队等手机确认。</div>
               </div>
             </div>
             <div class="row" style="margin:12px 0 0">
               <input id="agent-name" type="text" value="Local Agent" style="max-width:220px" />
-              <select id="agent-scope" style="max-width:260px">
-                <option value="rw">读写（记忆 + 转写）</option>
-                <option value="ro">只读（仅记忆）</option>
+              <select id="agent-scope" style="max-width:320px">
+                <option value="rw" data-i18n="agent.scopeRw">读写（记忆 + 转写）</option>
+                <option value="ro" data-i18n="agent.scopeRo">只读（仅记忆）</option>
               </select>
-              <button class="btn btn-primary" id="agent-create">生成密钥</button>
+              <button class="btn btn-primary" id="agent-create" data-i18n="agent.create">生成密钥</button>
             </div>
             <div id="agent-secret" class="code-box hidden" style="margin-top:14px">
               <div style="min-width:0;flex:1">
-                <div class="tiny">密钥（只显示这一次）</div>
+                <div class="tiny" data-i18n="agent.secretLabel">密钥（只显示这一次）</div>
                 <div class="mono" id="agent-key" style="font-size:12.5px;word-break:break-all;margin-top:2px"></div>
               </div>
-              <button class="btn btn-sm" id="agent-copy">复制密钥</button>
+              <button class="btn btn-sm" id="agent-copy" data-i18n="agent.copyKey">复制密钥</button>
             </div>
-            <div class="agent-key-state tiny" id="agent-key-state" style="margin-top:10px">还没有生成密钥：先在上面第 1 步点「生成密钥」，复制出来的指令才会带上真实密钥。</div>
+            <div class="agent-key-state tiny" id="agent-key-state" style="margin-top:10px"></div>
           </div>
 
           <div class="card panel" style="margin-bottom:14px">
             <div class="step">
               <span class="step-num">2</span>
               <div class="step-body">
-                <div class="step-title">选一个 Agent，一键复制指令</div>
-                <div class="step-desc">指令里已经带好地址、密钥和这个客户端的接入步骤；Agent 收到后自己执行或写配置。</div>
+                <div class="step-title" data-i18n="agent.step2">选一个 Agent，一键复制指令</div>
+                <div class="step-desc" data-i18n="agent.step2Desc">指令里已经带好地址、密钥和这个客户端的接入步骤；Agent 收到后自己执行或写配置。</div>
               </div>
             </div>
             <div class="code-box" style="margin:12px 0 14px">
               <div style="min-width:0;flex:1">
-                <div class="tiny">MCP 地址</div>
+                <div class="tiny" data-i18n="agent.endpointLabel">MCP 地址</div>
                 <div class="mono" id="agent-endpoint" style="font-size:12.5px;word-break:break-all">—</div>
               </div>
-              <button class="btn btn-sm" id="agent-copy-endpoint">复制地址</button>
+              <button class="btn btn-sm" id="agent-copy-endpoint" data-i18n="agent.copyEndpoint">复制地址</button>
             </div>
             <div class="agent-grid" id="agent-cards"></div>
           </div>
@@ -370,47 +535,47 @@
             <div class="step">
               <span class="step-num">3</span>
               <div class="step-body">
-                <div class="step-title">接好之后验证一下</div>
-                <div class="step-desc">让 Agent 调用 <span class="mono">tools/list</span> 应该能看到记忆、录音、待办等工具；再用「API 试验台」直接打一个工具确认整条链路是通的。</div>
+                <div class="step-title" data-i18n="agent.step3">接好之后验证一下</div>
+                <div class="step-desc" data-i18n-html="agent.step3Desc">让 Agent 调用 <span class="mono">tools/list</span> 应该能看到记忆、录音、待办等工具；再用「API 试验台」直接打一个工具确认整条链路是通的。</div>
               </div>
             </div>
             <div class="callout" style="margin-top:12px">
-              <b>安全：</b>密钥等同于你的数据权限。只贴给你信任的 Agent，不要写进会被 git 提交的文件，也不要发给第三方服务；泄露了就在这里重新生成、旧密钥立即作废。
+              <span data-i18n-html="agent.security"><b>安全：</b>密钥等同于你的数据权限。只贴给你信任的 Agent，不要写进会被 git 提交的文件，也不要发给第三方服务；泄露了就在这里重新生成、旧密钥立即作废。</span>
             </div>
           </div>
         </section>
 
         <!-- ============ Devices ============ -->
         <section id="tab-devices" class="hidden">
-          <div class="page-head"><p>配对过的手机与录音卡。撤销后该设备需要重新配对。</p></div>
+          <div class="page-head"><p data-i18n="devices.head">配对过的手机与录音卡。撤销后该设备需要重新配对。</p></div>
           <div class="card table-card">
             <div class="table-scroll"><table>
-              <thead><tr><th>设备</th><th>配对时间</th><th>最后在线</th><th>状态</th><th></th></tr></thead>
+              <thead><tr><th data-i18n="th.device">设备</th><th data-i18n="th.pairedAt">配对时间</th><th data-i18n="th.lastSeen">最后在线</th><th data-i18n="th.status">状态</th><th></th></tr></thead>
               <tbody id="devices-body"></tbody>
             </table></div>
-            <div class="empty hidden" id="devices-empty">还没有配对过的设备。回到「总览」生成一个配对码。</div>
+            <div class="empty hidden" id="devices-empty" data-i18n="devices.empty">还没有配对过的设备。回到「总览」生成一个配对码。</div>
           </div>
         </section>
 
         <!-- ============ Recordings ============ -->
         <section id="tab-clips" class="hidden">
-          <div class="page-head"><p>云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。</p></div>
+          <div class="page-head"><p data-i18n="clips.head">云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。</p></div>
           <div class="card table-card">
             <div class="table-scroll"><table>
-              <thead><tr><th>标题</th><th>大小</th><th>状态</th><th>创建时间</th><th></th></tr></thead>
+              <thead><tr><th data-i18n="th.title">标题</th><th data-i18n="th.size">大小</th><th data-i18n="th.status">状态</th><th data-i18n="th.createdAt">创建时间</th><th></th></tr></thead>
               <tbody id="clips-body"></tbody>
             </table></div>
-            <div class="empty hidden" id="clips-empty">云端还没有录音。手机上配对并开启自托管上传后会出现在这里。</div>
+            <div class="empty hidden" id="clips-empty" data-i18n="clips.empty">云端还没有录音。手机上配对并开启自托管上传后会出现在这里。</div>
           </div>
         </section>
 
         <!-- ============ Webhook ============ -->
         <section id="tab-webhooks" class="hidden">
-          <div class="page-head"><p>录音上传完成、转录完成等事件发生时，服务器以 POST + HMAC-SHA256 通知你的地址。用它做「录完自动发消息」「转录完回写系统」。</p></div>
-          <h2 class="section-title">注册新地址</h2>
+          <div class="page-head"><p data-i18n="hooks.head">录音上传完成、转录完成等事件发生时，服务器以 POST + HMAC-SHA256 通知你的地址。用它做「录完自动发消息」「转录完回写系统」。</p></div>
+          <h2 class="section-title" data-i18n="hooks.new">注册新地址</h2>
           <div class="card panel">
-            <div class="field"><label>接收地址</label><input id="hook-url" type="url" placeholder="https://your-server.com/nomily-hook" /></div>
-            <div class="field"><label>订阅事件（留空 = 全部）</label>
+            <div class="field"><label data-i18n="hooks.url">接收地址</label><input id="hook-url" type="url" placeholder="https://your-server.com/nomily-hook" /></div>
+            <div class="field"><label data-i18n="hooks.events">订阅事件（留空 = 全部）</label>
               <div class="row" id="hook-events">
                 <label class="pill" style="cursor:pointer;padding:5px 10px"><input type="checkbox" value="audio.ready" style="width:auto;margin-right:5px" />audio.ready</label>
                 <label class="pill" style="cursor:pointer;padding:5px 10px"><input type="checkbox" value="transcript.ready" style="width:auto;margin-right:5px" />transcript.ready</label>
@@ -419,225 +584,225 @@
                 <label class="pill" style="cursor:pointer;padding:5px 10px"><input type="checkbox" value="memory.created" style="width:auto;margin-right:5px" />memory.created</label>
               </div>
             </div>
-            <button class="btn btn-primary" id="hook-create">注册</button>
+            <button class="btn btn-primary" id="hook-create" data-i18n="hooks.register">注册</button>
             <div id="hook-secret" class="code-box hidden" style="margin-top:14px">
-              <div style="min-width:0;flex:1"><div class="tiny">签名密钥（只显示这一次，用于校验 x-nomily-signature）</div><div class="mono" id="hook-secret-value" style="font-size:12px;word-break:break-all"></div></div>
-              <button class="btn btn-sm" id="hook-copy">复制</button>
+              <div style="min-width:0;flex:1"><div class="tiny" data-i18n="hooks.secretLabel">签名密钥（只显示这一次，用于校验 x-nomily-signature）</div><div class="mono" id="hook-secret-value" style="font-size:12px;word-break:break-all"></div></div>
+              <button class="btn btn-sm" id="hook-copy" data-i18n="hooks.copy">复制</button>
             </div>
           </div>
-          <h2 class="section-title">已注册</h2>
+          <h2 class="section-title" data-i18n="hooks.registered">已注册</h2>
           <div class="card table-card">
             <div class="table-scroll"><table>
-              <thead><tr><th>地址</th><th>事件</th><th>状态</th><th></th></tr></thead>
+              <thead><tr><th data-i18n="th.url">地址</th><th data-i18n="th.events">事件</th><th data-i18n="th.status">状态</th><th></th></tr></thead>
               <tbody id="hooks-body"></tbody>
             </table></div>
-            <div class="empty hidden" id="hooks-empty">还没有 Webhook。</div>
+            <div class="empty hidden" id="hooks-empty" data-i18n="hooks.empty">还没有 Webhook。</div>
           </div>
         </section>
 
         <!-- ============ Event log ============ -->
         <section id="tab-automation" class="hidden">
-          <div class="page-head"><p>每次自动化投递的结果：哪个事件、成功还是失败、重试了几次。</p></div>
+          <div class="page-head"><p data-i18n="auto.head">每次自动化投递的结果：哪个事件、成功还是失败、重试了几次。</p></div>
           <div class="card table-card">
             <div class="table-scroll"><table>
-              <thead><tr><th>时间</th><th>事件</th><th>状态</th><th>尝试</th><th>结果</th></tr></thead>
+              <thead><tr><th data-i18n="th.time">时间</th><th data-i18n="th.event">事件</th><th data-i18n="th.status">状态</th><th data-i18n="th.attempts">尝试</th><th data-i18n="th.result">结果</th></tr></thead>
               <tbody id="auto-body"></tbody>
             </table></div>
-            <div class="empty hidden" id="auto-empty">还没有自动化记录。配对并上传一条录音后会出现。</div>
+            <div class="empty hidden" id="auto-empty" data-i18n="auto.empty">还没有自动化记录。配对并上传一条录音后会出现。</div>
           </div>
         </section>
 
         <!-- ============ API keys ============ -->
         <section id="tab-keys" class="hidden">
-          <div class="page-head"><p>给脚本或自建服务用的长期密钥，只在创建时显示一次。</p></div>
-          <h2 class="section-title">新建密钥</h2>
+          <div class="page-head"><p data-i18n="keys.head">给脚本或自建服务用的长期密钥，只在创建时显示一次。</p></div>
+          <h2 class="section-title" data-i18n="keys.new">新建密钥</h2>
           <div class="card panel">
             <div class="row">
-              <input id="int-name" type="text" placeholder="名称，例如 Cursor / 我的脚本" style="max-width:260px" />
+              <input id="int-name" type="text" data-i18n-ph="keys.namePlaceholder" placeholder="名称，例如 Cursor / 我的脚本" style="max-width:260px" />
               <select id="int-scope" style="max-width:220px">
-                <option value="read:memory">只读（read:memory）</option>
-                <option value="write:memory">读写记忆</option>
-                <option value="full:transcripts">全部转写</option>
+                <option value="read:memory" data-i18n="keys.scopeRead">只读（read:memory）</option>
+                <option value="write:memory" data-i18n="keys.scopeWrite">读写记忆</option>
+                <option value="full:transcripts" data-i18n="keys.scopeFull">全部转写</option>
               </select>
-              <button class="btn btn-primary" id="int-create">创建</button>
+              <button class="btn btn-primary" id="int-create" data-i18n="keys.create">创建</button>
             </div>
             <div class="code-box hidden" id="int-key-box" style="margin-top:14px">
-              <div style="min-width:0;flex:1"><div class="tiny">密钥（只显示这一次）</div><div class="mono" id="int-key" style="font-size:12.5px;word-break:break-all"></div></div>
-              <button class="btn btn-sm" id="int-copy">复制</button>
+              <div style="min-width:0;flex:1"><div class="tiny" data-i18n="agent.secretLabel">密钥（只显示这一次）</div><div class="mono" id="int-key" style="font-size:12.5px;word-break:break-all"></div></div>
+              <button class="btn btn-sm" id="int-copy" data-i18n="hooks.copy">复制</button>
             </div>
           </div>
-          <h2 class="section-title">已有密钥</h2>
+          <h2 class="section-title" data-i18n="keys.existing">已有密钥</h2>
           <div class="card table-card">
             <div class="table-scroll"><table>
-              <thead><tr><th>名称</th><th>权限</th><th>创建时间</th><th>状态</th><th></th></tr></thead>
+              <thead><tr><th data-i18n="th.name">名称</th><th data-i18n="th.scope">权限</th><th data-i18n="th.createdAt">创建时间</th><th data-i18n="th.status">状态</th><th></th></tr></thead>
               <tbody id="int-body"></tbody>
             </table></div>
-            <div class="empty hidden" id="int-empty">还没有创建过集成密钥。</div>
+            <div class="empty hidden" id="int-empty" data-i18n="keys.empty">还没有创建过集成密钥。</div>
           </div>
         </section>
 
         <!-- ============ Playground ============ -->
         <section id="tab-playground" class="hidden">
-          <div class="page-head"><p>不装任何客户端，直接在浏览器里验证问答和 MCP 工具。</p></div>
+          <div class="page-head"><p data-i18n="pg.head">不装任何客户端，直接在浏览器里验证问答和 MCP 工具。</p></div>
           <div class="tabs-line" id="pg-tabs">
-            <button class="tab-line active" data-pg="ask">Ask 问答</button>
-            <button class="tab-line" data-pg="mcp">MCP 工具</button>
+            <button class="tab-line active" data-pg="ask" data-i18n="pg.askTab">Ask 问答</button>
+            <button class="tab-line" data-pg="mcp" data-i18n="pg.mcpTab">MCP 工具</button>
           </div>
           <div class="card panel" id="pg-ask">
-            <p class="hint">用镜像到服务器的记忆回答问题，答案会标注数据的新鲜度。</p>
-            <div class="field"><label>问题</label><input id="ask-q" type="text" placeholder="例如：我和张三约了什么时候？" /></div>
-            <button class="btn btn-primary" id="ask-run">提问</button>
+            <p class="hint" data-i18n="pg.askHint">用镜像到服务器的记忆回答问题，答案会标注数据的新鲜度。</p>
+            <div class="field"><label data-i18n="pg.question">问题</label><input id="ask-q" type="text" data-i18n-ph="pg.askPlaceholder" placeholder="例如：我和张三约了什么时候？" /></div>
+            <button class="btn btn-primary" id="ask-run" data-i18n="pg.askRun">提问</button>
             <pre class="json-view hidden" id="ask-out" style="margin-top:14px"></pre>
           </div>
           <div class="card panel hidden" id="pg-mcp">
-            <p class="hint">直接调用一个 MCP 工具。工具清单见 <a href="/v1/manifest" target="_blank">/v1/manifest</a>。</p>
-            <div class="field"><label>工具名</label><input id="mcp-name" type="text" placeholder="例如 list_memories" /></div>
-            <div class="field"><label>参数（JSON）</label><textarea id="mcp-args" style="min-height:90px">{}</textarea></div>
-            <button class="btn btn-primary" id="mcp-run">调用</button>
+            <p class="hint" data-i18n-html="pg.mcpHint">直接调用一个 MCP 工具。工具清单见 <a href="/v1/manifest" target="_blank">/v1/manifest</a>。</p>
+            <div class="field"><label data-i18n="pg.toolName">工具名</label><input id="mcp-name" type="text" data-i18n-ph="pg.toolPlaceholder" placeholder="例如 list_memories" /></div>
+            <div class="field"><label data-i18n="pg.args">参数（JSON）</label><textarea id="mcp-args" style="min-height:90px">{}</textarea></div>
+            <button class="btn btn-primary" id="mcp-run" data-i18n="pg.run">调用</button>
             <pre class="json-view hidden" id="mcp-out" style="margin-top:14px"></pre>
           </div>
         </section>
 
         <!-- ============ Audit ============ -->
         <section id="tab-audit" class="hidden">
-          <div class="page-head"><p>谁在什么时候调用了什么，包括 Agent 的只读访问。</p></div>
+          <div class="page-head"><p data-i18n="audit.head">谁在什么时候调用了什么，包括 Agent 的只读访问。</p></div>
           <div class="card table-card">
             <div class="table-scroll"><table>
-              <thead><tr><th>时间</th><th>来源</th><th>操作</th><th>结果</th></tr></thead>
+              <thead><tr><th data-i18n="th.time">时间</th><th data-i18n="th.actor">来源</th><th data-i18n="th.tool">操作</th><th data-i18n="th.result">结果</th></tr></thead>
               <tbody id="audit-body"></tbody>
             </table></div>
-            <div class="empty hidden" id="audit-empty">还没有访问记录。</div>
+            <div class="empty hidden" id="audit-empty" data-i18n="audit.empty">还没有访问记录。</div>
           </div>
         </section>
 
         <!-- ============ Account ============ -->
         <section id="tab-account" class="hidden">
-          <div class="page-head"><p>这是你自己这个账号的信息。看到的设备、录音、密钥都只属于它。</p>
+          <div class="page-head"><p data-i18n="account.head">这是你自己这个账号的信息。看到的设备、录音、密钥都只属于它。</p>
           </div>
 
-          <h2 class="section-title">登录身份</h2>
+          <h2 class="section-title" data-i18n="account.identity">登录身份</h2>
           <div class="card panel">
-            <div id="account-kv"><div class="kv"><span class="kv-k">加载中</span><span class="kv-v">—</span></div></div>
+            <div id="account-kv"><div class="kv"><span class="kv-k" data-i18n="account.loading">加载中</span><span class="kv-v">—</span></div></div>
           </div>
 
-          <h2 class="section-title">修改登录邮箱</h2>
+          <h2 class="section-title" data-i18n="account.changeEmail">修改登录邮箱</h2>
           <div class="card panel">
-            <p class="hint">改完之后用新邮箱登录。为了确认是你本人，需要输入当前密码。</p>
+            <p class="hint" data-i18n="account.emailHint">改完之后用新邮箱登录。为了确认是你本人，需要输入当前密码。</p>
             <div class="form-grid">
-              <div class="field"><label for="acct-email-new">新邮箱</label><input id="acct-email-new" type="email" autocomplete="email" placeholder="you@example.com" /></div>
-              <div class="field"><label for="acct-email-pw">当前密码</label><input id="acct-email-pw" type="password" autocomplete="current-password" /></div>
+              <div class="field"><label for="acct-email-new" data-i18n="account.newEmail">新邮箱</label><input id="acct-email-new" type="email" autocomplete="email" placeholder="you@example.com" /></div>
+              <div class="field"><label for="acct-email-pw" data-i18n="account.currentPassword">当前密码</label><input id="acct-email-pw" type="password" autocomplete="current-password" /></div>
             </div>
             <div class="row">
-              <button class="btn btn-primary" id="acct-email-save">保存邮箱</button>
+              <button class="btn btn-primary" id="acct-email-save" data-i18n="account.saveEmail">保存邮箱</button>
               <span class="tiny" id="acct-email-msg"></span>
             </div>
           </div>
 
-          <h2 class="section-title">修改密码</h2>
+          <h2 class="section-title" data-i18n="account.changePassword">修改密码</h2>
           <div class="card panel">
-            <p class="hint">改完以后，其他浏览器上的登录会立刻失效，需要重新登录。</p>
+            <p class="hint" data-i18n="account.pwHint">改完以后，其他浏览器上的登录会立刻失效，需要重新登录。</p>
             <div class="form-grid">
-              <div class="field"><label for="acct-pw-old">当前密码</label><input id="acct-pw-old" type="password" autocomplete="current-password" /></div>
-              <div class="field"><label for="acct-pw-new">新密码（至少 8 位）</label><input id="acct-pw-new" type="password" autocomplete="new-password" /></div>
-              <div class="field"><label for="acct-pw-again">再输一次</label><input id="acct-pw-again" type="password" autocomplete="new-password" /></div>
+              <div class="field"><label for="acct-pw-old" data-i18n="account.currentPassword">当前密码</label><input id="acct-pw-old" type="password" autocomplete="current-password" /></div>
+              <div class="field"><label for="acct-pw-new" data-i18n="account.newPassword">新密码（至少 8 位）</label><input id="acct-pw-new" type="password" autocomplete="new-password" /></div>
+              <div class="field"><label for="acct-pw-again" data-i18n="account.repeat">再输一次</label><input id="acct-pw-again" type="password" autocomplete="new-password" /></div>
             </div>
             <div class="row">
-              <button class="btn btn-primary" id="acct-pw-save">保存密码</button>
+              <button class="btn btn-primary" id="acct-pw-save" data-i18n="account.savePassword">保存密码</button>
               <span class="tiny" id="acct-pw-msg"></span>
             </div>
           </div>
 
-          <h2 class="section-title">存储配额</h2>
+          <h2 class="section-title" data-i18n="account.quota">存储配额</h2>
           <div class="card panel">
             <div class="row" style="justify-content:space-between;align-items:baseline">
               <div><span class="stat-value" id="acct-used" style="font-size:19px">—</span><span class="tiny" style="margin-left:6px">/ <span class="mono" id="acct-quota">—</span></span></div>
-              <div class="tiny">已用 <span id="acct-percent">0%</span></div>
+              <div class="tiny"><span data-i18n="account.used">已用</span> <span id="acct-percent">0%</span></div>
             </div>
             <div class="meter"><i id="acct-meter" style="width:0%"></i></div>
-            <p class="tiny" style="margin:10px 0 0">超出配额后新上传会被拒绝；「释放音频」会立刻腾出空间。</p>
+            <p class="tiny" style="margin:10px 0 0" data-i18n="account.quotaHint">超出配额后新上传会被拒绝；「释放音频」会立刻腾出空间。</p>
           </div>
 
-          <h2 class="section-title">会话</h2>
+          <h2 class="section-title" data-i18n="account.session">会话</h2>
           <div class="card panel">
-            <p class="hint">登录状态保存在当前浏览器，12 小时后自动过期。在公共电脑上用完请点退出。</p>
-            <button class="btn" id="acct-logout">退出登录</button>
+            <p class="hint" data-i18n="account.sessionHint">登录状态保存在当前浏览器，12 小时后自动过期。在公共电脑上用完请点退出。</p>
+            <button class="btn" id="acct-logout" data-i18n="account.logout">退出登录</button>
           </div>
         </section>
 
         <!-- ============ Users and permissions ============ -->
         <section id="tab-users" class="hidden">
-          <div class="page-head"><p>给家人或同事开一个账号。每个账号只看得到自己的设备和录音，看不到别人的。</p>
+          <div class="page-head"><p data-i18n="users.head">给家人或同事开一个账号。每个账号只看得到自己的设备和录音，看不到别人的。</p>
           </div>
 
-          <h2 class="section-title">新增账号</h2>
+          <h2 class="section-title" data-i18n="users.create">新增账号</h2>
           <div class="card panel">
             <div class="form-grid">
-              <div class="field"><label for="user-email">登录邮箱</label><input id="user-email" type="email" autocomplete="off" placeholder="teammate@example.com" /></div>
-              <div class="field"><label for="user-password">初始密码（至少 8 位）</label><input id="user-password" type="text" autocomplete="off" placeholder="交给对方后让对方自己改" /></div>
-              <div class="field"><label for="user-role">角色</label>
+              <div class="field"><label for="user-email" data-i18n="users.email">登录邮箱</label><input id="user-email" type="email" autocomplete="off" placeholder="teammate@example.com" /></div>
+              <div class="field"><label for="user-password" data-i18n="users.initPassword">初始密码（至少 8 位）</label><input id="user-password" type="text" autocomplete="off" data-i18n-ph="users.passwordPlaceholder" placeholder="交给对方后让对方自己改" /></div>
+              <div class="field"><label for="user-role" data-i18n="users.role">角色</label>
                 <select id="user-role">
-                  <option value="admin">管理员 · 可管理设备、录音、密钥、设置</option>
-                  <option value="viewer">只读 · 只能看，不能改</option>
-                  <option value="owner">所有者 · 等同你，可管理账号</option>
+                  <option value="admin" data-i18n="users.roleAdmin">管理员 · 可管理设备、录音、密钥、设置</option>
+                  <option value="viewer" data-i18n="users.roleViewer">只读 · 只能看，不能改</option>
+                  <option value="owner" data-i18n="users.roleOwner">所有者 · 等同你，可管理账号</option>
                 </select>
               </div>
-              <div class="field"><label for="user-tenant">数据空间</label>
-                <select id="user-tenant"><option value="">新建一个独立空间</option></select>
+              <div class="field"><label for="user-tenant" data-i18n="users.tenant">数据空间</label>
+                <select id="user-tenant"><option value="" data-i18n="users.tenantNew">新建一个独立空间</option></select>
               </div>
             </div>
             <div class="row">
-              <button class="btn btn-primary" id="user-create">创建账号</button>
+              <button class="btn btn-primary" id="user-create" data-i18n="users.createBtn">创建账号</button>
               <span class="tiny" id="user-create-msg"></span>
             </div>
           </div>
 
-          <h2 class="section-title">已有账号</h2>
+          <h2 class="section-title" data-i18n="users.existing">已有账号</h2>
           <div class="card table-card">
             <div class="table-scroll"><table>
-              <thead><tr><th>邮箱</th><th>角色</th><th>数据空间</th><th>最近登录</th><th>状态</th><th>操作</th></tr></thead>
+              <thead><tr><th data-i18n="th.email">邮箱</th><th data-i18n="th.role">角色</th><th data-i18n="th.tenant">数据空间</th><th data-i18n="th.lastLogin">最近登录</th><th data-i18n="th.status">状态</th><th data-i18n="th.actions">操作</th></tr></thead>
               <tbody id="users-body"></tbody>
             </table></div>
-            <div class="empty hidden" id="users-empty">还没有其他账号。</div>
+            <div class="empty hidden" id="users-empty" data-i18n="users.empty">还没有其他账号。</div>
           </div>
         </section>
 
         <!-- ============ System settings ============ -->
         <section id="tab-settings" class="hidden">
-          <div class="page-head"><p>这台服务器对外提供的服务：用哪个模型回答问题，用哪个邮箱发通知。改完立即生效，不用重启。</p>
+          <div class="page-head"><p data-i18n="settings.head">这台服务器对外提供的服务：用哪个模型回答问题，用哪个邮箱发通知。改完立即生效，不用重启。</p>
           </div>
 
-          <h2 class="section-title">大模型</h2>
+          <h2 class="section-title" data-i18n="settings.llm">大模型</h2>
           <div class="card panel">
-            <p class="hint">OpenAI 兼容接口即可（如 <span class="mono">https://api.openai.com/v1</span>）。配置后「问答」「摘要」才有模型可用。</p>
+            <p class="hint" data-i18n-html="settings.llmHint">OpenAI 兼容接口即可（如 <span class="mono">https://api.openai.com/v1</span>）。配置后「问答」「摘要」才有模型可用。</p>
             <div class="form-grid">
-              <div class="field"><label for="llm-base">接口地址</label><input id="llm-base" type="url" placeholder="https://api.openai.com/v1" /></div>
-              <div class="field"><label for="llm-model">模型名</label><input id="llm-model" type="text" placeholder="gpt-4o-mini" /></div>
-              <div class="field span-2"><label for="llm-key">API 密钥</label><input id="llm-key" type="password" autocomplete="off" placeholder="留空表示不修改" /></div>
+              <div class="field"><label for="llm-base" data-i18n="settings.baseUrl">接口地址</label><input id="llm-base" type="url" placeholder="https://api.openai.com/v1" /></div>
+              <div class="field"><label for="llm-model" data-i18n="settings.model">模型名</label><input id="llm-model" type="text" placeholder="gpt-4o-mini" /></div>
+              <div class="field span-2"><label for="llm-key" data-i18n="settings.apiKey">API 密钥</label><input id="llm-key" type="password" autocomplete="off" data-i18n-ph="settings.keyPlaceholderEmpty" placeholder="留空表示不修改" /></div>
             </div>
             <div class="row">
-              <button class="btn btn-primary" id="llm-save">保存</button>
-              <button class="btn" id="llm-test">测试连接</button>
+              <button class="btn btn-primary" id="llm-save" data-i18n="settings.save">保存</button>
+              <button class="btn" id="llm-test" data-i18n="settings.test">测试连接</button>
               <span class="tiny" id="llm-msg"></span>
             </div>
             <p class="tiny" style="margin:12px 0 0" id="llm-state"></p>
           </div>
 
-          <h2 class="section-title">邮件通知</h2>
+          <h2 class="section-title" data-i18n="settings.mail">邮件通知</h2>
           <div class="card panel">
-            <p class="hint">转录完成后给账号邮箱发通知。需要服务器能连上的 SMTP 中继地址。</p>
+            <p class="hint" data-i18n="settings.mailHint">转录完成后给账号邮箱发通知。需要服务器能连上的 SMTP 中继地址。</p>
             <div class="form-grid">
-              <div class="field"><label for="mail-relay">中继地址</label><input id="mail-relay" type="text" placeholder="smtp://user:pass@smtp.example.com:587" /></div>
-              <div class="field"><label for="mail-from">发信地址</label><input id="mail-from" type="email" placeholder="no-reply@example.com" /></div>
+              <div class="field"><label for="mail-relay" data-i18n="settings.relay">中继地址</label><input id="mail-relay" type="text" placeholder="smtp://user:pass@smtp.example.com:587" /></div>
+              <div class="field"><label for="mail-from" data-i18n="settings.from">发信地址</label><input id="mail-from" type="email" placeholder="no-reply@example.com" /></div>
             </div>
             <div class="row">
-              <button class="btn btn-primary" id="mail-save">保存</button>
+              <button class="btn btn-primary" id="mail-save" data-i18n="settings.save">保存</button>
               <span class="tiny" id="mail-msg"></span>
             </div>
             <p class="tiny" style="margin:12px 0 0" id="mail-state"></p>
           </div>
 
           <div class="callout" style="margin-top:18px">
-            页面里保存的值优先，没填的项仍然读服务器环境变量。清空某一项并保存，就回到环境变量的值。
+            <span data-i18n="settings.footnote">页面里保存的值优先，没填的项仍然读服务器环境变量。清空某一项并保存，就回到环境变量的值。</span>
           </div>
         </section>
 
@@ -651,490 +816,1294 @@
 <script>
 (() => {
   'use strict';
+
+  // ---------------- i18n ----------------
+  // Every user-visible string lives in this table; markup carries data-i18n
+  // (text), data-i18n-html (text with inline markup) or data-i18n-ph
+  // (placeholder), and the script never hardcodes a sentence.
+  const I18N = {
+    zh: {
+      'app.title': 'Nomily 控制台',
+      'app.brand': 'Nomily 控制台',
+      'app.version': 'v0.1.0',
+      'lang.label': '语言',
+      'login.eyebrow': '自托管 · 控制台',
+      'login.sub': '自托管控制中心',
+      'login.email': '管理员邮箱',
+      'login.password': '密码',
+      'login.submit': '登录',
+      'login.invalid': '邮箱或密码不正确',
+      'login.failed': '登录失败',
+      'nav.overview': '总览',
+      'nav.agent': '接入 Agent',
+      'nav.groupData': '数据',
+      'nav.devices': '设备',
+      'nav.clips': '录音',
+      'nav.groupAutomation': '自动化',
+      'nav.webhooks': 'Webhook',
+      'nav.automation': '事件记录',
+      'nav.groupDeveloper': '开发者',
+      'nav.keys': 'API 密钥',
+      'nav.playground': 'API 试验台',
+      'nav.audit': '审计日志',
+      'nav.groupAccount': '账户',
+      'nav.account': '账号设置',
+      'nav.users': '用户与权限',
+      'nav.settings': '系统设置',
+      'nav.health': '服务端健康',
+      'top.refresh': '刷新',
+      'top.logout': '退出',
+      'top.roleSuffix': ' · {role}',
+      'tab.overview': '总览',
+      'tab.agent': '接入 Agent',
+      'tab.devices': '设备',
+      'tab.clips': '录音',
+      'tab.webhooks': 'Webhook',
+      'tab.automation': '事件记录',
+      'tab.keys': 'API 密钥',
+      'tab.playground': 'API 试验台',
+      'tab.audit': '审计日志',
+      'tab.account': '账号设置',
+      'tab.users': '用户与权限',
+      'tab.settings': '系统设置',
+      'overview.head': '这台服务器上跑了什么、存了多少，以及怎么把新手机接进来。',
+      'overview.devices': '已配对设备',
+      'overview.clips': '云端录音',
+      'overview.bytes': '音频占用',
+      'overview.retention': '保留天数',
+      'overview.retentionSub': '自动清理周期',
+      'retention.days': '{n} 天',
+      'overview.devicesRevoked': '{n} 台已撤销',
+      'overview.devicesAll': '全部可用',
+      'overview.clipsTextOnly': '{n} 条仅文字',
+      'overview.clipsAll': '音频均在云端',
+      'overview.quota': '配额 {q}（{p}%）',
+      'overview.pairTitle': '配对新设备',
+      'overview.pairHint': '在手机「设置 → 存储 → 自托管服务」填服务器地址和下面的配对码，配对后录音会自动上传。',
+      'overview.pairCreate': '生成配对码',
+      'overview.pairTtl': '有效期 10 分钟，用一次即作废',
+      'overview.pairCopy': '复制配对码',
+      'overview.pairAgain': '再生成',
+      'overview.capTitle': '服务器能力',
+      'overview.infoTitle': '服务器信息',
+      'pair.expired': '已过期，请重新生成',
+      'pair.left': '还剩 {m}:{s}',
+      'cap.count': '{n} 个工具',
+      'cap.disabled': '（未启用）',
+      'cap.audio': '录音上传与流式播放',
+      'cap.sync': '记忆/待办/卡片双向同步',
+      'cap.tools': 'MCP 工具（Agent 可调用）',
+      'cap.ask': '基于镜像记忆的问答',
+      'cap.webhooks': '事件 Webhook（录完/转录完自动通知）',
+      'cap.llm': '服务端大模型（问答与摘要）',
+      'cap.mail': '邮件通知（转录完成）',
+      'info.publicUrl': '公网地址',
+      'info.store': '数据存储',
+      'info.blob': '音频存储',
+      'info.llm': '大模型',
+      'info.mail': '邮件域名',
+      'info.account': '账户',
+      'info.email': '登录邮箱',
+      'info.role': '角色',
+      'info.tenant': '数据空间',
+      'info.lastLogin': '最近登录',
+      'info.sessionTtl': '会话有效期',
+      'info.sessionTtlValue': '12 小时（到期自动退出）',
+      'info.personal': '个人空间',
+      'value.memory': '内存',
+      'value.fs': '本地磁盘卷',
+      'value.notConfigured': '未配置',
+      'value.mailNotReady': '{domain}（未配置发信中继）',
+      'devices.head': '配对过的手机与录音卡。撤销后该设备需要重新配对。',
+      'th.device': '设备',
+      'th.pairedAt': '配对时间',
+      'th.lastSeen': '最后在线',
+      'th.status': '状态',
+      'th.title': '标题',
+      'th.size': '大小',
+      'th.createdAt': '创建时间',
+      'th.time': '时间',
+      'th.event': '事件',
+      'th.attempts': '尝试',
+      'th.result': '结果',
+      'th.actor': '来源',
+      'th.tool': '操作',
+      'th.url': '地址',
+      'th.events': '事件',
+      'th.name': '名称',
+      'th.scope': '权限',
+      'th.email': '邮箱',
+      'th.role': '角色',
+      'th.tenant': '数据空间',
+      'th.lastLogin': '最近登录',
+      'th.actions': '操作',
+      'devices.empty': '还没有配对过的设备。回到「总览」生成一个配对码。',
+      'dev.unnamed': '未命名设备',
+      'dev.revoked': '已撤销',
+      'dev.active': '可用',
+      'action.revoke': '撤销',
+      'confirm.revokeDevice': '撤销后这台设备需重新配对。继续？',
+      'clips.head': '云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。',
+      'clips.empty': '云端还没有录音。手机上配对并开启自托管上传后会出现在这里。',
+      'clip.available': '音频在云端',
+      'clip.textOnly': '仅文字',
+      'action.release': '释放音频',
+      'confirm.release': '删除服务器上的音频文件？文字记录会保留。',
+      'agent.head': 'Nomily 用标准 MCP 暴露工具。生成一次密钥，然后把下面任意一张卡上的「复制指令」贴给你的 Agent —— 它自己会完成接入，不用你手改配置文件。',
+      'agent.step1': '生成接入密钥',
+      'agent.step1Desc': '密钥只显示一次，丢了就重新生成。写操作不会直接落库，会排队等手机确认。',
+      'agent.scopeRw': '读写（记忆 + 转写）',
+      'agent.scopeRo': '只读（仅记忆）',
+      'agent.create': '生成密钥',
+      'agent.secretLabel': '密钥（只显示这一次）',
+      'agent.copyKey': '复制密钥',
+      'agent.step2': '选一个 Agent，一键复制指令',
+      'agent.step2Desc': '指令里已经带好地址、密钥和这个客户端的接入步骤；Agent 收到后自己执行或写配置。',
+      'agent.endpointLabel': 'MCP 地址',
+      'agent.copyEndpoint': '复制地址',
+      'agent.step3': '接好之后验证一下',
+      'agent.step3Desc': '让 Agent 调用 <span class="mono">tools/list</span> 应该能看到记忆、录音、待办等工具；再用「API 试验台」直接打一个工具确认整条链路是通的。',
+      'agent.security': '<b>安全：</b>密钥等同于你的数据权限。只贴给你信任的 Agent，不要写进会被 git 提交的文件，也不要发给第三方服务；泄露了就在这里重新生成、旧密钥立即作废。',
+      'agent.noKey': '还没有生成密钥：先在上面第 1 步点「生成密钥」，复制出来的指令才会带上真实密钥。',
+      'agent.keyReady': '密钥已生成：下面的「复制指令」会带上它。关掉页面后不再显示，需要时重新生成一个。',
+      'agent.toastCreated': '密钥已生成，去复制指令',
+      'agent.copyPrompt': '复制指令',
+      'agent.viewConfig': '查看配置',
+      'agent.hideConfig': '收起配置',
+      'agent.copyConfig': '只复制配置',
+      'agent.promptNoKey': '（还没生成。请先让我在第 1 步点「生成密钥」，再把带密钥的指令发给你）',
+      'client.claudeCode.name': 'Claude Code',
+      'client.claudeCode.for': '终端 / IDE 里的编程 Agent',
+      'client.claudeCode.desc': '给它一条命令就能装好，之后每次会话都能读你的录音和记忆。',
+      'client.claudeCode.target': '~/.claude.json（或项目里的 .mcp.json）',
+      'client.claudeDesktop.name': 'Claude Desktop',
+      'client.claudeDesktop.for': '桌面客户端',
+      'client.claudeDesktop.desc': '改一次配置文件、重启客户端，适合日常问答和写材料。',
+      'client.claudeDesktop.target': '~/Library/Application Support/Claude/claude_desktop_config.json',
+      'client.cursor.name': 'Cursor',
+      'client.cursor.for': 'Cursor 编辑器',
+      'client.cursor.desc': '写代码时直接问我会议结论、待办和上一条录音，不用切窗口。',
+      'client.cursor.target': '~/.cursor/mcp.json（或项目里的 .cursor/mcp.json）',
+      'client.generic.name': '其他 MCP 客户端',
+      'client.generic.for': '通过 mcp-remote 桥接',
+      'client.generic.desc': '任何支持 stdio 的客户端都能用：把这条命令配成 MCP server 即可。',
+      'client.generic.target': '客户端的 MCP server 配置',
+      'pg.head': '不装任何客户端，直接在浏览器里验证问答和 MCP 工具。',
+      'pg.askTab': 'Ask 问答',
+      'pg.mcpTab': 'MCP 工具',
+      'pg.askHint': '用镜像到服务器的记忆回答问题，答案会标注数据的新鲜度。',
+      'pg.question': '问题',
+      'pg.askPlaceholder': '例如：我和张三约了什么时候？',
+      'pg.askRun': '提问',
+      'pg.mcpHint': '直接调用一个 MCP 工具。工具清单见 <a href="/v1/manifest" target="_blank">/v1/manifest</a>。',
+      'pg.toolName': '工具名',
+      'pg.toolPlaceholder': '例如 list_memories',
+      'pg.args': '参数（JSON）',
+      'pg.run': '调用',
+      'pg.badJson': '参数不是合法 JSON',
+      'audit.head': '谁在什么时候调用了什么，包括 Agent 的只读访问。',
+      'audit.empty': '还没有访问记录。',
+      'account.head': '这是你自己这个账号的信息。看到的设备、录音、密钥都只属于它。',
+      'account.identity': '登录身份',
+      'account.changeEmail': '修改登录邮箱',
+      'account.emailHint': '改完之后用新邮箱登录。为了确认是你本人，需要输入当前密码。',
+      'account.newEmail': '新邮箱',
+      'account.currentPassword': '当前密码',
+      'account.saveEmail': '保存邮箱',
+      'account.emailUpdated': '已改为 {email}，下次用新邮箱登录',
+      'account.changePassword': '修改密码',
+      'account.pwHint': '改完以后，其他浏览器上的登录会立刻失效，需要重新登录。',
+      'account.newPassword': '新密码（至少 8 位）',
+      'account.repeat': '再输一次',
+      'account.savePassword': '保存密码',
+      'account.pwTooShort': '新密码至少 8 位',
+      'account.pwMismatch': '两次输入不一致',
+      'account.pwUpdated': '密码已更新',
+      'account.quota': '存储配额',
+      'account.used': '已用',
+      'account.quotaHint': '超出配额后新上传会被拒绝；「释放音频」会立刻腾出空间。',
+      'account.session': '会话',
+      'account.sessionHint': '登录状态保存在当前浏览器，12 小时后自动过期。在公共电脑上用完请点退出。',
+      'account.logout': '退出登录',
+      'account.loading': '加载中',
+      'users.head': '给家人或同事开一个账号。每个账号只看得到自己的设备和录音，看不到别人的。',
+      'users.create': '新增账号',
+      'users.email': '登录邮箱',
+      'users.initPassword': '初始密码（至少 8 位）',
+      'users.passwordPlaceholder': '交给对方后让对方自己改',
+      'users.role': '角色',
+      'users.roleAdmin': '管理员 · 可管理设备、录音、密钥、设置',
+      'users.roleViewer': '只读 · 只能看，不能改',
+      'users.roleOwner': '所有者 · 等同你，可管理账号',
+      'users.tenant': '数据空间',
+      'users.tenantNew': '新建一个独立空间',
+      'users.tenantShared': '共用「{name}」',
+      'users.createBtn': '创建账号',
+      'users.created': '已创建',
+      'users.existing': '已有账号',
+      'users.empty': '还没有其他账号。',
+      'users.you': '（你）',
+      'users.disabled': '已停用',
+      'users.normal': '正常',
+      'users.resetPassword': '重置密码',
+      'users.resetPrompt': '给 {email} 设置新密码（至少 8 位）',
+      'users.pwReset': '密码已重置',
+      'users.disable': '停用',
+      'users.enable': '启用',
+      'users.delete': '删除',
+      'users.deleteConfirm': '删除账号 {email}？这个账号将无法登录。',
+      'users.roleUpdated': '角色已更新',
+      'role.owner': '所有者',
+      'role.admin': '管理员',
+      'role.viewer': '只读',
+      'keys.head': '给脚本或自建服务用的长期密钥，只在创建时显示一次。',
+      'keys.new': '新建密钥',
+      'keys.namePlaceholder': '名称，例如 Cursor / 我的脚本',
+      'keys.scopeRead': '只读（read:memory）',
+      'keys.scopeWrite': '读写记忆',
+      'keys.scopeFull': '全部转写',
+      'keys.create': '创建',
+      'keys.existing': '已有密钥',
+      'keys.empty': '还没有创建过集成密钥。',
+      'confirm.revokeKey': '撤销后使用这个密钥的客户端立即失效。继续？',
+      'scope.read:memory': '只读',
+      'scope.write:memory': '读写',
+      'scope.full:transcripts': '全部转写',
+      'scope.admin:gateway': '管理',
+      'hooks.head': '录音上传完成、转录完成等事件发生时，服务器以 POST + HMAC-SHA256 通知你的地址。用它做「录完自动发消息」「转录完回写系统」。',
+      'hooks.new': '注册新地址',
+      'hooks.url': '接收地址',
+      'hooks.events': '订阅事件（留空 = 全部）',
+      'hooks.register': '注册',
+      'hooks.secretLabel': '签名密钥（只显示这一次，用于校验 x-nomily-signature）',
+      'hooks.copy': '复制',
+      'hooks.registered': '已注册',
+      'hooks.empty': '还没有 Webhook。',
+      'hooks.valid': '有效',
+      'hooks.toastRegistered': 'Webhook 已注册',
+      'confirm.revokeHook': '撤销这个 Webhook？',
+      'auto.head': '每次自动化投递的结果：哪个事件、成功还是失败、重试了几次。',
+      'auto.empty': '还没有自动化记录。配对并上传一条录音后会出现。',
+      'auto.delivered': '成功',
+      'auto.dead': '失败',
+      'auto.retrying': '重试中',
+      'settings.head': '这台服务器对外提供的服务：用哪个模型回答问题，用哪个邮箱发通知。改完立即生效，不用重启。',
+      'settings.llm': '大模型',
+      'settings.llmHint': 'OpenAI 兼容接口即可（如 <span class="mono">https://api.openai.com/v1</span>）。配置后「问答」「摘要」才有模型可用。',
+      'settings.baseUrl': '接口地址',
+      'settings.model': '模型名',
+      'settings.apiKey': 'API 密钥',
+      'settings.keyPlaceholderEmpty': '留空表示不修改',
+      'settings.keySaved': '已保存，留空表示不修改',
+      'settings.keyPaste': '粘贴 API 密钥',
+      'settings.save': '保存',
+      'settings.test': '测试连接',
+      'settings.testing': '测试中…',
+      'settings.testOk': '连接正常{model}',
+      'settings.testFail': '失败：{error}',
+      'settings.unknownReason': '未知原因',
+      'settings.saved': '已保存',
+      'settings.mail': '邮件通知',
+      'settings.mailHint': '转录完成后给账号邮箱发通知。需要服务器能连上的 SMTP 中继地址。',
+      'settings.relay': '中继地址',
+      'settings.from': '发信地址',
+      'settings.footnote': '页面里保存的值优先，没填的项仍然读服务器环境变量。清空某一项并保存，就回到环境变量的值。',
+      'settings.stateConfigured': '当前：已配置{src}{note}',
+      'settings.stateUnconfigured': '当前：未配置{degraded}',
+      'settings.srcEnv': '（来自服务器环境变量）',
+      'settings.srcPage': '（页面里保存的值）',
+      'settings.degraded': '，相关功能会降级',
+      'common.revoked': '已撤销',
+      'common.active': '有效',
+      'common.never': '从未',
+      'common.copied': '已复制',
+      'common.copyFailed': '复制失败，请手动选择',
+      'common.ok': '成功',
+      'common.failed': '失败',
+      'common.sessionExpired': '登录已过期，请重新登录',
+      'common.requestFailed': '请求失败（{status}）',
+      'common.listSep': '、',
+      'time.justNow': '刚刚',
+      'time.minutes': '{n} 分钟前',
+      'time.hours': '{n} 小时前',
+      'time.days': '{n} 天前',
+    },
+    en: {
+      'app.title': 'Nomily Console',
+      'app.brand': 'Nomily Console',
+      'app.version': 'v0.1.0',
+      'lang.label': 'Language',
+      'login.eyebrow': 'SELF-HOSTED · CONTROL PLANE',
+      'login.sub': 'Self-hosted control center',
+      'login.email': 'Admin email',
+      'login.password': 'Password',
+      'login.submit': 'Sign in',
+      'login.invalid': 'Incorrect email or password',
+      'login.failed': 'Sign-in failed',
+      'nav.overview': 'Overview',
+      'nav.agent': 'Agent access',
+      'nav.groupData': 'Data',
+      'nav.devices': 'Devices',
+      'nav.clips': 'Recordings',
+      'nav.groupAutomation': 'Automation',
+      'nav.webhooks': 'Webhooks',
+      'nav.automation': 'Event log',
+      'nav.groupDeveloper': 'Developers',
+      'nav.keys': 'API keys',
+      'nav.playground': 'API playground',
+      'nav.audit': 'Audit log',
+      'nav.groupAccount': 'Account',
+      'nav.account': 'Account settings',
+      'nav.users': 'Users & roles',
+      'nav.settings': 'System settings',
+      'nav.health': 'Server health',
+      'top.refresh': 'Refresh',
+      'top.logout': 'Sign out',
+      'top.roleSuffix': ' · {role}',
+      'tab.overview': 'Overview',
+      'tab.agent': 'Agent access',
+      'tab.devices': 'Devices',
+      'tab.clips': 'Recordings',
+      'tab.webhooks': 'Webhooks',
+      'tab.automation': 'Event log',
+      'tab.keys': 'API keys',
+      'tab.playground': 'API playground',
+      'tab.audit': 'Audit log',
+      'tab.account': 'Account settings',
+      'tab.users': 'Users & roles',
+      'tab.settings': 'System settings',
+      'overview.head': 'What runs on this server, how much it stores, and how to bring a new phone online.',
+      'overview.devices': 'Paired devices',
+      'overview.clips': 'Cloud recordings',
+      'overview.bytes': 'Audio storage',
+      'overview.retention': 'Retention',
+      'overview.retentionSub': 'Automatic cleanup window',
+      'retention.days': '{n} days',
+      'overview.devicesRevoked': '{n} revoked',
+      'overview.devicesAll': 'All active',
+      'overview.clipsTextOnly': '{n} text-only',
+      'overview.clipsAll': 'All audio in the cloud',
+      'overview.quota': 'Quota {q} ({p}%)',
+      'overview.pairTitle': 'Pair a new device',
+      'overview.pairHint': 'On the phone open Settings → Storage → Self-hosted service, enter this server address and the pairing code below. Recordings upload automatically afterwards.',
+      'overview.pairCreate': 'Generate code',
+      'overview.pairTtl': 'Valid for 10 minutes, single use',
+      'overview.pairCopy': 'Copy code',
+      'overview.pairAgain': 'New code',
+      'overview.capTitle': 'Server capabilities',
+      'overview.infoTitle': 'Server info',
+      'pair.expired': 'Expired — generate a new code',
+      'pair.left': '{m}:{s} left',
+      'cap.count': '{n} tools',
+      'cap.disabled': ' (disabled)',
+      'cap.audio': 'Audio upload and streaming playback',
+      'cap.sync': 'Two-way sync for memory, to-dos and cards',
+      'cap.tools': 'MCP tools (callable by agents)',
+      'cap.ask': 'Q&A over mirrored memory',
+      'cap.webhooks': 'Event webhooks (recording and transcript done)',
+      'cap.llm': 'Server-side model (Q&A and summaries)',
+      'cap.mail': 'Email notifications (transcription done)',
+      'info.publicUrl': 'Public URL',
+      'info.store': 'Data store',
+      'info.blob': 'Audio storage',
+      'info.llm': 'Model',
+      'info.mail': 'Mail domain',
+      'info.account': 'Account',
+      'info.email': 'Sign-in email',
+      'info.role': 'Role',
+      'info.tenant': 'Workspace',
+      'info.lastLogin': 'Last sign-in',
+      'info.sessionTtl': 'Session lifetime',
+      'info.sessionTtlValue': '12 hours (auto sign-out)',
+      'info.personal': 'Personal',
+      'value.memory': 'In memory',
+      'value.fs': 'Local disk volume',
+      'value.notConfigured': 'Not configured',
+      'value.mailNotReady': '{domain} (no outbound relay)',
+      'devices.head': 'Phones and recording cards that have been paired. Revoking one means it has to pair again.',
+      'th.device': 'Device',
+      'th.pairedAt': 'Paired',
+      'th.lastSeen': 'Last seen',
+      'th.status': 'Status',
+      'th.title': 'Title',
+      'th.size': 'Size',
+      'th.createdAt': 'Created',
+      'th.time': 'Time',
+      'th.event': 'Event',
+      'th.attempts': 'Attempts',
+      'th.result': 'Result',
+      'th.actor': 'Actor',
+      'th.tool': 'Action',
+      'th.url': 'URL',
+      'th.events': 'Events',
+      'th.name': 'Name',
+      'th.scope': 'Scope',
+      'th.email': 'Email',
+      'th.role': 'Role',
+      'th.tenant': 'Workspace',
+      'th.lastLogin': 'Last sign-in',
+      'th.actions': 'Actions',
+      'devices.empty': 'No devices yet. Go back to Overview and generate a pairing code.',
+      'dev.unnamed': 'Unnamed device',
+      'dev.revoked': 'Revoked',
+      'dev.active': 'Active',
+      'action.revoke': 'Revoke',
+      'confirm.revokeDevice': 'This device will have to pair again. Continue?',
+      'clips.head': 'Audio kept in the cloud. Releasing audio deletes the file on this server and keeps the transcript.',
+      'clips.empty': 'No cloud recordings yet. They show up once a phone is paired with self-hosted upload on.',
+      'clip.available': 'Audio in cloud',
+      'clip.textOnly': 'Text only',
+      'action.release': 'Release audio',
+      'confirm.release': 'Delete the audio file on this server? The transcript is kept.',
+      'agent.head': 'Nomily exposes its tools over standard MCP. Generate a key once, then paste “Copy prompt” from any card below into your agent — it completes the setup itself, no hand-edited config files.',
+      'agent.step1': 'Create an access key',
+      'agent.step1Desc': 'The key is shown once; regenerate it if you lose it. Writes never land directly — they queue for the phone to approve.',
+      'agent.scopeRw': 'Read & write (memory + transcripts)',
+      'agent.scopeRo': 'Read-only (memory only)',
+      'agent.create': 'Generate key',
+      'agent.secretLabel': 'Key (shown once)',
+      'agent.copyKey': 'Copy key',
+      'agent.step2': 'Pick an agent, copy its prompt',
+      'agent.step2Desc': 'The prompt already carries the endpoint, the key and this client’s steps; the agent runs them or writes the config itself.',
+      'agent.endpointLabel': 'MCP endpoint',
+      'agent.copyEndpoint': 'Copy endpoint',
+      'agent.step3': 'Verify the connection',
+      'agent.step3Desc': 'Have the agent call <span class="mono">tools/list</span> — memory, recordings and to-do tools should appear. Then hit one tool in the API playground to prove the whole path.',
+      'agent.security': '<b>Security:</b> the key carries your data permissions. Only give it to agents you trust, never commit it to a file git tracks, and never send it to a third-party service. If it leaks, regenerate here and the old key dies immediately.',
+      'agent.noKey': 'No key yet. Hit “Generate key” in step 1 first so the copied prompt carries the real key.',
+      'agent.keyReady': 'Key generated — the prompts below now carry it. It disappears when you close the page; generate a new one when needed.',
+      'agent.toastCreated': 'Key generated — copy a prompt below',
+      'agent.copyPrompt': 'Copy prompt',
+      'agent.viewConfig': 'Show config',
+      'agent.hideConfig': 'Hide config',
+      'agent.copyConfig': 'Copy config only',
+      'agent.promptNoKey': '(not generated yet — ask me to hit “Generate key” in step 1, then send you the prompt with the key)',
+      'client.claudeCode.name': 'Claude Code',
+      'client.claudeCode.for': 'Coding agent in the terminal / IDE',
+      'client.claudeCode.desc': 'One command installs it; every later session can read your recordings and memory.',
+      'client.claudeCode.target': '~/.claude.json (or .mcp.json in the project)',
+      'client.claudeDesktop.name': 'Claude Desktop',
+      'client.claudeDesktop.for': 'Desktop app',
+      'client.claudeDesktop.desc': 'One config edit and a restart — good for everyday questions and drafting.',
+      'client.claudeDesktop.target': '~/Library/Application Support/Claude/claude_desktop_config.json',
+      'client.cursor.name': 'Cursor',
+      'client.cursor.for': 'Cursor editor',
+      'client.cursor.desc': 'Ask for meeting outcomes, to-dos and the last recording without leaving the editor.',
+      'client.cursor.target': '~/.cursor/mcp.json (or .cursor/mcp.json in the project)',
+      'client.generic.name': 'Other MCP clients',
+      'client.generic.for': 'Bridged through mcp-remote',
+      'client.generic.desc': 'Any stdio-capable client works: register this command as its MCP server.',
+      'client.generic.target': 'the client’s MCP server config',
+      'pg.head': 'Check Q&A and MCP tools right in the browser, with no client installed.',
+      'pg.askTab': 'Ask',
+      'pg.mcpTab': 'MCP tools',
+      'pg.askHint': 'Answers come from memory mirrored to this server, annotated with how fresh the data is.',
+      'pg.question': 'Question',
+      'pg.askPlaceholder': 'e.g. When did I agree to meet Zhang?',
+      'pg.askRun': 'Ask',
+      'pg.mcpHint': 'Call a single MCP tool. The tool list lives at <a href="/v1/manifest" target="_blank">/v1/manifest</a>.',
+      'pg.toolName': 'Tool name',
+      'pg.toolPlaceholder': 'e.g. list_memories',
+      'pg.args': 'Arguments (JSON)',
+      'pg.run': 'Call',
+      'pg.badJson': 'Arguments are not valid JSON',
+      'audit.head': 'Who called what and when, including read-only agent access.',
+      'audit.empty': 'No access records yet.',
+      'account.head': 'Your own account. The devices, recordings and keys you see all belong to it.',
+      'account.identity': 'Signed-in identity',
+      'account.changeEmail': 'Change sign-in email',
+      'account.emailHint': 'Sign in with the new email afterwards. Your current password confirms it is you.',
+      'account.newEmail': 'New email',
+      'account.currentPassword': 'Current password',
+      'account.saveEmail': 'Save email',
+      'account.emailUpdated': 'Changed to {email} — sign in with it next time',
+      'account.changePassword': 'Change password',
+      'account.pwHint': 'Other browser sessions stop working immediately and have to sign in again.',
+      'account.newPassword': 'New password (8+ characters)',
+      'account.repeat': 'Repeat it',
+      'account.savePassword': 'Save password',
+      'account.pwTooShort': 'The new password needs at least 8 characters',
+      'account.pwMismatch': 'The two entries do not match',
+      'account.pwUpdated': 'Password updated',
+      'account.quota': 'Storage quota',
+      'account.used': 'Used',
+      'account.quotaHint': 'Uploads are rejected past the quota; releasing audio frees space right away.',
+      'account.session': 'Session',
+      'account.sessionHint': 'The session lives in this browser and expires after 12 hours. Sign out when you are done on a shared machine.',
+      'account.logout': 'Sign out',
+      'account.loading': 'Loading',
+      'users.head': 'Create an account for family or a teammate. Each one only sees its own devices and recordings.',
+      'users.create': 'New account',
+      'users.email': 'Sign-in email',
+      'users.initPassword': 'Initial password (8+ characters)',
+      'users.passwordPlaceholder': 'Hand it over and let them change it',
+      'users.role': 'Role',
+      'users.roleAdmin': 'Admin · manages devices, recordings, keys and settings',
+      'users.roleViewer': 'Viewer · read-only',
+      'users.roleOwner': 'Owner · same as you, manages accounts',
+      'users.tenant': 'Workspace',
+      'users.tenantNew': 'Create a separate workspace',
+      'users.tenantShared': 'Share “{name}”',
+      'users.createBtn': 'Create account',
+      'users.created': 'Created',
+      'users.existing': 'Existing accounts',
+      'users.empty': 'No other accounts yet.',
+      'users.you': '(you)',
+      'users.disabled': 'Disabled',
+      'users.normal': 'Active',
+      'users.resetPassword': 'Reset password',
+      'users.resetPrompt': 'Set a new password for {email} (8+ characters)',
+      'users.pwReset': 'Password reset',
+      'users.disable': 'Disable',
+      'users.enable': 'Enable',
+      'users.delete': 'Delete',
+      'users.deleteConfirm': 'Delete {email}? This account will not be able to sign in.',
+      'users.roleUpdated': 'Role updated',
+      'role.owner': 'Owner',
+      'role.admin': 'Admin',
+      'role.viewer': 'Viewer',
+      'keys.head': 'Long-lived keys for scripts and your own services, shown once at creation.',
+      'keys.new': 'New key',
+      'keys.namePlaceholder': 'Name, e.g. Cursor / my script',
+      'keys.scopeRead': 'Read-only (read:memory)',
+      'keys.scopeWrite': 'Read & write memory',
+      'keys.scopeFull': 'All transcripts',
+      'keys.create': 'Create',
+      'keys.existing': 'Existing keys',
+      'keys.empty': 'No integration keys yet.',
+      'confirm.revokeKey': 'Clients using this key stop working immediately. Continue?',
+      'scope.read:memory': 'Read-only',
+      'scope.write:memory': 'Read & write',
+      'scope.full:transcripts': 'All transcripts',
+      'scope.admin:gateway': 'Admin',
+      'hooks.head': 'When an upload or transcription finishes, the server POSTs to your URL with an HMAC-SHA256 signature. Use it for “message me when a recording lands” or writing results back into another system.',
+      'hooks.new': 'Register an address',
+      'hooks.url': 'Endpoint URL',
+      'hooks.events': 'Events (blank = all)',
+      'hooks.register': 'Register',
+      'hooks.secretLabel': 'Signing secret (shown once, verifies x-nomily-signature)',
+      'hooks.copy': 'Copy',
+      'hooks.registered': 'Registered',
+      'hooks.empty': 'No webhooks yet.',
+      'hooks.valid': 'Active',
+      'hooks.toastRegistered': 'Webhook registered',
+      'confirm.revokeHook': 'Revoke this webhook?',
+      'auto.head': 'The result of every automation delivery: which event, success or failure, how many retries.',
+      'auto.empty': 'No automation records yet. They appear after a device is paired and uploads a recording.',
+      'auto.delivered': 'Delivered',
+      'auto.dead': 'Failed',
+      'auto.retrying': 'Retrying',
+      'settings.head': 'What this server offers: which model answers questions, which mailbox sends notices. Changes apply immediately, no restart.',
+      'settings.llm': 'Model',
+      'settings.llmHint': 'Any OpenAI-compatible endpoint works (e.g. <span class="mono">https://api.openai.com/v1</span>). Q&A and summaries need one configured.',
+      'settings.baseUrl': 'Base URL',
+      'settings.model': 'Model name',
+      'settings.apiKey': 'API key',
+      'settings.keyPlaceholderEmpty': 'Leave blank to keep the current key',
+      'settings.keySaved': 'Saved — leave blank to keep it',
+      'settings.keyPaste': 'Paste the API key',
+      'settings.save': 'Save',
+      'settings.test': 'Test connection',
+      'settings.testing': 'Testing…',
+      'settings.testOk': 'Connection OK{model}',
+      'settings.testFail': 'Failed: {error}',
+      'settings.unknownReason': 'unknown reason',
+      'settings.saved': 'Saved',
+      'settings.mail': 'Email notifications',
+      'settings.mailHint': 'Notifies the account mailbox when transcription finishes. Needs an SMTP relay this server can reach.',
+      'settings.relay': 'Relay URL',
+      'settings.from': 'From address',
+      'settings.footnote': 'Values saved here win; anything left blank still reads the server environment. Clear a field and save to fall back to the environment again.',
+      'settings.stateConfigured': 'Currently configured{src}{note}',
+      'settings.stateUnconfigured': 'Not configured{degraded}',
+      'settings.srcEnv': ' (from the server environment)',
+      'settings.srcPage': ' (saved on this page)',
+      'settings.degraded': ' — related features degrade',
+      'common.revoked': 'Revoked',
+      'common.active': 'Active',
+      'common.never': 'Never',
+      'common.copied': 'Copied',
+      'common.copyFailed': 'Copy failed — select it manually',
+      'common.ok': 'OK',
+      'common.failed': 'Failed',
+      'common.sessionExpired': 'Session expired — sign in again',
+      'common.requestFailed': 'Request failed ({status})',
+      'common.listSep': ', ',
+      'time.justNow': 'just now',
+      'time.minutes': '{n} min ago',
+      'time.hours': '{n} h ago',
+      'time.days': '{n} d ago',
+    },
+  };
+
+  const LANG_KEY = 'nomily.admin.lang';
+  function detectLang() {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'zh' || saved === 'en') return saved;
+    return (navigator.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  }
+  let LANG = detectLang();
+  function t(key, vars) {
+    const table = I18N[LANG] || I18N.zh;
+    let s = table[key];
+    if (s === undefined) s = I18N.zh[key];
+    if (s === undefined) return key;
+    if (!vars) return s;
+    return String(s).replace(/\{(\w+)\}/g, (m, name) => (vars[name] !== undefined ? vars[name] : m));
+  }
+  // Some labels come from the server already localised to one language. The
+  // console prefers its own translation and falls back to what it was given.
+  function tf(key, fallback) { const v = t(key); return v === key ? fallback : v; }
+
+  // Static markup is translated in place, so the HTML keeps readable defaults
+  // while every rendered sentence still comes from the table above.
+  function applyI18n() {
+    document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+    document.title = t('app.title');
+    document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-html]').forEach((n) => { n.innerHTML = t(n.dataset.i18nHtml); });
+    document.querySelectorAll('[data-i18n-ph]').forEach((n) => { n.placeholder = t(n.dataset.i18nPh); });
+    document.querySelectorAll('[data-i18n-aria]').forEach((n) => { n.setAttribute('aria-label', t(n.dataset.i18nAria)); });
+    document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
   const KEY = 'nomily.admin.token';
-  const state = { token: sessionStorage.getItem(KEY) || '', tab: 'overview', agentCfg: null, agentKey: '', info: null };
+  const state = { token: sessionStorage.getItem(KEY) || '', tab: 'overview', agentCfg: null, agentKey: '', info: null, me: null };
   const $ = (id) => document.getElementById(id);
   const el = document.createElement.bind(document);
-  const TITLES = { overview:'总览', agent:'接入 Agent', devices:'设备', clips:'录音', webhooks:'Webhook', automation:'事件记录', keys:'API 密钥', playground:'API 试验台', audit:'审计日志', account:'账号设置', users:'用户与权限', settings:'系统设置' };
 
-  function toast(msg) { const t=$('toast'); t.textContent=msg; t.style.display='block'; clearTimeout(t._x); t._x=setTimeout(()=>t.style.display='none',1800); }
-  function show(node,on){ node.classList.toggle('hidden',!on); }
-  function alertErr(node,msg){ node.textContent=msg; node.classList.add('show'); }
-  function clearAlert(node){ node.classList.remove('show'); node.textContent=''; }
-  function bytes(n){ if(!Number.isFinite(n)||n<=0)return '0 B'; const u=['B','KB','MB','GB','TB']; let i=0,v=n; while(v>=1024&&i<u.length-1){v/=1024;i++;} return (v>=10||i===0?Math.round(v):v.toFixed(1))+' '+u[i]; }
-  function when(ms){ ms=Number(ms); if(!ms)return '—'; const d=new Date(ms); const min=Math.round((Date.now()-ms)/60000); if(min<1)return '刚刚'; if(min<60)return min+' 分钟前'; if(min<1440)return Math.round(min/60)+' 小时前'; if(min<10080)return Math.round(min/1440)+' 天前'; return d.toLocaleDateString('zh-CN')+' '+d.toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'}); }
-  function pill(text,kind){ const s=el('span'); s.className='pill'+(kind?' '+kind:''); s.textContent=text; return s; }
-  function cell(content){ const td=el('td'); if(typeof content==='string')td.textContent=content; else if(content instanceof Node)td.appendChild(content); else if(Array.isArray(content))content.forEach(c=>td.appendChild(c)); return td; }
-  async function copy(text,btn){ try{ await navigator.clipboard.writeText(text); if(btn){ const old=btn.textContent; btn.textContent='已复制'; btn.classList.add('btn-copied'); setTimeout(()=>{ btn.textContent=old; btn.classList.remove('btn-copied'); },1400); } else toast('已复制'); }catch{ toast('复制失败，请手动选择'); } }
+  // Navigation labels double as page titles, so one table drives both.
+  const TAB_KEYS = {
+    overview: 'tab.overview', agent: 'tab.agent', devices: 'tab.devices', clips: 'tab.clips',
+    webhooks: 'tab.webhooks', automation: 'tab.automation', keys: 'tab.keys', playground: 'tab.playground',
+    audit: 'tab.audit', account: 'tab.account', users: 'tab.users', settings: 'tab.settings',
+  };
 
-  async function api(path,options={}){
-    const headers=Object.assign({},options.headers||{});
-    if(state.token) headers.authorization='Bearer '+state.token;
-    if(options.body && typeof options.body==='object'){ headers['content-type']='application/json'; options.body=JSON.stringify(options.body); }
-    const res=await fetch(path,Object.assign({},options,{headers}));
-    const text=await res.text(); const data=text?JSON.parse(text):{};
+  function toast(msg) { const node = $('toast'); node.textContent = msg; node.style.display = 'block'; clearTimeout(node._x); node._x = setTimeout(() => node.style.display = 'none', 1800); }
+  function show(node, on) { node.classList.toggle('hidden', !on); }
+  function alertErr(node, msg) { node.textContent = msg; node.classList.add('show'); }
+  function clearAlert(node) { node.classList.remove('show'); node.textContent = ''; }
+  function bytes(n) { if (!Number.isFinite(n) || n <= 0) return '0 B'; const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0, v = n; while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; } return (v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)) + ' ' + u[i]; }
+  function when(ms) {
+    ms = Number(ms); if (!ms) return '—';
+    const min = Math.round((Date.now() - ms) / 60000);
+    if (min < 1) return t('time.justNow');
+    if (min < 60) return t('time.minutes', { n: min });
+    if (min < 1440) return t('time.hours', { n: Math.round(min / 60) });
+    if (min < 10080) return t('time.days', { n: Math.round(min / 1440) });
+    const loc = LANG === 'zh' ? 'zh-CN' : 'en-US';
+    const d = new Date(ms);
+    return d.toLocaleDateString(loc) + ' ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  }
+  function pill(text, kind) { const s = el('span'); s.className = 'pill' + (kind ? ' ' + kind : ''); s.textContent = text; return s; }
+  function cell(content) { const td = el('td'); if (typeof content === 'string') td.textContent = content; else if (content instanceof Node) td.appendChild(content); else if (Array.isArray(content)) content.forEach((c) => td.appendChild(c)); return td; }
+  async function copy(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (btn) { const old = btn.textContent; btn.textContent = t('common.copied'); btn.classList.add('btn-copied'); setTimeout(() => { btn.textContent = old; btn.classList.remove('btn-copied'); }, 1400); }
+      else toast(t('common.copied'));
+    } catch { toast(t('common.copyFailed')); }
+  }
+
+  async function api(path, options = {}) {
+    const headers = Object.assign({}, options.headers || {});
+    if (state.token) headers.authorization = 'Bearer ' + state.token;
+    if (options.body && typeof options.body === 'object') { headers['content-type'] = 'application/json'; options.body = JSON.stringify(options.body); }
+    const res = await fetch(path, Object.assign({}, options, { headers }));
+    const text = await res.text(); const data = text ? JSON.parse(text) : {};
     // A 403 has two very different meanings here: no session at all, or a
     // session whose role is too low. Only the first one deserves a logout.
-    if(res.status===401 || (res.status===403 && data.error==='admin session required')){
-      signOut(); throw new Error('登录已过期，请重新登录');
+    if (res.status === 401 || (res.status === 403 && data.error === 'admin session required')) {
+      signOut(); throw new Error(t('common.sessionExpired'));
     }
-    if(!res.ok) throw new Error(data.error||('请求失败（'+res.status+'）'));
+    if (!res.ok) throw new Error(data.error || t('common.requestFailed', { status: res.status }));
     return data;
   }
 
-  $('login-form').addEventListener('submit',async(e)=>{
-    e.preventDefault(); clearAlert($('login-error')); const btn=e.target.querySelector('button'); btn.disabled=true;
-    try{
-      const res=await fetch('/v1/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})});
-      const data=await res.json().catch(()=>({}));
-      if(!res.ok||!data.token) throw new Error(data.error==='invalid credentials'?'邮箱或密码不正确':(data.error||'登录失败'));
-      state.token=data.token; sessionStorage.setItem(KEY,data.token); $('password').value=''; enterApp();
-    }catch(err){ alertErr($('login-error'),err.message); } finally{ btn.disabled=false; }
+  $('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault(); clearAlert($('login-error')); const btn = e.target.querySelector('button'); btn.disabled = true;
+    try {
+      const res = await fetch('/v1/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: $('email').value.trim(), password: $('password').value }) });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.token) throw new Error(data.error === 'invalid credentials' ? t('login.invalid') : (data.error || t('login.failed')));
+      state.token = data.token; sessionStorage.setItem(KEY, data.token); $('password').value = ''; enterApp();
+    } catch (err) { alertErr($('login-error'), err.message); } finally { btn.disabled = false; }
   });
-  function signOut(){ state.token=''; sessionStorage.removeItem(KEY); $('app').style.display='none'; $('login').style.display='grid'; }
-  $('logout').addEventListener('click',signOut);
-  function enterApp(){
-    $('login').style.display='none'; $('app').style.display='block';
+  function signOut() { state.token = ''; state.me = null; sessionStorage.removeItem(KEY); $('app').style.display = 'none'; $('login').style.display = 'grid'; }
+  $('logout').addEventListener('click', signOut);
+  function enterApp() {
+    $('login').style.display = 'none'; $('app').style.display = 'block';
     // Who is signed in decides what the sidebar shows, so resolve it first and
-    // Paint the tab afterwards — otherwise a viewer briefly sees the users tab.
-    loadMe().catch(report).then(()=>switchTab(state.tab));
+    // paint the tab afterwards — otherwise a viewer briefly sees the users tab.
+    loadMe().catch(report).then(() => switchTab(state.tab));
   }
-  async function loadMe(){
-    state.me=await api('/v1/admin/me');
+  async function loadMe() {
+    state.me = await api('/v1/admin/me');
     applyRole();
     return state.me;
   }
-  function applyRole(){
-    const me=state.me; if(!me) return;
-    const owner=me.role==='owner';
-    document.querySelectorAll('.nav-item[data-owner]').forEach(n=>{ n.style.display=owner?'':'none'; });
-    if(!owner && OWNER_TABS.has(state.tab)) state.tab='overview';
-    $('whoami').textContent=me.email+(owner?'':' · '+(ROLE_LABEL[me.role]||me.role));
+  function roleLabel(role) { return t('role.' + role); }
+  function applyRole() {
+    const me = state.me; if (!me) return;
+    const owner = me.role === 'owner';
+    document.querySelectorAll('.nav-item[data-owner]').forEach((n) => { n.style.display = owner ? '' : 'none'; });
+    if (!owner && OWNER_TABS.has(state.tab)) state.tab = 'overview';
+    $('whoami').textContent = me.email + (owner ? '' : t('top.roleSuffix', { role: roleLabel(me.role) }));
   }
 
   // Pages that read or write service-wide configuration: owner only. The server
   // enforces the same rule, this just keeps the sidebar honest.
-  const OWNER_TABS = new Set(['users','settings']);
+  const OWNER_TABS = new Set(['users', 'settings']);
 
-  $('nav').addEventListener('click',(e)=>{ const b=e.target.closest('.nav-item'); if(!b)return; switchTab(b.dataset.tab); });
-  function switchTab(name){
-    if(OWNER_TABS.has(name) && (!state.me || state.me.role!=='owner')) name='overview';
-    state.tab=name; $('page-title').textContent=TITLES[name]||name;
-    document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.tab===name));
-    Object.keys(TITLES).forEach(id=>show($('tab-'+id),id===name));
+  $('nav').addEventListener('click', (e) => { const b = e.target.closest('.nav-item'); if (!b) return; switchTab(b.dataset.tab); });
+  function switchTab(name) {
+    if (OWNER_TABS.has(name) && (!state.me || state.me.role !== 'owner')) name = 'overview';
+    state.tab = name; $('page-title').textContent = t(TAB_KEYS[name] || name);
+    document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === name));
+    Object.keys(TAB_KEYS).forEach((id) => show($('tab-' + id), id === name));
     loadTab(name).catch(report);
   }
-  function report(err){ console.error(err); toast(err.message||String(err)); }
-  $('refresh').addEventListener('click',()=>loadTab(state.tab).catch(report));
-  async function loadTab(name){
+  function report(err) { console.error(err); toast(err.message || String(err)); }
+  $('refresh').addEventListener('click', () => loadTab(state.tab).catch(report));
+  async function loadTab(name) {
     return ({
-      overview:loadOverview, devices:loadDevices, clips:loadClips, webhooks:loadWebhooks,
-      automation:loadAutomation, keys:loadIntegrations, audit:loadAudit, account:loadAccount,
-      agent:loadAgent, users:loadUsers, settings:loadSettings,
-      playground:()=>{},
-    }[name]||(()=>{}))();
+      overview: loadOverview, devices: loadDevices, clips: loadClips, webhooks: loadWebhooks,
+      automation: loadAutomation, keys: loadIntegrations, audit: loadAudit, account: loadAccount,
+      agent: loadAgent, users: loadUsers, settings: loadSettings,
+      playground: () => {},
+    }[name] || (() => {}))();
   }
 
-  async function loadOverview(){
-    const d=await api('/v1/admin/overview'); const {counts,server,tenant}=d;
-    state.info=Object.assign({},state.info||{},{overview:d});
-    $('s-devices').textContent=counts.devices; $('s-devices-sub').textContent=counts.revokedDevices?counts.revokedDevices+' 台已撤销':'全部可用';
-    $('s-clips').textContent=counts.clips; $('s-clips-sub').textContent=counts.textOnlyClips?counts.textOnlyClips+' 条仅文字':'音频均在云端';
-    $('s-bytes').textContent=bytes(counts.audioBytes);
-    $('s-bytes-sub').textContent='配额 '+bytes(tenant.quotaBytes)+'（'+Math.min(100,Math.round(counts.audioBytes/tenant.quotaBytes*100))+'%）';
-    $('s-retention').textContent=server.retentionDays+' 天';
-    const info=await api('/v1/info');
-    state.info=Object.assign({},state.info||{},{media:info});
-    const cap=$('cap-list'); cap.textContent='';
-    (info.capabilities||[]).forEach(c=>{
-      const row=el('div'); row.className='cap-row';
-      const dot=el('span'); dot.className='dot'; dot.style.background=c.enabled?'var(--ok)':'var(--ink-3)';
-      const name=el('span'); name.style.fontWeight='550'; name.textContent=c.label;
-      const tail=el('span'); tail.className='tiny'; tail.style.marginLeft='auto'; tail.textContent=(c.count!==undefined?c.count+' 个工具':'')+(c.enabled?'':'（未启用）');
-      row.append(dot,name,tail); cap.appendChild(row);
+  // Switching language reuses every loader, so tables and cards redraw in the
+  // new language instead of keeping the strings they were built with.
+  function setLang(next) {
+    if (next !== 'zh' && next !== 'en') return;
+    if (next === LANG) return;
+    LANG = next;
+    localStorage.setItem(LANG_KEY, next);
+    applyI18n();
+    if (state.me) applyRole();
+    if (state.tab) $('page-title').textContent = t(TAB_KEYS[state.tab] || state.tab);
+    if (state.token && state.me) switchTab(state.tab);
+  }
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.lang-switch [data-lang]');
+    if (!btn) return;
+    setLang(btn.dataset.lang);
+  });
+
+  async function loadOverview() {
+    const d = await api('/v1/admin/overview'); const { counts, server, tenant } = d;
+    state.info = Object.assign({}, state.info || {}, { overview: d });
+    $('s-devices').textContent = counts.devices;
+    $('s-devices-sub').textContent = counts.revokedDevices ? t('overview.devicesRevoked', { n: counts.revokedDevices }) : t('overview.devicesAll');
+    $('s-clips').textContent = counts.clips;
+    $('s-clips-sub').textContent = counts.textOnlyClips ? t('overview.clipsTextOnly', { n: counts.textOnlyClips }) : t('overview.clipsAll');
+    $('s-bytes').textContent = bytes(counts.audioBytes);
+    $('s-bytes-sub').textContent = t('overview.quota', { q: bytes(tenant.quotaBytes), p: Math.min(100, Math.round(counts.audioBytes / tenant.quotaBytes * 100)) });
+    $('s-retention').textContent = t('retention.days', { n: server.retentionDays });
+    const info = await api('/v1/info');
+    state.info = Object.assign({}, state.info || {}, { media: info });
+    const cap = $('cap-list'); cap.textContent = '';
+    (info.capabilities || []).forEach((c) => {
+      const row = el('div'); row.className = 'cap-row';
+      const dot = el('span'); dot.className = 'dot'; dot.style.background = c.enabled ? 'var(--ok)' : 'var(--ink-3)';
+      const name = el('span'); name.style.fontWeight = '550'; name.textContent = tf('cap.' + c.id, c.label);
+      const tail = el('span'); tail.className = 'tiny'; tail.style.marginLeft = 'auto';
+      tail.textContent = (c.count !== undefined ? t('cap.count', { n: c.count }) : '') + (c.enabled ? '' : t('cap.disabled'));
+      row.append(dot, name, tail); cap.appendChild(row);
     });
-    const kv=$('server-kv'); kv.textContent='';
-    [['公网地址',server.publicUrl],['数据存储',server.storeDriver==='postgres'?'PostgreSQL':'内存'],['音频存储',server.blobDriver==='fs'?'本地磁盘卷':'MinIO / S3'],['大模型',server.llmModel||'未配置'],['邮件域名',server.mailReady?server.mailDomain:(server.mailDomain?server.mailDomain+'（未配置发信中继）':'未配置')],['账户',tenant.email]].forEach(([k,v])=>{
-      const row=el('div'); row.className='kv'; const kk=el('span'); kk.className='kv-k'; kk.textContent=k; const vv=el('span'); vv.className='kv-v mono'; vv.textContent=v; row.append(kk,vv); kv.appendChild(row);
+    const kv = $('server-kv'); kv.textContent = '';
+    [
+      [t('info.publicUrl'), server.publicUrl],
+      [t('info.store'), server.storeDriver === 'postgres' ? 'PostgreSQL' : t('value.memory')],
+      [t('info.blob'), server.blobDriver === 'fs' ? t('value.fs') : 'MinIO / S3'],
+      [t('info.llm'), server.llmModel || t('value.notConfigured')],
+      [t('info.mail'), server.mailReady ? server.mailDomain : (server.mailDomain ? t('value.mailNotReady', { domain: server.mailDomain }) : t('value.notConfigured'))],
+      [t('info.account'), tenant.email],
+    ].forEach(([k, v]) => {
+      const row = el('div'); row.className = 'kv'; const kk = el('span'); kk.className = 'kv-k'; kk.textContent = k; const vv = el('span'); vv.className = 'kv-v mono'; vv.textContent = v; row.append(kk, vv); kv.appendChild(row);
     });
   }
 
-  let pairTimer=null;
-  function renderPairing(code,exp){
-    $('pair-code').textContent=code; show($('pair-idle'),false); show($('pair-live'),true);
-    if(pairTimer)clearInterval(pairTimer);
-    const tick=()=>{ const left=exp-Date.now(); if(left<=0){ $('pair-expiry').textContent='已过期，请重新生成'; clearInterval(pairTimer); return; } const m=Math.floor(left/60000),s=Math.floor(left%60000/1000); $('pair-expiry').textContent='还剩 '+m+':'+String(s).padStart(2,'0'); };
-    tick(); pairTimer=setInterval(tick,1000);
+  let pairTimer = null;
+  function renderPairing(code, exp) {
+    $('pair-code').textContent = code; show($('pair-idle'), false); show($('pair-live'), true);
+    if (pairTimer) clearInterval(pairTimer);
+    const tick = () => {
+      const left = exp - Date.now();
+      if (left <= 0) { $('pair-expiry').textContent = t('pair.expired'); clearInterval(pairTimer); return; }
+      const m = Math.floor(left / 60000), s = Math.floor(left % 60000 / 1000);
+      $('pair-expiry').textContent = t('pair.left', { m, s: String(s).padStart(2, '0') });
+    };
+    tick(); pairTimer = setInterval(tick, 1000);
   }
-  async function createPairing(){ const b=$('pair-create'); b.disabled=true; try{ renderPairing(...Object.values(await api('/v1/admin/pairing',{method:'POST'}))); } finally{ b.disabled=false; } }
-  $('pair-create').addEventListener('click',()=>createPairing().catch(report));
-  $('pair-again').addEventListener('click',()=>createPairing().catch(report));
-  $('pair-copy').addEventListener('click',(e)=>copy($('pair-code').textContent,e.currentTarget));
+  async function createPairing() { const b = $('pair-create'); b.disabled = true; try { renderPairing(...Object.values(await api('/v1/admin/pairing', { method: 'POST' }))); } finally { b.disabled = false; } }
+  $('pair-create').addEventListener('click', () => createPairing().catch(report));
+  $('pair-again').addEventListener('click', () => createPairing().catch(report));
+  $('pair-copy').addEventListener('click', (e) => copy($('pair-code').textContent, e.currentTarget));
 
-  async function loadDevices(){
-    const d=await api('/v1/admin/devices'); const body=$('devices-body'); body.textContent=''; show($('devices-empty'),!d.items.length);
-    d.items.slice().sort((a,b)=>b.paired_at-a.paired_at).forEach(dev=>{
-      const tr=el('tr'); tr.append(cell(dev.label||'未命名设备'),cell(when(dev.paired_at)),cell(dev.last_seen?when(dev.last_seen):'从未'),cell(dev.revoked?pill('已撤销','pill-off'):pill('可用','pill-ok')));
-      const a=el('td'); if(!dev.revoked){ const b=el('button'); b.className='btn btn-sm btn-danger'; b.textContent='撤销'; b.onclick=()=>{ if(!confirm('撤销后这台设备需重新配对。继续？'))return; api('/v1/admin/devices/'+dev.id+'/revoke',{method:'POST'}).then(loadDevices).catch(report); }; a.appendChild(b); } tr.append(a); body.appendChild(tr);
+  async function loadDevices() {
+    const d = await api('/v1/admin/devices'); const body = $('devices-body'); body.textContent = ''; show($('devices-empty'), !d.items.length);
+    d.items.slice().sort((a, b) => b.paired_at - a.paired_at).forEach((dev) => {
+      const tr = el('tr'); tr.append(
+        cell(dev.label || t('dev.unnamed')),
+        cell(when(dev.paired_at)),
+        cell(dev.last_seen ? when(dev.last_seen) : t('common.never')),
+        cell(dev.revoked ? pill(t('dev.revoked'), 'pill-off') : pill(t('dev.active'), 'pill-ok')),
+      );
+      const a = el('td');
+      if (!dev.revoked) {
+        const b = el('button'); b.className = 'btn btn-sm btn-danger'; b.textContent = t('action.revoke');
+        b.onclick = () => { if (!confirm(t('confirm.revokeDevice'))) return; api('/v1/admin/devices/' + dev.id + '/revoke', { method: 'POST' }).then(loadDevices).catch(report); };
+        a.appendChild(b);
+      }
+      tr.append(a); body.appendChild(tr);
     });
   }
 
-  async function loadClips(){
-    const d=await api('/v1/admin/clips'); const body=$('clips-body'); body.textContent=''; show($('clips-empty'),!d.items.length);
-    d.items.forEach(c=>{
-      const tr=el('tr'); tr.append(cell(c.title||c.uid.slice(0,8)),cell(bytes(c.size)),cell(c.status==='available'?pill('音频在云端','pill-ok'):c.status==='text_only'?pill('仅文字','pill-warn'):pill(c.status,'pill-off')),cell(when(c.created_at)));
-      const a=el('td'); if(c.status==='available'){ const b=el('button'); b.className='btn btn-sm btn-danger'; b.textContent='释放音频'; b.onclick=()=>{ if(!confirm('删除服务器上的音频文件？文字记录会保留。'))return; api('/v1/admin/clips/'+c.uid,{method:'DELETE'}).then(loadClips).catch(report); }; a.appendChild(b); } tr.append(a); body.appendChild(tr);
+  async function loadClips() {
+    const d = await api('/v1/admin/clips'); const body = $('clips-body'); body.textContent = ''; show($('clips-empty'), !d.items.length);
+    d.items.forEach((c) => {
+      const tr = el('tr'); tr.append(
+        cell(c.title || c.uid.slice(0, 8)),
+        cell(bytes(c.size)),
+        cell(c.status === 'available' ? pill(t('clip.available'), 'pill-ok') : c.status === 'text_only' ? pill(t('clip.textOnly'), 'pill-warn') : pill(c.status, 'pill-off')),
+        cell(when(c.created_at)),
+      );
+      const a = el('td');
+      if (c.status === 'available') {
+        const b = el('button'); b.className = 'btn btn-sm btn-danger'; b.textContent = t('action.release');
+        b.onclick = () => { if (!confirm(t('confirm.release'))) return; api('/v1/admin/clips/' + c.uid, { method: 'DELETE' }).then(loadClips).catch(report); };
+        a.appendChild(b);
+      }
+      tr.append(a); body.appendChild(tr);
     });
   }
 
   // ---------------- agent onboarding ----------------
   const CLIENTS = [
-    { id:'claudeCode', cfg:'cli', name:'Claude Code', for_:'终端 / IDE 里的编程 Agent', color:'#d97757', initials:'CC',
-      desc:'给它一条命令就能装好，之后每次会话都能读你的录音和记忆。',
-      target:'~/.claude.json（或项目里的 .mcp.json）',
-      command:(ep,key)=>`claude mcp add --transport http nomily ${ep} --header "Authorization: Bearer ${key}"` },
-    { id:'claudeDesktop', cfg:'claudeDesktop', name:'Claude Desktop', for_:'桌面客户端', color:'#c96442', initials:'CD',
-      desc:'改一次配置文件、重启客户端，适合日常问答和写材料。',
-      target:'~/Library/Application Support/Claude/claude_desktop_config.json',
-      command:(ep,key)=>`npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
-    { id:'cursor', cfg:'cursor', name:'Cursor', for_:'Cursor 编辑器', color:'#111827', initials:'CU',
-      desc:'写代码时直接问我会议结论、待办和上一条录音，不用切窗口。',
-      target:'~/.cursor/mcp.json（或项目里的 .cursor/mcp.json）',
-      command:(ep,key)=>`npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
-    { id:'generic', cfg:'generic', name:'其他 MCP 客户端', for_:'通过 mcp-remote 桥接', color:'#4f46e5', initials:'MCP',
-      desc:'任何支持 stdio 的客户端都能用：把这条命令配成 MCP server 即可。',
-      target:'客户端的 MCP server 配置',
-      command:(ep,key)=>`npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
+    { id: 'claudeCode', cfg: 'cli', color: '#d97757', initials: 'CC',
+      command: (ep, key) => `claude mcp add --transport http nomily ${ep} --header "Authorization: Bearer ${key}"` },
+    { id: 'claudeDesktop', cfg: 'claudeDesktop', color: '#c96442', initials: 'CD',
+      command: (ep, key) => `npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
+    { id: 'cursor', cfg: 'cursor', color: '#111827', initials: 'CU',
+      command: (ep, key) => `npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
+    { id: 'generic', cfg: 'generic', color: '#4f46e5', initials: 'MCP',
+      command: (ep, key) => `npx -y mcp-remote ${ep} --header "Authorization: Bearer ${key}"` },
   ];
 
-  function agentEndpoint(){ return (state.agentCfg && state.agentCfg.endpoint) || (state.info && state.info.overview && state.info.overview.server && state.info.overview.server.publicUrl ? state.info.overview.server.publicUrl.replace(/\/$/,'')+'/v1/mcp' : ''); }
+  function agentEndpoint() { return (state.agentCfg && state.agentCfg.endpoint) || (state.info && state.info.overview && state.info.overview.server && state.info.overview.server.publicUrl ? state.info.overview.server.publicUrl.replace(/\/$/, '') + '/v1/mcp' : ''); }
   // Empty until the key is generated: the two consumers want different fallbacks — a config
   // file needs a token-shaped placeholder, a chat prompt needs an instruction.
-  function agentKey(){ return state.agentKey || ''; }
-  function keyForConfig(){ return agentKey() || '<YOUR_KEY>'; }
-  function cfgFor(client){
-    const ep=agentEndpoint()||location.origin+'/v1/mcp';
-    const key=keyForConfig();
+  function agentKey() { return state.agentKey || ''; }
+  function keyForConfig() { return agentKey() || '<YOUR_KEY>'; }
+  function cfgFor(client) {
+    const ep = agentEndpoint() || location.origin + '/v1/mcp';
+    const key = keyForConfig();
     // Claude Code reads project/user `.mcp.json`; the server's `cli` bag is a
     // pair of env exports, which is not a config file, so build the shape here.
-    if(client.id==='claudeCode'){
-      return JSON.stringify({ mcpServers:{ nomily:{ type:'http', url:ep, headers:{ Authorization:'Bearer '+key } } } },null,2);
+    if (client.id === 'claudeCode') {
+      return JSON.stringify({ mcpServers: { nomily: { type: 'http', url: ep, headers: { Authorization: 'Bearer ' + key } } } }, null, 2);
     }
-    const bag=(state.agentCfg&&state.agentCfg.configs)||null;
-    const v=bag?bag[client.cfg]:null;
-    if(v) return typeof v==='string'?v:JSON.stringify(v,null,2);
-    return JSON.stringify({ mcpServers:{ nomily:{ command:'npx', args:['-y','mcp-remote',ep,'--header','Authorization: Bearer '+key] } } },null,2);
+    const bag = (state.agentCfg && state.agentCfg.configs) || null;
+    const v = bag ? bag[client.cfg] : null;
+    if (v) return typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+    return JSON.stringify({ mcpServers: { nomily: { command: 'npx', args: ['-y', 'mcp-remote', ep, '--header', 'Authorization: Bearer ' + key] } } }, null, 2);
   }
-  function promptFor(client){
-    const ep=agentEndpoint()||location.origin+'/v1/mcp';
-    const key=agentKey();
-    const keyLine=key||'（还没生成。请先让我在第 1 步点「生成密钥」，再把带密钥的指令发给你）';
+  function promptFor(client) {
+    const ep = agentEndpoint() || location.origin + '/v1/mcp';
+    const key = agentKey();
+    const keyLine = key || t('agent.promptNoKey');
+    const target = t('client.' + client.id + '.target');
+    const step1 = '   ' + client.command(ep, key || '<YOUR_KEY>');
+    const step2 = cfgFor(client).split('\n').map((l) => '   ' + l).join('\n');
+    if (LANG === 'zh') {
+      return [
+        '帮我把 Nomily 云端接成你可以调用的工具。',
+        '',
+        '· MCP 地址：' + ep,
+        '· 访问密钥：' + keyLine,
+        '',
+        '请按顺序处理：',
+        '1) 如果你能执行 shell，运行这条命令完成接入：',
+        step1,
+        '2) 如果你不能执行命令，把下面这段写进 ' + target + '，然后重载你的 MCP 服务：',
+        step2,
+        '3) 接好后调用 nomily 的 tools/list，把可用的工具名和用途列给我，并读一条最近的录音标题作为连通性验证。',
+        '',
+        '注意：这个密钥等同我的数据权限，只留在本机配置里，不要写进会被 git 提交的文件，也不要发到任何外部服务。',
+      ].join('\n');
+    }
     return [
-      '帮我把 Nomily 云端接成你可以调用的工具。',
+      'Connect the Nomily cloud service to you as callable tools.',
       '',
-      '· MCP 地址：'+ep,
-      '· 访问密钥：'+keyLine,
+      '· MCP endpoint: ' + ep,
+      '· Access key: ' + keyLine,
       '',
-      '请按顺序处理：',
-      '1) 如果你能执行 shell，运行这条命令完成接入：',
-      '   '+client.command(ep,key||'<YOUR_KEY>'),
-      '2) 如果你不能执行命令，把下面这段写进 '+client.target+'，然后重载你的 MCP 服务：',
-      cfgFor(client).split('\n').map(l=>'   '+l).join('\n'),
-      '3) 接好后调用 nomily 的 tools/list，把可用的工具名和用途列给我，并读一条最近的录音标题作为连通性验证。',
+      'Work through these in order:',
+      '1) If you can run shell commands, wire it up with this:',
+      step1,
+      '2) If you cannot run commands, write this into ' + target + ' and reload your MCP server:',
+      step2,
+      '3) Then call tools/list on nomily, list the available tool names and what they do, and read the title of the most recent recording as a connectivity check.',
       '',
-      '注意：这个密钥等同我的数据权限，只留在本机配置里，不要写进会被 git 提交的文件，也不要发到任何外部服务。',
+      'Note: this key carries my data permissions. Keep it in local config only — never in a file git tracks, never sent to an external service.',
     ].join('\n');
   }
 
-  function renderAgentCards(){
-    const wrap=$('agent-cards'); wrap.textContent='';
-    if(!agentEndpoint()) $('agent-endpoint').textContent='—';
-    else $('agent-endpoint').textContent=agentEndpoint();
-    CLIENTS.forEach(c=>{
-      const card=el('div'); card.className='card agent-card';
+  function renderAgentCards() {
+    const wrap = $('agent-cards'); wrap.textContent = '';
+    $('agent-endpoint').textContent = agentEndpoint() || '—';
+    CLIENTS.forEach((c) => {
+      const card = el('div'); card.className = 'card agent-card';
 
-      const head=el('div'); head.className='agent-card-head';
-      const logo=el('div'); logo.className='agent-logo'; logo.style.background=c.color; logo.textContent=c.initials;
-      const nameBox=el('div');
-      const nm=el('div'); nm.className='agent-name'; nm.textContent=c.name;
-      const fo=el('div'); fo.className='agent-for'; fo.textContent=c.for_;
-      nameBox.append(nm,fo); head.append(logo,nameBox);
+      const head = el('div'); head.className = 'agent-card-head';
+      const logo = el('div'); logo.className = 'agent-logo'; logo.style.background = c.color; logo.textContent = c.initials;
+      const nameBox = el('div');
+      const nm = el('div'); nm.className = 'agent-name'; nm.textContent = t('client.' + c.id + '.name');
+      const fo = el('div'); fo.className = 'agent-for'; fo.textContent = t('client.' + c.id + '.for');
+      nameBox.append(nm, fo); head.append(logo, nameBox);
 
-      const desc=el('div'); desc.className='agent-desc'; desc.textContent=c.desc;
+      const desc = el('div'); desc.className = 'agent-desc'; desc.textContent = t('client.' + c.id + '.desc');
 
-      const actions=el('div'); actions.className='agent-actions';
-      const copyBtn=el('button'); copyBtn.className='btn btn-primary btn-sm'; copyBtn.textContent='复制指令';
-      copyBtn.onclick=()=>copy(promptFor(c),copyBtn);
-      const rawBtn=el('button'); rawBtn.className='btn btn-sm'; rawBtn.textContent='查看配置';
-      actions.append(copyBtn,rawBtn);
+      const actions = el('div'); actions.className = 'agent-actions';
+      const copyBtn = el('button'); copyBtn.className = 'btn btn-primary btn-sm'; copyBtn.textContent = t('agent.copyPrompt');
+      copyBtn.onclick = () => copy(promptFor(c), copyBtn);
+      const rawBtn = el('button'); rawBtn.className = 'btn btn-sm'; rawBtn.textContent = t('agent.viewConfig');
+      actions.append(copyBtn, rawBtn);
 
-      const raw=el('div'); raw.className='agent-raw hidden';
-      const pre=el('pre'); pre.className='json-view'; pre.textContent=cfgFor(c);
-      const rawCopy=el('button'); rawCopy.className='btn btn-sm'; rawCopy.textContent='只复制配置'; rawCopy.style.marginTop='8px';
-      rawCopy.onclick=()=>copy(cfgFor(c),rawCopy);
-      raw.append(pre,rawCopy);
+      const raw = el('div'); raw.className = 'agent-raw hidden';
+      const pre = el('pre'); pre.className = 'json-view'; pre.textContent = cfgFor(c);
+      const rawCopy = el('button'); rawCopy.className = 'btn btn-sm'; rawCopy.textContent = t('agent.copyConfig'); rawCopy.style.marginTop = '8px';
+      rawCopy.onclick = () => copy(cfgFor(c), rawCopy);
+      raw.append(pre, rawCopy);
       // Give the JSON the full row while it is open — a 300px column breaks URLs.
-      rawBtn.onclick=()=>{ const open=raw.classList.contains('hidden'); show(raw,open); card.classList.toggle('expanded',open); rawBtn.textContent=open?'收起配置':'查看配置'; };
+      rawBtn.onclick = () => {
+        const open = raw.classList.contains('hidden');
+        show(raw, open);
+        card.classList.toggle('expanded', open);
+        rawBtn.textContent = t(open ? 'agent.hideConfig' : 'agent.viewConfig');
+      };
 
-      card.append(head,desc,actions,raw); wrap.appendChild(card);
+      card.append(head, desc, actions, raw); wrap.appendChild(card);
     });
-    $('agent-key-state').textContent = state.agentKey
-      ? '密钥已生成：下面的「复制指令」会带上它。关掉页面后不再显示，需要时重新生成一个。'
-      : '还没有生成密钥：先在上面第 1 步点「生成密钥」，复制出来的指令才会带上真实密钥。';
+    $('agent-key-state').textContent = t(state.agentKey ? 'agent.keyReady' : 'agent.noKey');
   }
 
-  async function loadAgent(){
-    try{
-      const cfg=await api('/v1/admin/agent/config');
-      state.agentCfg=Object.assign({},cfg);
-      if(!state.agentCfg.endpoint && cfg.endpoint) state.agentCfg.endpoint=cfg.endpoint;
-    }catch(err){ /* 没有密钥时也可能 404，卡片用兜底配置渲染 */ }
-    if(!state.info){ try{ state.info={overview:await api('/v1/admin/overview')}; }catch{} }
+  async function loadAgent() {
+    try {
+      const cfg = await api('/v1/admin/agent/config');
+      state.agentCfg = Object.assign({}, cfg);
+      if (!state.agentCfg.endpoint && cfg.endpoint) state.agentCfg.endpoint = cfg.endpoint;
+    } catch (err) { /* no key yet may 404; cards fall back to a default config */ }
+    if (!state.info) { try { state.info = { overview: await api('/v1/admin/overview') }; } catch {} }
     renderAgentCards();
   }
 
-  $('agent-create').addEventListener('click',async()=>{
-    const b=$('agent-create'); b.disabled=true;
-    try{
-      const scope=$('agent-scope').value; const scopes=scope==='ro'?['read:memory']:['read:memory','write:memory','full:transcripts'];
-      const d=await api('/v1/admin/agent/bootstrap',{method:'POST',body:{name:$('agent-name').value.trim()||'Local Agent',scopes}});
-      state.agentKey=d.key;
-      $('agent-key').textContent=d.key; show($('agent-secret'),true);
-      state.agentCfg={ endpoint:d.endpoint, configs:d.configs||{} };
-      renderAgentCards(); toast('密钥已生成，去复制指令');
-    }catch(err){ report(err); } finally{ b.disabled=false; }
+  $('agent-create').addEventListener('click', async () => {
+    const b = $('agent-create'); b.disabled = true;
+    try {
+      const scope = $('agent-scope').value; const scopes = scope === 'ro' ? ['read:memory'] : ['read:memory', 'write:memory', 'full:transcripts'];
+      const d = await api('/v1/admin/agent/bootstrap', { method: 'POST', body: { name: $('agent-name').value.trim() || 'Local Agent', scopes } });
+      state.agentKey = d.key;
+      $('agent-key').textContent = d.key; show($('agent-secret'), true);
+      state.agentCfg = { endpoint: d.endpoint, configs: d.configs || {} };
+      renderAgentCards(); toast(t('agent.toastCreated'));
+    } catch (err) { report(err); } finally { b.disabled = false; }
   });
-  $('agent-copy').addEventListener('click',(e)=>copy($('agent-key').textContent,e.currentTarget));
-  $('agent-copy-endpoint').addEventListener('click',(e)=>copy(agentEndpoint()||'',e.currentTarget));
+  $('agent-copy').addEventListener('click', (e) => copy($('agent-key').textContent, e.currentTarget));
+  $('agent-copy-endpoint').addEventListener('click', (e) => copy(agentEndpoint() || '', e.currentTarget));
 
   // ---------------- webhooks ----------------
-  async function loadWebhooks(){
-    const d=await api('/v1/admin/webhooks'); const body=$('hooks-body'); body.textContent=''; show($('hooks-empty'),!d.items.length);
-    d.items.forEach(h=>{
-      const tr=el('tr'); tr.append(cell(h.url),cell((h.events||[]).join(', ')),cell(h.revoked?pill('已撤销','pill-off'):pill('有效','pill-ok')));
-      const a=el('td'); if(!h.revoked){ const b=el('button'); b.className='btn btn-sm btn-danger'; b.textContent='撤销'; b.onclick=()=>{ if(!confirm('撤销这个 Webhook？'))return; api('/v1/admin/webhooks/'+h.id,{method:'DELETE'}).then(loadWebhooks).catch(report); }; a.appendChild(b); } tr.append(a); body.appendChild(tr);
+  async function loadWebhooks() {
+    const d = await api('/v1/admin/webhooks'); const body = $('hooks-body'); body.textContent = ''; show($('hooks-empty'), !d.items.length);
+    d.items.forEach((h) => {
+      const tr = el('tr'); tr.append(cell(h.url), cell((h.events || []).join(', ')), cell(h.revoked ? pill(t('common.revoked'), 'pill-off') : pill(t('hooks.valid'), 'pill-ok')));
+      const a = el('td');
+      if (!h.revoked) {
+        const b = el('button'); b.className = 'btn btn-sm btn-danger'; b.textContent = t('action.revoke');
+        b.onclick = () => { if (!confirm(t('confirm.revokeHook'))) return; api('/v1/admin/webhooks/' + h.id, { method: 'DELETE' }).then(loadWebhooks).catch(report); };
+        a.appendChild(b);
+      }
+      tr.append(a); body.appendChild(tr);
     });
   }
-  $('hook-create').addEventListener('click',async()=>{
-    const b=$('hook-create'); b.disabled=true;
-    try{
-      const events=[...document.querySelectorAll('#hook-events input:checked')].map(i=>i.value);
-      const d=await api('/v1/admin/webhooks',{method:'POST',body:{url:$('hook-url').value.trim(),events}});
-      $('hook-secret-value').textContent=d.secret; show($('hook-secret'),true); $('hook-url').value=''; toast('Webhook 已注册'); await loadWebhooks();
-    }catch(err){ report(err); } finally{ b.disabled=false; }
+  $('hook-create').addEventListener('click', async () => {
+    const b = $('hook-create'); b.disabled = true;
+    try {
+      const events = [...document.querySelectorAll('#hook-events input:checked')].map((i) => i.value);
+      const d = await api('/v1/admin/webhooks', { method: 'POST', body: { url: $('hook-url').value.trim(), events } });
+      $('hook-secret-value').textContent = d.secret; show($('hook-secret'), true); $('hook-url').value = ''; toast(t('hooks.toastRegistered')); await loadWebhooks();
+    } catch (err) { report(err); } finally { b.disabled = false; }
   });
-  $('hook-copy').addEventListener('click',(e)=>copy($('hook-secret-value').textContent,e.currentTarget));
+  $('hook-copy').addEventListener('click', (e) => copy($('hook-secret-value').textContent, e.currentTarget));
 
-  async function loadAutomation(){
-    const d=await api('/v1/admin/automation'); const body=$('auto-body'); body.textContent=''; show($('auto-empty'),!d.items.length);
-    d.items.forEach(item=>{
-      const tr=el('tr'); tr.append(cell(when(item.next_at)),cell(item.event),cell(item.status==='delivered'?pill('成功','pill-ok'):item.status==='dead'?pill('失败','pill-red'):pill('重试中','pill-warn')),cell(String(item.attempts)),cell(item.last_error||'—')); body.appendChild(tr);
+  async function loadAutomation() {
+    const d = await api('/v1/admin/automation'); const body = $('auto-body'); body.textContent = ''; show($('auto-empty'), !d.items.length);
+    d.items.forEach((item) => {
+      const tr = el('tr'); tr.append(
+        cell(when(item.next_at)),
+        cell(item.event),
+        cell(item.status === 'delivered' ? pill(t('auto.delivered'), 'pill-ok') : item.status === 'dead' ? pill(t('auto.dead'), 'pill-red') : pill(t('auto.retrying'), 'pill-warn')),
+        cell(String(item.attempts)),
+        cell(item.last_error || '—'),
+      );
+      body.appendChild(tr);
     });
   }
 
   // ---------------- integrations ----------------
-  const SCOPE_LABEL={'read:memory':'只读','write:memory':'读写','full:transcripts':'全部转写','admin:gateway':'管理'};
-  async function loadIntegrations(){
-    const d=await api('/v1/admin/integrations'); const body=$('int-body'); body.textContent=''; show($('int-empty'),!d.items.length);
-    d.items.slice().sort((a,b)=>b.created_at-a.created_at).forEach(it=>{
-      const tr=el('tr'); tr.append(cell(it.name),cell((it.scopes||[]).map(s=>SCOPE_LABEL[s]||s).join('、')),cell(when(it.created_at)),cell(it.revoked?pill('已撤销','pill-off'):pill('有效','pill-ok')));
-      const a=el('td'); if(!it.revoked){ const b=el('button'); b.className='btn btn-sm btn-danger'; b.textContent='撤销'; b.onclick=()=>{ if(!confirm('撤销后使用这个密钥的客户端立即失效。继续？'))return; api('/v1/admin/integrations/'+it.id+'/revoke',{method:'POST'}).then(loadIntegrations).catch(report); }; a.appendChild(b); } tr.append(a); body.appendChild(tr);
+  function scopeLabel(s) { const k = 'scope.' + s; const v = t(k); return v === k ? s : v; }
+  async function loadIntegrations() {
+    const d = await api('/v1/admin/integrations'); const body = $('int-body'); body.textContent = ''; show($('int-empty'), !d.items.length);
+    d.items.slice().sort((a, b) => b.created_at - a.created_at).forEach((it) => {
+      const tr = el('tr'); tr.append(
+        cell(it.name),
+        cell((it.scopes || []).map(scopeLabel).join(t('common.listSep'))),
+        cell(when(it.created_at)),
+        cell(it.revoked ? pill(t('common.revoked'), 'pill-off') : pill(t('common.active'), 'pill-ok')),
+      );
+      const a = el('td');
+      if (!it.revoked) {
+        const b = el('button'); b.className = 'btn btn-sm btn-danger'; b.textContent = t('action.revoke');
+        b.onclick = () => { if (!confirm(t('confirm.revokeKey'))) return; api('/v1/admin/integrations/' + it.id + '/revoke', { method: 'POST' }).then(loadIntegrations).catch(report); };
+        a.appendChild(b);
+      }
+      tr.append(a); body.appendChild(tr);
     });
   }
-  $('int-create').addEventListener('click',async()=>{
-    const b=$('int-create'); b.disabled=true; try{
-      const scope=$('int-scope').value; const scopes=scope==='write:memory'?['read:memory','write:memory']:[scope];
-      const d=await api('/v1/admin/integrations',{method:'POST',body:{name:$('int-name').value.trim()||'Agent',scopes}});
-      $('int-key').textContent=d.key; show($('int-key-box'),true); $('int-name').value=''; await loadIntegrations();
-    }catch(err){ report(err); } finally{ b.disabled=false; }
+  $('int-create').addEventListener('click', async () => {
+    const b = $('int-create'); b.disabled = true;
+    try {
+      const scope = $('int-scope').value; const scopes = scope === 'write:memory' ? ['read:memory', 'write:memory'] : [scope];
+      const d = await api('/v1/admin/integrations', { method: 'POST', body: { name: $('int-name').value.trim() || 'Agent', scopes } });
+      $('int-key').textContent = d.key; show($('int-key-box'), true); $('int-name').value = ''; await loadIntegrations();
+    } catch (err) { report(err); } finally { b.disabled = false; }
   });
-  $('int-copy').addEventListener('click',(e)=>copy($('int-key').textContent,e.currentTarget));
+  $('int-copy').addEventListener('click', (e) => copy($('int-key').textContent, e.currentTarget));
 
   // ---------------- playground ----------------
-  $('pg-tabs').addEventListener('click',(e)=>{ const b=e.target.closest('.tab-line'); if(!b)return; document.querySelectorAll('#pg-tabs .tab-line').forEach(t=>t.classList.toggle('active',t===b)); show($('pg-ask'),b.dataset.pg==='ask'); show($('pg-mcp'),b.dataset.pg==='mcp'); });
-  $('ask-run').addEventListener('click',async()=>{ const b=$('ask-run'); b.disabled=true; try{ const d=await api('/v1/admin/ask',{method:'POST',body:{question:$('ask-q').value}}); $('ask-out').textContent=JSON.stringify(d,null,2); show($('ask-out'),true); }catch(err){ report(err); } finally{ b.disabled=false; } });
-  $('mcp-run').addEventListener('click',async()=>{ const b=$('mcp-run'); b.disabled=true; try{ let args={}; try{ args=JSON.parse($('mcp-args').value||'{}'); }catch{ throw new Error('参数不是合法 JSON'); } const d=await api('/v1/admin/mcp',{method:'POST',body:{name:$('mcp-name').value.trim(),arguments:args}}); $('mcp-out').textContent=JSON.stringify(d,null,2); show($('mcp-out'),true); }catch(err){ report(err); } finally{ b.disabled=false; } });
+  $('pg-tabs').addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab-line'); if (!tab) return;
+    document.querySelectorAll('#pg-tabs .tab-line').forEach((b) => b.classList.toggle('active', b === tab));
+    show($('pg-ask'), tab.dataset.pg === 'ask'); show($('pg-mcp'), tab.dataset.pg === 'mcp');
+  });
+  $('ask-run').addEventListener('click', async () => {
+    const b = $('ask-run'); b.disabled = true;
+    try { const d = await api('/v1/admin/ask', { method: 'POST', body: { question: $('ask-q').value } }); $('ask-out').textContent = JSON.stringify(d, null, 2); show($('ask-out'), true); }
+    catch (err) { report(err); } finally { b.disabled = false; }
+  });
+  $('mcp-run').addEventListener('click', async () => {
+    const b = $('mcp-run'); b.disabled = true;
+    try {
+      let args = {};
+      try { args = JSON.parse($('mcp-args').value || '{}'); } catch { throw new Error(t('pg.badJson')); }
+      const d = await api('/v1/admin/mcp', { method: 'POST', body: { name: $('mcp-name').value.trim(), arguments: args } });
+      $('mcp-out').textContent = JSON.stringify(d, null, 2); show($('mcp-out'), true);
+    } catch (err) { report(err); } finally { b.disabled = false; }
+  });
 
-  async function loadAudit(){
-    const d=await api('/v1/admin/audit'); const body=$('audit-body'); body.textContent=''; show($('audit-empty'),!d.items.length);
-    d.items.forEach(a=>{ const tr=el('tr'); tr.append(cell(when(a.at)),cell(a.actor||'—'),cell(a.tool||'—'),cell(a.ok?pill('成功','pill-ok'):pill('失败','pill-warn'))); body.appendChild(tr); });
+  async function loadAudit() {
+    const d = await api('/v1/admin/audit'); const body = $('audit-body'); body.textContent = ''; show($('audit-empty'), !d.items.length);
+    d.items.forEach((a) => {
+      const tr = el('tr'); tr.append(cell(when(a.at)), cell(a.actor || '—'), cell(a.tool || '—'), cell(a.ok ? pill(t('common.ok'), 'pill-ok') : pill(t('common.failed'), 'pill-warn')));
+      body.appendChild(tr);
+    });
   }
 
   // ---------------- account ----------------
-  const ROLE_LABEL = { owner:'所有者', admin:'管理员', viewer:'只读' };
-
-  async function loadAccount(){
-    let overview=null, me=null;
-    try{
-      [overview,me]=await Promise.all([api('/v1/admin/overview'), api('/v1/admin/me')]);
-    }catch(err){ report(err); return; }
-    const {counts,server,tenant}=overview;
-    state.me=me;
-    const kv=$('account-kv'); kv.textContent='';
-    [['登录邮箱',me.email],['角色',ROLE_LABEL[me.role]||me.role],['数据空间',tenant.name||'Personal'],
-     ['公网地址',server.publicUrl],['数据存储',server.storeDriver==='postgres'?'PostgreSQL':'内存'],
-     ['最近登录',me.lastLoginAt?when(me.lastLoginAt):'—'],
-     ['会话有效期','12 小时（到期自动退出）']].forEach(([k,v])=>{
-      const row=el('div'); row.className='kv'; const kk=el('span'); kk.className='kv-k'; kk.textContent=k; const vv=el('span'); vv.className='kv-v mono'; vv.textContent=v; row.append(kk,vv); kv.appendChild(row);
+  async function loadAccount() {
+    let overview = null, me = null;
+    try {
+      [overview, me] = await Promise.all([api('/v1/admin/overview'), api('/v1/admin/me')]);
+    } catch (err) { report(err); return; }
+    const { counts, server, tenant } = overview;
+    state.me = me;
+    const kv = $('account-kv'); kv.textContent = '';
+    [
+      [t('info.email'), me.email],
+      [t('info.role'), roleLabel(me.role)],
+      [t('info.tenant'), tenant.name || t('info.personal')],
+      [t('info.publicUrl'), server.publicUrl],
+      [t('info.store'), server.storeDriver === 'postgres' ? 'PostgreSQL' : t('value.memory')],
+      [t('info.lastLogin'), me.lastLoginAt ? when(me.lastLoginAt) : '—'],
+      [t('info.sessionTtl'), t('info.sessionTtlValue')],
+    ].forEach(([k, v]) => {
+      const row = el('div'); row.className = 'kv'; const kk = el('span'); kk.className = 'kv-k'; kk.textContent = k; const vv = el('span'); vv.className = 'kv-v mono'; vv.textContent = v; row.append(kk, vv); kv.appendChild(row);
     });
-    $('acct-email-new').value=me.email;
-    $('acct-used').textContent=bytes(counts.audioBytes);
-    $('acct-quota').textContent=bytes(tenant.quotaBytes);
-    const pct=tenant.quotaBytes?Math.min(100,Math.round(counts.audioBytes/tenant.quotaBytes*100)):0;
-    $('acct-meter').style.width=pct+'%';
-    $('acct-percent').textContent=pct+'%';
+    $('acct-email-new').value = me.email;
+    $('acct-used').textContent = bytes(counts.audioBytes);
+    $('acct-quota').textContent = bytes(tenant.quotaBytes);
+    const pct = tenant.quotaBytes ? Math.min(100, Math.round(counts.audioBytes / tenant.quotaBytes * 100)) : 0;
+    $('acct-meter').style.width = pct + '%';
+    $('acct-percent').textContent = pct + '%';
   }
-  $('acct-logout').addEventListener('click',signOut);
+  $('acct-logout').addEventListener('click', signOut);
 
-  $('acct-email-save').addEventListener('click',async(e)=>{
-    const btn=e.currentTarget; const msg=$('acct-email-msg');
-    msg.textContent=''; btn.disabled=true;
-    try{
-      const d=await api('/v1/admin/me',{method:'PATCH',body:{
-        email:$('acct-email-new').value.trim(), password:$('acct-email-pw').value }});
-      $('acct-email-pw').value='';
-      msg.textContent='已改为 '+d.email+'，下次用新邮箱登录';
+  $('acct-email-save').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; const msg = $('acct-email-msg');
+    msg.textContent = ''; btn.disabled = true;
+    try {
+      const d = await api('/v1/admin/me', { method: 'PATCH', body: { email: $('acct-email-new').value.trim(), password: $('acct-email-pw').value } });
+      $('acct-email-pw').value = '';
+      msg.textContent = t('account.emailUpdated', { email: d.email });
       await loadAccount();
-    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+    } catch (err) { msg.textContent = err.message; } finally { btn.disabled = false; }
   });
 
-  $('acct-pw-save').addEventListener('click',async(e)=>{
-    const btn=e.currentTarget; const msg=$('acct-pw-msg');
-    const next=$('acct-pw-new').value, again=$('acct-pw-again').value;
-    msg.textContent='';
-    if(next.length<8){ msg.textContent='新密码至少 8 位'; return; }
-    if(next!==again){ msg.textContent='两次输入不一致'; return; }
-    btn.disabled=true;
-    try{
-      const d=await api('/v1/admin/me/password',{method:'POST',body:{
-        currentPassword:$('acct-pw-old').value, newPassword:next }});
-      if(d.token) sessionStorage.setItem(KEY,d.token);
-      ['acct-pw-old','acct-pw-new','acct-pw-again'].forEach(id=>{ $(id).value=''; });
-      msg.textContent='密码已更新';
-    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  $('acct-pw-save').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; const msg = $('acct-pw-msg');
+    const next = $('acct-pw-new').value, again = $('acct-pw-again').value;
+    msg.textContent = '';
+    if (next.length < 8) { msg.textContent = t('account.pwTooShort'); return; }
+    if (next !== again) { msg.textContent = t('account.pwMismatch'); return; }
+    btn.disabled = true;
+    try {
+      const d = await api('/v1/admin/me/password', { method: 'POST', body: { currentPassword: $('acct-pw-old').value, newPassword: next } });
+      if (d.token) sessionStorage.setItem(KEY, d.token);
+      ['acct-pw-old', 'acct-pw-new', 'acct-pw-again'].forEach((id) => { $(id).value = ''; });
+      msg.textContent = t('account.pwUpdated');
+    } catch (err) { msg.textContent = err.message; } finally { btn.disabled = false; }
   });
 
   // ---------------- users ----------------
-  function rolePill(role){
-    return role==='owner'?pill('所有者','pill-ok'):role==='admin'?pill('管理员','pill-ok'):pill('只读','pill-off');
+  function rolePill(role) {
+    return role === 'owner' ? pill(t('role.owner'), 'pill-ok') : role === 'admin' ? pill(t('role.admin'), 'pill-ok') : pill(t('role.viewer'), 'pill-off');
   }
 
-  async function loadUsers(){
-    const [d,overview]=await Promise.all([api('/v1/admin/users'), api('/v1/admin/overview')]);
-    const body=$('users-body'); body.textContent='';
-    show($('users-empty'),!d.items.length);
-    d.items.forEach(user=>{
-      const tr=el('tr');
-      const emailCell=cell(user.email);
-      if(user.id===d.self){ const me=el('span'); me.className='tiny'; me.style.marginLeft='6px'; me.textContent='（你）'; emailCell.appendChild(me); }
-      tr.append(emailCell, cell(''), cell(user.tenantName), cell(user.lastLoginAt?when(user.lastLoginAt):'从未'),
-        cell(user.disabled?pill('已停用','pill-off'):pill('正常','pill-ok')), cell(''));
+  async function loadUsers() {
+    const [d, overview] = await Promise.all([api('/v1/admin/users'), api('/v1/admin/overview')]);
+    const body = $('users-body'); body.textContent = '';
+    show($('users-empty'), !d.items.length);
+    d.items.forEach((user) => {
+      const tr = el('tr');
+      const emailCell = cell(user.email);
+      if (user.id === d.self) { const me = el('span'); me.className = 'tiny'; me.style.marginLeft = '6px'; me.textContent = t('users.you'); emailCell.appendChild(me); }
+      tr.append(
+        emailCell,
+        cell(''),
+        cell(user.tenantName),
+        cell(user.lastLoginAt ? when(user.lastLoginAt) : t('common.never')),
+        cell(user.disabled ? pill(t('users.disabled'), 'pill-off') : pill(t('users.normal'), 'pill-ok')),
+        cell(''),
+      );
       // role is a select so changing it is one interaction
-      const roleCell=tr.children[1]; roleCell.textContent='';
-      const sel=el('select'); sel.style.width='auto'; sel.style.padding='4px 8px'; sel.style.fontSize='12.5px';
-      ['owner','admin','viewer'].forEach(role=>{
-        const opt=el('option'); opt.value=role; opt.textContent=ROLE_LABEL[role]; if(role===user.role) opt.selected=true; sel.appendChild(opt);
+      const roleCell = tr.children[1]; roleCell.textContent = '';
+      const sel = el('select'); sel.style.width = 'auto'; sel.style.padding = '4px 8px'; sel.style.fontSize = '12.5px';
+      ['owner', 'admin', 'viewer'].forEach((role) => {
+        const opt = el('option'); opt.value = role; opt.textContent = roleLabel(role); if (role === user.role) opt.selected = true; sel.appendChild(opt);
       });
-      sel.onchange=async()=>{
-        try{ await api('/v1/admin/users/'+user.id,{method:'PATCH',body:{role:sel.value}}); toast('角色已更新'); await loadUsers(); }
-        catch(err){ toast(err.message); await loadUsers(); }
+      sel.onchange = async () => {
+        try { await api('/v1/admin/users/' + user.id, { method: 'PATCH', body: { role: sel.value } }); toast(t('users.roleUpdated')); await loadUsers(); }
+        catch (err) { toast(err.message); await loadUsers(); }
       };
       roleCell.appendChild(sel);
 
-      const actions=tr.children[5];
-      const reset=el('button'); reset.className='btn btn-sm'; reset.textContent='重置密码';
-      reset.onclick=async()=>{
-        const pw=prompt('给 '+user.email+' 设置新密码（至少 8 位）');
-        if(!pw) return;
-        try{ await api('/v1/admin/users/'+user.id+'/password',{method:'POST',body:{password:pw}}); toast('密码已重置'); }
-        catch(err){ toast(err.message); }
+      const actions = tr.children[5];
+      const reset = el('button'); reset.className = 'btn btn-sm'; reset.textContent = t('users.resetPassword');
+      reset.onclick = async () => {
+        const pw = prompt(t('users.resetPrompt', { email: user.email }));
+        if (!pw) return;
+        try { await api('/v1/admin/users/' + user.id + '/password', { method: 'POST', body: { password: pw } }); toast(t('users.pwReset')); }
+        catch (err) { toast(err.message); }
       };
       actions.appendChild(reset);
-      if(user.id!==d.self){
-        const toggle=el('button'); toggle.className='btn btn-sm'; toggle.textContent=user.disabled?'启用':'停用';
-        toggle.style.marginLeft='6px';
-        toggle.onclick=async()=>{
-          try{ await api('/v1/admin/users/'+user.id,{method:'PATCH',body:{disabled:!user.disabled}}); await loadUsers(); }
-          catch(err){ toast(err.message); }
+      if (user.id !== d.self) {
+        const toggle = el('button'); toggle.className = 'btn btn-sm'; toggle.textContent = user.disabled ? t('users.enable') : t('users.disable');
+        toggle.style.marginLeft = '6px';
+        toggle.onclick = async () => {
+          try { await api('/v1/admin/users/' + user.id, { method: 'PATCH', body: { disabled: !user.disabled } }); await loadUsers(); }
+          catch (err) { toast(err.message); }
         };
         actions.appendChild(toggle);
-        const del=el('button'); del.className='btn btn-sm btn-danger'; del.textContent='删除'; del.style.marginLeft='6px';
-        del.onclick=async()=>{
-          if(!confirm('删除账号 '+user.email+'？这个账号将无法登录。')) return;
-          try{ await api('/v1/admin/users/'+user.id,{method:'DELETE'}); await loadUsers(); }
-          catch(err){ toast(err.message); }
+        const del = el('button'); del.className = 'btn btn-sm btn-danger'; del.textContent = t('users.delete'); del.style.marginLeft = '6px';
+        del.onclick = async () => {
+          if (!confirm(t('users.deleteConfirm', { email: user.email }))) return;
+          try { await api('/v1/admin/users/' + user.id, { method: 'DELETE' }); await loadUsers(); }
+          catch (err) { toast(err.message); }
         };
         actions.appendChild(del);
       }
       body.appendChild(tr);
     });
     // tenant options for the create form
-    const select=$('user-tenant'); const current=select.value;
-    select.textContent='';
-    const optNew=el('option'); optNew.value=''; optNew.textContent='新建一个独立空间'; select.appendChild(optNew);
-    if(overview&&overview.tenant){ const o=el('option'); o.value=overview.tenant.id; o.textContent='共用「'+(overview.tenant.name||'Personal')+'」'; select.appendChild(o); }
-    select.value=current;
+    const select = $('user-tenant'); const current = select.value;
+    select.textContent = '';
+    const optNew = el('option'); optNew.value = ''; optNew.textContent = t('users.tenantNew'); select.appendChild(optNew);
+    if (overview && overview.tenant) { const o = el('option'); o.value = overview.tenant.id; o.textContent = t('users.tenantShared', { name: overview.tenant.name || t('info.personal') }); select.appendChild(o); }
+    select.value = current;
   }
 
-  $('user-create').addEventListener('click',async(e)=>{
-    const btn=e.currentTarget; const msg=$('user-create-msg'); msg.textContent=''; btn.disabled=true;
-    try{
-      await api('/v1/admin/users',{method:'POST',body:{
-        email:$('user-email').value.trim(), password:$('user-password').value,
-        role:$('user-role').value, tenantId:$('user-tenant').value||undefined }});
-      $('user-email').value=''; $('user-password').value='';
-      msg.textContent='已创建';
+  $('user-create').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; const msg = $('user-create-msg'); msg.textContent = ''; btn.disabled = true;
+    try {
+      await api('/v1/admin/users', { method: 'POST', body: {
+        email: $('user-email').value.trim(), password: $('user-password').value,
+        role: $('user-role').value, tenantId: $('user-tenant').value || undefined } });
+      $('user-email').value = ''; $('user-password').value = '';
+      msg.textContent = t('users.created');
       await loadUsers();
-    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+    } catch (err) { msg.textContent = err.message; } finally { btn.disabled = false; }
   });
 
   // ---------------- settings ----------------
-  function settingsStateLine(target, configured, fromEnv, note){
-    const node=$(target);
-    if(configured) node.textContent = '当前：已配置'+(fromEnv?'（来自服务器环境变量）':'（页面里保存的值）')+(note?' · '+note:'');
-    else node.textContent = '当前：未配置'+(fromEnv?'':'，相关功能会降级');
+  function settingsStateLine(target, configured, fromEnv, note) {
+    const node = $(target);
+    if (configured) {
+      node.textContent = t('settings.stateConfigured', { src: fromEnv ? t('settings.srcEnv') : t('settings.srcPage'), note: note ? ' · ' + note : '' });
+    } else {
+      node.textContent = t('settings.stateUnconfigured', { degraded: fromEnv ? '' : t('settings.degraded') });
+    }
   }
 
-  async function loadSettings(){
-    const d=await api('/v1/admin/settings');
-    $('llm-base').value=d.llm.baseUrl||'';
-    $('llm-model').value=d.llm.model||'';
-    $('llm-key').value='';
-    $('llm-key').placeholder=d.llm.hasKey?'已保存，留空表示不修改':'粘贴 API 密钥';
-    settingsStateLine('llm-state', d.llm.hasKey, d.llm.fromEnv, d.llm.model||'');
-    $('mail-relay').value=d.mail.relayUrl||'';
-    $('mail-from').value=d.mail.from||'';
-    settingsStateLine('mail-state', Boolean(d.mail.relayUrl&&d.mail.from), d.mail.fromEnv);
+  async function loadSettings() {
+    const d = await api('/v1/admin/settings');
+    $('llm-base').value = d.llm.baseUrl || '';
+    $('llm-model').value = d.llm.model || '';
+    $('llm-key').value = '';
+    $('llm-key').placeholder = d.llm.hasKey ? t('settings.keySaved') : t('settings.keyPaste');
+    settingsStateLine('llm-state', d.llm.hasKey, d.llm.fromEnv, d.llm.model || '');
+    $('mail-relay').value = d.mail.relayUrl || '';
+    $('mail-from').value = d.mail.from || '';
+    settingsStateLine('mail-state', Boolean(d.mail.relayUrl && d.mail.from), d.mail.fromEnv);
   }
 
-  $('llm-save').addEventListener('click',async(e)=>{
-    const btn=e.currentTarget; const msg=$('llm-msg'); msg.textContent=''; btn.disabled=true;
-    try{
-      const body={ baseUrl:$('llm-base').value.trim(), model:$('llm-model').value.trim() };
-      const key=$('llm-key').value.trim(); if(key) body.apiKey=key;
-      await api('/v1/admin/settings',{method:'PUT',body:{llm:body}});
-      msg.textContent='已保存'; await loadSettings();
-    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  $('llm-save').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; const msg = $('llm-msg'); msg.textContent = ''; btn.disabled = true;
+    try {
+      const body = { baseUrl: $('llm-base').value.trim(), model: $('llm-model').value.trim() };
+      const key = $('llm-key').value.trim(); if (key) body.apiKey = key;
+      await api('/v1/admin/settings', { method: 'PUT', body: { llm: body } });
+      msg.textContent = t('settings.saved'); await loadSettings();
+    } catch (err) { msg.textContent = err.message; } finally { btn.disabled = false; }
   });
 
-  $('llm-test').addEventListener('click',async(e)=>{
-    const btn=e.currentTarget; const msg=$('llm-msg'); msg.textContent='测试中…'; btn.disabled=true;
-    try{
-      const d=await api('/v1/admin/settings/test-llm',{method:'POST'});
-      msg.textContent = d.ok ? '连接正常'+(d.model?' · '+d.model:'') : ('失败：'+(d.error||'未知原因'));
-    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  $('llm-test').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; const msg = $('llm-msg'); msg.textContent = t('settings.testing'); btn.disabled = true;
+    try {
+      const d = await api('/v1/admin/settings/test-llm', { method: 'POST' });
+      msg.textContent = d.ok
+        ? t('settings.testOk', { model: d.model ? ' · ' + d.model : '' })
+        : t('settings.testFail', { error: d.error || t('settings.unknownReason') });
+    } catch (err) { msg.textContent = err.message; } finally { btn.disabled = false; }
   });
 
-  $('mail-save').addEventListener('click',async(e)=>{
-    const btn=e.currentTarget; const msg=$('mail-msg'); msg.textContent=''; btn.disabled=true;
-    try{
-      await api('/v1/admin/settings',{method:'PUT',body:{mail:{
-        relayUrl:$('mail-relay').value.trim(), from:$('mail-from').value.trim() }}});
-      msg.textContent='已保存'; await loadSettings();
-    }catch(err){ msg.textContent=err.message; } finally{ btn.disabled=false; }
+  $('mail-save').addEventListener('click', async (e) => {
+    const btn = e.currentTarget; const msg = $('mail-msg'); msg.textContent = ''; btn.disabled = true;
+    try {
+      await api('/v1/admin/settings', { method: 'PUT', body: { mail: {
+        relayUrl: $('mail-relay').value.trim(), from: $('mail-from').value.trim() } } });
+      msg.textContent = t('settings.saved'); await loadSettings();
+    } catch (err) { msg.textContent = err.message; } finally { btn.disabled = false; }
   });
 
-  if(state.token){ api('/v1/admin/overview').then(()=>enterApp()).catch(()=>signOut()); }
+  applyI18n();
+  if (state.token) { api('/v1/admin/overview').then(() => enterApp()).catch(() => signOut()); }
 })();
 </script>
 </body>
