@@ -294,7 +294,7 @@
   .table-scroll { overflow-x: auto; }
   .empty { padding: 30px 16px; text-align: center; color: var(--ink-3); font-size: 13px; }
 
-  .pill { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 550; background: #eef0f4; color: var(--ink-2); }
+  .pill { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 550; background: #eef0f4; color: var(--ink-2); white-space: nowrap; }
   .pill-ok { background: var(--ok-soft); color: var(--ok); }
   .pill-warn { background: var(--warn-soft); color: var(--warn); }
   .pill-off { background: #f1f2f5; color: var(--ink-3); }
@@ -343,6 +343,39 @@
   .callout { display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--r-md); background: var(--accent-soft); color: var(--accent-ink); font-size: 12.5px; line-height: 1.6; }
   .callout b { font-weight: 650; }
   .callout.warn { background: var(--warn-soft); color: var(--warn); }
+
+  /* ---------- sharing ---------- */
+  .share-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 11px 14px; margin-bottom: 12px; }
+  .share-bar .row-end { margin-left: auto; }
+  .share-bar select, .share-bar input[type=text] { width: auto; height: 32px; padding: 0 10px; font-size: 13px; }
+  .share-bar input[type=text] { width: 210px; }
+  #share-passcode { width: 150px !important; }
+  #share-note { width: 170px !important; }
+  .share-bar .share-custom { display: inline-flex; align-items: center; gap: 6px; }
+  .share-bar .share-custom[hidden] { display: none; }
+  .share-bar .share-custom input { width: 72px !important; }
+  .share-check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); white-space: nowrap; }
+  .share-check input { width: 15px; height: 15px; accent-color: var(--accent); margin: 0; }
+  .share-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .share-count { font-size: 12.5px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .share-result { margin-bottom: 12px; }
+  .share-result .row { gap: 8px; flex-wrap: nowrap; }
+  .share-result input { flex: 1; min-width: 0; height: 34px; font-size: 12.5px; background: var(--surface-2); }
+  .link-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; white-space: normal; max-width: 300px; }
+  .link-cell .mono { font-size: 12px; color: var(--ink-2); word-break: break-all; }
+  #tab-shares table { min-width: 980px; }
+  #tab-shares th, #tab-shares td { white-space: nowrap; padding-left: 11px; padding-right: 11px; }
+  /* Keep copy / revoke visible while the wide table scrolls sideways. */
+  #tab-shares th:last-child, #tab-shares td:last-child {
+    position: sticky; right: 0; background: var(--surface);
+    box-shadow: -14px 0 14px -14px rgba(15,23,42,.22);
+  }
+  #tab-shares .link-cell { min-width: 180px; max-width: 230px; }
+  #tab-shares .clips-cell { white-space: normal; min-width: 160px; max-width: 220px; overflow-wrap: anywhere; }
+  @media (max-width: 640px) {
+    .share-bar input[type=text] { width: 100%; }
+    .share-bar .row-end { display: none; }
+  }
 
   .meter { height: 6px; border-radius: 999px; background: var(--line-2); overflow: hidden; margin-top: 8px; }
   .meter > i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
@@ -420,6 +453,7 @@
         <div class="nav-label" data-i18n="nav.groupData">数据</div>
         <button class="nav-item" data-tab="devices"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg><span data-i18n="nav.devices">设备</span></button>
         <button class="nav-item" data-tab="clips"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18M8 7v10M16 7v10"/></svg><span data-i18n="nav.clips">录音</span></button>
+        <button class="nav-item" data-tab="shares" data-admin="1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.1 0l2-2a5 5 0 1 0-7.1-7.1l-1 1"/><path d="M14 11a5 5 0 0 0-7.1 0l-2 2a5 5 0 1 0 7.1 7.1l1-1"/></svg><span data-i18n="nav.shares">分享</span></button>
         <div class="nav-label" data-i18n="nav.groupAutomation">自动化</div>
         <button class="nav-item" data-tab="webhooks"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><span data-i18n="nav.webhooks">Webhook</span></button>
         <button class="nav-item" data-tab="automation"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l4 4L20 4"/></svg><span data-i18n="nav.automation">事件记录</span></button>
@@ -559,13 +593,56 @@
 
         <!-- ============ Recordings ============ -->
         <section id="tab-clips" class="hidden">
-          <div class="page-head"><p data-i18n="clips.head">云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。</p></div>
+          <div class="page-head"><p data-i18n="clips.head">云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。勾选一条或多条可生成免登录的分享链接。</p></div>
+          <div class="card share-bar" id="clips-sharebar" data-admin="1">
+            <span class="share-count" id="clips-selected" data-i18n="share.selectedZero">已选 0 条</span>
+            <span class="row-end"></span>
+            <select id="share-expiry" aria-label="Expiry">
+              <option value="3600" data-i18n="share.expire1h">1 小时后过期</option>
+              <option value="86400" data-i18n="share.expire24h">24 小时后过期</option>
+              <option value="604800" selected data-i18n="share.expire7d">7 天后过期</option>
+              <option value="2592000" data-i18n="share.expire30d">30 天后过期</option>
+              <option value="custom" data-i18n="share.expireCustom">自定义…</option>
+              <option value="never" data-i18n="share.expireNever">长期有效</option>
+            </select>
+            <span class="share-custom" id="share-custom" hidden>
+              <input id="share-custom-n" type="number" min="1" max="8760" step="1" value="12" aria-label="Custom expiry" />
+              <select id="share-custom-unit" aria-label="Unit">
+                <option value="hour" data-i18n="share.unitHour">小时</option>
+                <option value="day" data-i18n="share.unitDay">天</option>
+              </select>
+            </span>
+            <label class="share-check" title="Allow downloads"><input id="share-download" type="checkbox" checked /> <span data-i18n="share.allowDownload">允许下载</span></label>
+            <input id="share-passcode" type="text" maxlength="32" autocomplete="off" placeholder="访问密码（可选）" data-i18n-ph="share.passcodePh" />
+            <input id="share-note" type="text" maxlength="120" placeholder="备注（可选）" data-i18n-ph="share.notePh" />
+            <button class="btn btn-primary btn-sm" id="clips-share" type="button" data-i18n="share.btn" disabled>生成分享链接</button>
+          </div>
+          <div class="card panel share-result hidden" id="share-result">
+            <div class="tiny" data-i18n="share.ready">分享链接已生成，复制发给对方即可（对方打开不用登录）：</div>
+            <div class="row" style="margin-top:8px">
+              <input id="share-url" type="text" readonly class="mono" />
+              <button class="btn btn-sm" id="share-copy" type="button" data-i18n="share.copy">复制链接</button>
+            </div>
+            <div class="tiny" id="share-result-meta" style="margin-top:8px"></div>
+          </div>
           <div class="card table-card">
             <div class="table-scroll"><table>
-              <thead><tr><th data-i18n="th.title">标题</th><th data-i18n="th.size">大小</th><th data-i18n="th.status">状态</th><th data-i18n="th.createdAt">创建时间</th><th></th></tr></thead>
+              <thead><tr><th style="width:34px"><input type="checkbox" id="clips-all" aria-label="Select all" style="width:15px;height:15px;accent-color:var(--accent);margin:0;vertical-align:middle" /></th><th data-i18n="th.title">标题</th><th data-i18n="th.size">大小</th><th data-i18n="th.status">状态</th><th data-i18n="th.createdAt">创建时间</th><th></th></tr></thead>
               <tbody id="clips-body"></tbody>
             </table></div>
             <div class="empty hidden" id="clips-empty" data-i18n="clips.empty">云端还没有录音。手机上配对并开启自托管上传后会出现在这里。</div>
+          </div>
+        </section>
+
+        <!-- ============ Share links ============ -->
+        <section id="tab-shares" class="hidden">
+          <div class="page-head"><p data-i18n="shares.head">把一条或多条录音生成分享链接：对方打开网页就能播放，不需要登录控制台。链接可以随时撤销。</p></div>
+          <div class="card table-card">
+            <div class="table-scroll"><table>
+              <thead><tr><th data-i18n="shares.th.link">链接 / 备注</th><th data-i18n="shares.th.clips">录音</th><th data-i18n="th.createdAt">创建时间</th><th data-i18n="shares.th.expires">到期</th><th data-i18n="shares.th.access">权限</th><th data-i18n="shares.th.views">访问</th><th data-i18n="th.status">状态</th><th></th></tr></thead>
+              <tbody id="shares-body"></tbody>
+            </table></div>
+            <div class="empty hidden" id="shares-empty" data-i18n="shares.empty">还没有分享链接。去「录音」页勾选一条或多条录音生成一个。</div>
           </div>
         </section>
 
@@ -839,6 +916,7 @@
       'nav.groupData': '数据',
       'nav.devices': '设备',
       'nav.clips': '录音',
+      'nav.shares': '分享',
       'nav.groupAutomation': '自动化',
       'nav.webhooks': 'Webhook',
       'nav.automation': '事件记录',
@@ -858,6 +936,7 @@
       'tab.agent': '接入 Agent',
       'tab.devices': '设备',
       'tab.clips': '录音',
+      'tab.shares': '分享',
       'tab.webhooks': 'Webhook',
       'tab.automation': '事件记录',
       'tab.keys': 'API 密钥',
@@ -895,6 +974,7 @@
       'cap.tools': 'MCP 工具（Agent 可调用）',
       'cap.ask': '基于镜像记忆的问答',
       'cap.webhooks': '事件 Webhook（录完/转录完自动通知）',
+      'cap.shares': '录音分享链接（免登录播放）',
       'cap.llm': '服务端大模型（问答与摘要）',
       'cap.mail': '邮件通知（转录完成）',
       'info.publicUrl': '公网地址',
@@ -943,12 +1023,53 @@
       'dev.active': '可用',
       'action.revoke': '撤销',
       'confirm.revokeDevice': '撤销后这台设备需重新配对。继续？',
-      'clips.head': '云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。',
+      'clips.head': '云端保存的音频。「释放音频」只删服务器上的音频文件，文字记录保留。勾选一条或多条可生成免登录的分享链接。',
       'clips.empty': '云端还没有录音。手机上配对并开启自托管上传后会出现在这里。',
       'clip.available': '音频在云端',
       'clip.textOnly': '仅文字',
       'action.release': '释放音频',
       'confirm.release': '删除服务器上的音频文件？文字记录会保留。',
+      'share.expire1h': '1 小时后过期',
+      'share.expire24h': '24 小时后过期',
+      'share.expire7d': '7 天后过期',
+      'share.expire30d': '30 天后过期',
+      'share.expireCustom': '自定义…',
+      'share.expireNever': '长期有效',
+      'share.unitHour': '小时',
+      'share.unitDay': '天',
+      'share.allowDownload': '允许下载',
+      'share.passcodePh': '访问密码（可选）',
+      'share.notePh': '备注（可选）',
+      'share.canDownload': '可下载',
+      'share.playOnly': '仅在线播放',
+      'share.hasPasscode': '需要访问密码',
+      'share.badExpiry': '过期时长需在 1 小时到 365 天之间',
+      'share.passcodeLen': '访问密码需为 4–32 位',
+      'shares.expiresAtValue': '有效期至 {at}',
+      'share.selected': '已选 {n} 条',
+      'share.selectedZero': '已选 0 条',
+      'share.btn': '生成分享链接',
+      'share.single': '分享',
+      'share.ready': '分享链接已生成，复制发给对方即可（对方打开不用登录）：',
+      'share.copy': '复制链接',
+      'shares.head': '把一条或多条录音生成分享链接：对方打开网页就能播放，不需要登录控制台。链接可以随时撤销。',
+      'shares.empty': '还没有分享链接。去「录音」页勾选一条或多条录音生成一个。',
+      'shares.th.link': '链接 / 备注',
+      'shares.th.clips': '录音',
+      'shares.th.expires': '到期',
+      'shares.th.access': '权限',
+      'shares.th.views': '访问',
+      'shares.copy': '复制链接',
+      'shares.revoke': '撤销',
+      'shares.revoked': '已撤销',
+      'shares.expired': '已过期',
+      'shares.active': '有效',
+      'shares.never': '长期有效',
+      'shares.noNote': '共享录音',
+      'shares.viewsCount': '{n} 次',
+      'shares.confirmRevoke': '撤销后这个链接立即失效，已经拿到链接的人也打不开。继续？',
+      'shares.created': '分享链接已生成，复制发给对方即可',
+      'shares.emptyPick': '先勾选至少一条有音频的录音',
       'agent.head': 'Nomily 用标准 MCP 暴露工具。生成一次密钥，然后把下面任意一张卡上的「复制指令」贴给你的 Agent —— 它自己会完成接入，不用你手改配置文件。',
       'agent.step1': '生成接入密钥',
       'agent.step1Desc': '密钥只显示一次，丢了就重新生成。写操作不会直接落库，会排队等手机确认。',
@@ -1145,6 +1266,7 @@
       'nav.groupData': 'Data',
       'nav.devices': 'Devices',
       'nav.clips': 'Recordings',
+      'nav.shares': 'Sharing',
       'nav.groupAutomation': 'Automation',
       'nav.webhooks': 'Webhooks',
       'nav.automation': 'Event log',
@@ -1164,6 +1286,7 @@
       'tab.agent': 'Agent access',
       'tab.devices': 'Devices',
       'tab.clips': 'Recordings',
+      'tab.shares': 'Sharing',
       'tab.webhooks': 'Webhooks',
       'tab.automation': 'Event log',
       'tab.keys': 'API keys',
@@ -1201,6 +1324,7 @@
       'cap.tools': 'MCP tools (callable by agents)',
       'cap.ask': 'Q&A over mirrored memory',
       'cap.webhooks': 'Event webhooks (recording and transcript done)',
+      'cap.shares': 'Recording share links (play without signing in)',
       'cap.llm': 'Server-side model (Q&A and summaries)',
       'cap.mail': 'Email notifications (transcription done)',
       'info.publicUrl': 'Public URL',
@@ -1249,12 +1373,53 @@
       'dev.active': 'Active',
       'action.revoke': 'Revoke',
       'confirm.revokeDevice': 'This device will have to pair again. Continue?',
-      'clips.head': 'Audio kept in the cloud. Releasing audio deletes the file on this server and keeps the transcript.',
+      'clips.head': 'Audio kept in the cloud. Releasing audio deletes the file on this server and keeps the transcript. Tick one or more recordings to make a share link that needs no sign-in.',
       'clips.empty': 'No cloud recordings yet. They show up once a phone is paired with self-hosted upload on.',
       'clip.available': 'Audio in cloud',
       'clip.textOnly': 'Text only',
       'action.release': 'Release audio',
       'confirm.release': 'Delete the audio file on this server? The transcript is kept.',
+      'share.expire1h': 'Expires in 1 hour',
+      'share.expire24h': 'Expires in 24 hours',
+      'share.expire7d': 'Expires in 7 days',
+      'share.expire30d': 'Expires in 30 days',
+      'share.expireCustom': 'Custom…',
+      'share.expireNever': 'No expiry',
+      'share.unitHour': 'hours',
+      'share.unitDay': 'days',
+      'share.allowDownload': 'Allow downloads',
+      'share.passcodePh': 'Passcode (optional)',
+      'share.notePh': 'Note (optional)',
+      'share.canDownload': 'Downloadable',
+      'share.playOnly': 'Play only',
+      'share.hasPasscode': 'Passcode required',
+      'share.badExpiry': 'Expiry must be between 1 hour and 365 days',
+      'share.passcodeLen': 'Passcode must be 4-32 characters',
+      'shares.expiresAtValue': 'Valid until {at}',
+      'share.selected': '{n} selected',
+      'share.selectedZero': '0 selected',
+      'share.btn': 'Create share link',
+      'share.single': 'Share',
+      'share.ready': 'Share link created — send it over; they can open it without signing in:',
+      'share.copy': 'Copy link',
+      'shares.head': 'Turn one or more recordings into a share link: whoever opens it can play them in a browser without signing in to the console. Revoke a link at any time.',
+      'shares.empty': 'No share links yet. Pick one or more recordings on the Recordings page to create one.',
+      'shares.th.link': 'Link / note',
+      'shares.th.clips': 'Recordings',
+      'shares.th.expires': 'Expires',
+      'shares.th.access': 'Access',
+      'shares.th.views': 'Visits',
+      'shares.copy': 'Copy link',
+      'shares.revoke': 'Revoke',
+      'shares.revoked': 'Revoked',
+      'shares.expired': 'Expired',
+      'shares.active': 'Active',
+      'shares.never': 'No expiry',
+      'shares.noNote': 'Shared recordings',
+      'shares.viewsCount': '{n}',
+      'shares.confirmRevoke': 'Revoking kills this link immediately; anyone who already has it can no longer listen. Continue?',
+      'shares.created': 'Share link created — copy it and send it over',
+      'shares.emptyPick': 'Select at least one recording that has audio first',
       'agent.head': 'Nomily exposes its tools over standard MCP. Generate a key once, then paste “Copy prompt” from any card below into your agent — it completes the setup itself, no hand-edited config files.',
       'agent.step1': 'Create an access key',
       'agent.step1Desc': 'The key is shown once; regenerate it if you lose it. Writes never land directly — they queue for the phone to approve.',
@@ -1478,10 +1643,16 @@
 
   // Navigation labels double as page titles, so one table drives both.
   const TAB_KEYS = {
-    overview: 'tab.overview', agent: 'tab.agent', devices: 'tab.devices', clips: 'tab.clips',
+    overview: 'tab.overview', agent: 'tab.agent', devices: 'tab.devices', clips: 'tab.clips', shares: 'tab.shares',
     webhooks: 'tab.webhooks', automation: 'tab.automation', keys: 'tab.keys', playground: 'tab.playground',
     audit: 'tab.audit', account: 'tab.account', users: 'tab.users', settings: 'tab.settings',
   };
+  // An absolute date: share expiry is in the future, so relative wording would read wrong.
+  function dateTime(ms) {
+    const loc = LANG === 'zh' ? 'zh-CN' : 'en-US';
+    const d = new Date(ms);
+    return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  }
 
   function toast(msg) { const node = $('toast'); node.textContent = msg; node.style.display = 'block'; clearTimeout(node._x); node._x = setTimeout(() => node.style.display = 'none', 1800); }
   function show(node, on) { node.classList.toggle('hidden', !on); }
@@ -1550,18 +1721,24 @@
   function applyRole() {
     const me = state.me; if (!me) return;
     const owner = me.role === 'owner';
+    const writer = owner || me.role === 'admin';
     document.querySelectorAll('.nav-item[data-owner]').forEach((n) => { n.style.display = owner ? '' : 'none'; });
+    // Viewers get the whole console read-only: sharing and releasing audio is closed to them.
+    document.querySelectorAll('[data-admin]').forEach((n) => { n.style.display = writer ? '' : 'none'; });
     if (!owner && OWNER_TABS.has(state.tab)) state.tab = 'overview';
+    if (!writer && ADMIN_TABS.has(state.tab)) state.tab = 'overview';
     $('whoami').textContent = me.email + (owner ? '' : t('top.roleSuffix', { role: roleLabel(me.role) }));
   }
 
   // Pages that read or write service-wide configuration: owner only. The server
   // enforces the same rule, this just keeps the sidebar honest.
   const OWNER_TABS = new Set(['users', 'settings']);
+  const ADMIN_TABS = new Set(['shares']);
 
   $('nav').addEventListener('click', (e) => { const b = e.target.closest('.nav-item'); if (!b) return; switchTab(b.dataset.tab); });
   function switchTab(name) {
     if (OWNER_TABS.has(name) && (!state.me || state.me.role !== 'owner')) name = 'overview';
+    if (ADMIN_TABS.has(name) && (!state.me || state.me.role === 'viewer')) name = 'overview';
     state.tab = name; $('page-title').textContent = t(TAB_KEYS[name] || name);
     document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === name));
     Object.keys(TAB_KEYS).forEach((id) => show($('tab-' + id), id === name));
@@ -1571,7 +1748,7 @@
   $('refresh').addEventListener('click', () => loadTab(state.tab).catch(report));
   async function loadTab(name) {
     return ({
-      overview: loadOverview, devices: loadDevices, clips: loadClips, webhooks: loadWebhooks,
+      overview: loadOverview, devices: loadDevices, clips: loadClips, shares: loadShares, webhooks: loadWebhooks,
       automation: loadAutomation, keys: loadIntegrations, audit: loadAudit, account: loadAccount,
       agent: loadAgent, users: loadUsers, settings: loadSettings,
       playground: () => {},
@@ -1666,22 +1843,178 @@
     });
   }
 
+  // ---------------- recordings + share links ----------------
+  const clipsState = { items: [], selected: new Set() };
+  let lastShareUrl = '';
+
+  function canManageShares() { return !!state.me && state.me.role !== 'viewer'; }
+
   async function loadClips() {
-    const d = await api('/v1/admin/clips'); const body = $('clips-body'); body.textContent = ''; show($('clips-empty'), !d.items.length);
-    d.items.forEach((c) => {
-      const tr = el('tr'); tr.append(
+    const d = await api('/v1/admin/clips');
+    clipsState.items = d.items;
+    // Keep a selection only while the recording still has audio to share.
+    const playable = new Set(d.items.filter((c) => c.status === 'available').map((c) => c.uid));
+    clipsState.selected = new Set([...clipsState.selected].filter((uid) => playable.has(uid)));
+    renderClips();
+  }
+
+  function updateShareBar() {
+    const n = clipsState.selected.size;
+    $('clips-selected').textContent = t('share.selected', { n });
+    $('clips-share').disabled = n === 0;
+    const playable = clipsState.items.filter((c) => c.status === 'available');
+    const all = $('clips-all');
+    all.disabled = !canManageShares() || playable.length === 0;
+    all.checked = playable.length > 0 && clipsState.selected.size === playable.length;
+    all.indeterminate = clipsState.selected.size > 0 && clipsState.selected.size < playable.length;
+  }
+
+  function renderClips() {
+    const body = $('clips-body'); body.textContent = '';
+    show($('clips-empty'), !clipsState.items.length);
+    const writer = canManageShares();
+    clipsState.items.forEach((c) => {
+      const tr = el('tr');
+      const pick = el('td');
+      if (writer && c.status === 'available') {
+        const box = el('input');
+        box.type = 'checkbox';
+        box.style.cssText = 'width:15px;height:15px;accent-color:var(--accent);margin:0;vertical-align:middle';
+        box.checked = clipsState.selected.has(c.uid);
+        box.setAttribute('aria-label', c.title || c.uid);
+        box.onchange = () => {
+          if (box.checked) clipsState.selected.add(c.uid); else clipsState.selected.delete(c.uid);
+          updateShareBar();
+        };
+        pick.appendChild(box);
+      }
+      tr.append(
+        pick,
         cell(c.title || c.uid.slice(0, 8)),
         cell(bytes(c.size)),
         cell(c.status === 'available' ? pill(t('clip.available'), 'pill-ok') : c.status === 'text_only' ? pill(t('clip.textOnly'), 'pill-warn') : pill(c.status, 'pill-off')),
         cell(when(c.created_at)),
       );
-      const a = el('td');
-      if (c.status === 'available') {
+      const a = el('td'); a.style.whiteSpace = 'nowrap';
+      if (writer && c.status === 'available') {
+        const s = el('button'); s.className = 'btn btn-sm'; s.style.marginRight = '6px'; s.textContent = t('share.single');
+        s.onclick = () => { createShare([c.uid]).catch(report); };
+        a.appendChild(s);
         const b = el('button'); b.className = 'btn btn-sm btn-danger'; b.textContent = t('action.release');
         b.onclick = () => { if (!confirm(t('confirm.release'))) return; api('/v1/admin/clips/' + c.uid, { method: 'DELETE' }).then(loadClips).catch(report); };
         a.appendChild(b);
       }
       tr.append(a); body.appendChild(tr);
+    });
+    if (!writer) show($('clips-sharebar'), false);
+    updateShareBar();
+  }
+
+  /** Lifetime in seconds chosen in the share bar, or null for a link that never expires. */
+  function shareExpirySeconds() {
+    const raw = $('share-expiry').value;
+    if (raw === 'never') return null;
+    if (raw === 'custom') {
+      const n = Number($('share-custom-n').value);
+      if (!Number.isFinite(n) || n <= 0) return NaN;
+      return Math.round(n * ($('share-custom-unit').value === 'day' ? 86400 : 3600));
+    }
+    return Number(raw);
+  }
+
+  $('share-expiry').addEventListener('change', () => {
+    $('share-custom').hidden = $('share-expiry').value !== 'custom';
+  });
+
+  async function createShare(uids) {
+    if (!uids.length) { toast(t('shares.emptyPick')); return; }
+    const seconds = shareExpirySeconds();
+    if (seconds !== null && (!Number.isFinite(seconds) || seconds < 3600 || seconds > 365 * 86400)) {
+      toast(t('share.badExpiry'));
+      return;
+    }
+    const passcode = $('share-passcode').value.trim();
+    if (passcode && (passcode.length < 4 || passcode.length > 32)) { toast(t('share.passcodeLen')); return; }
+    const allowDownload = $('share-download').checked;
+    const note = $('share-note').value.trim();
+    const d = await api('/v1/admin/shares', {
+      method: 'POST',
+      body: {
+        clip_uids: uids,
+        note,
+        expires_in_seconds: seconds,
+        allow_download: allowDownload,
+        passcode: passcode || undefined,
+      },
+    });
+    lastShareUrl = d.share.url;
+    $('share-url').value = lastShareUrl;
+    const meta = [
+      d.share.expires_at ? t('shares.expiresAtValue', { at: dateTime(d.share.expires_at) }) : t('shares.never'),
+      d.share.allow_download === false ? t('share.playOnly') : t('share.canDownload'),
+      d.share.has_passcode ? t('share.hasPasscode') : '',
+    ].filter(Boolean);
+    $('share-result-meta').textContent = meta.join(' · ');
+    show($('share-result'), true);
+    clipsState.selected.clear();
+    $('share-note').value = '';
+    $('share-passcode').value = '';
+    if (state.tab === 'clips') renderClips(); else updateShareBar();
+    $('share-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    toast(t('shares.created'));
+  }
+
+  $('clips-share').addEventListener('click', () => { createShare([...clipsState.selected]).catch(report); });
+  $('clips-all').addEventListener('change', (e) => {
+    const playable = clipsState.items.filter((c) => c.status === 'available').map((c) => c.uid);
+    clipsState.selected = new Set(e.target.checked ? playable : []);
+    renderClips();
+  });
+  $('share-copy').addEventListener('click', (e) => copy($('share-url').value, e.currentTarget));
+
+  async function loadShares() {
+    const d = await api('/v1/admin/shares');
+    const body = $('shares-body'); body.textContent = '';
+    show($('shares-empty'), !d.items.length);
+    const sep = LANG === 'zh' ? '、' : ', ';
+    d.items.forEach((s) => {
+      const tr = el('tr');
+      const link = el('td');
+      const wrap = el('div'); wrap.className = 'link-cell';
+      const note = el('span'); note.style.fontWeight = '550'; note.textContent = s.note || t('shares.noNote');
+      const url = el('span'); url.className = 'mono'; url.textContent = s.url.replace(/^https?:\/\//, '');
+      wrap.append(note, url); link.appendChild(wrap);
+
+      const names = s.clips.map((c) => c.title || c.uid.slice(0, 8));
+      const clips = cell(names.join(sep) || '—');
+      clips.className = 'clips-cell';
+      clips.title = names.join('\n');
+
+      const live = !s.revoked && !s.expired;
+      const status = s.revoked ? pill(t('shares.revoked'), 'pill-off') : s.expired ? pill(t('shares.expired'), 'pill-warn') : pill(t('shares.active'), 'pill-ok');
+      const access = el('td');
+      const chips = el('div'); chips.className = 'share-chips';
+      chips.appendChild(s.allow_download === false ? pill(t('share.playOnly'), 'pill-off') : pill(t('share.canDownload'), 'pill-ok'));
+      if (s.has_passcode) chips.appendChild(pill(t('share.hasPasscode'), 'pill-warn'));
+      access.appendChild(chips);
+      tr.append(
+        link,
+        clips,
+        cell(when(s.created_at)),
+        cell(s.expires_at ? dateTime(s.expires_at) : t('shares.never')),
+        access,
+        cell(t('shares.viewsCount', { n: s.views })),
+        cell(status),
+      );
+      const act = el('td'); act.style.whiteSpace = 'nowrap';
+      if (live) {
+        const cp = el('button'); cp.className = 'btn btn-sm'; cp.style.marginRight = '6px'; cp.textContent = t('shares.copy');
+        cp.onclick = () => copy(s.url, cp);
+        const rv = el('button'); rv.className = 'btn btn-sm btn-danger'; rv.textContent = t('shares.revoke');
+        rv.onclick = () => { if (!confirm(t('shares.confirmRevoke'))) return; api('/v1/admin/shares/' + s.id, { method: 'DELETE' }).then(loadShares).catch(report); };
+        act.append(cp, rv);
+      }
+      tr.append(act); body.appendChild(tr);
     });
   }
 

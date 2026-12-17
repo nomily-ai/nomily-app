@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type {
   AccessEntry, AdminRole, AdminUser, Clip, Device, DomainEvent, Integration, Op,
-  Pairing, RecordRow, Tenant, UploadState, Webhook, Delivery, Entity,
+  Pairing, RecordRow, ShareLink, Tenant, UploadState, Webhook, Delivery, Entity,
 } from '../types.js';
 
 export interface Store {
@@ -56,6 +56,12 @@ export interface Store {
   appendEvents(events: DomainEvent[]): Promise<void>;
   consumeEvents(limit: number): Promise<DomainEvent[]>;
 
+  putShare(share: ShareLink): Promise<void>;
+  getShare(id: string): Promise<ShareLink | null>;
+  listShares(tenantId: string): Promise<ShareLink[]>;
+  revokeShare(id: string, tenantId: string): Promise<boolean>;
+  touchShareView(id: string, at: number): Promise<void>;
+
   /** Console operators. Passwords are scrypt hashes, never plaintext. */
   createAdminUser(input: {
     email: string; password_hash: string; role: AdminRole; tenant_id: string;
@@ -89,6 +95,7 @@ export class MemoryStore implements Store {
   private events: DomainEvent[] = [];
   private adminUsers = new Map<string, AdminUser>();
   private settings = new Map<string, string>();
+  private shares = new Map<string, ShareLink>();
 
   async init(): Promise<void> {}
 
@@ -250,6 +257,31 @@ export class MemoryStore implements Store {
 
   async appendEvents(events: DomainEvent[]) { this.events.push(...events); }
   async consumeEvents(limit: number) { return this.events.splice(0, limit); }
+
+  // --- share links -------------------------------------------------------
+
+  async putShare(share: ShareLink) { this.shares.set(share.id, { ...share, clip_uids: [...share.clip_uids] }); }
+  async getShare(id: string) {
+    const share = this.shares.get(id);
+    return share ? { ...share, clip_uids: [...share.clip_uids] } : null;
+  }
+  async listShares(tenantId: string) {
+    return [...this.shares.values()]
+      .filter((s) => s.tenant_id === tenantId)
+      .map((s) => ({ ...s, clip_uids: [...s.clip_uids] }));
+  }
+  async revokeShare(id: string, tenantId: string) {
+    const share = this.shares.get(id);
+    if (!share || share.tenant_id !== tenantId) return false;
+    share.revoked = true;
+    return true;
+  }
+  async touchShareView(id: string, at: number) {
+    const share = this.shares.get(id);
+    if (!share) return;
+    share.views += 1;
+    share.last_viewed_at = at;
+  }
 
   // --- admin accounts + console settings ---------------------------------
 

@@ -21,6 +21,8 @@ COPY --from=build --chown=node:node /build/server/dist ./dist
 COPY --chown=node:node docs/gateway-tools.json /srv/nomily/docs/gateway-tools.json
 # Served at /admin; read once at boot via ../admin/index.html from dist/http.js.
 COPY --chown=node:node server/admin ./admin
+# Recipient-facing share page, read once at boot via ../share/index.html.
+COPY --chown=node:node server/share ./share
 USER node
 EXPOSE 8080
 CMD ["node", "dist/index.js"]

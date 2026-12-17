@@ -117,6 +117,28 @@ export interface Delivery {
   last_error: string;
 }
 
+/**
+ * A link that lets someone without a console account listen to one or more
+ * clips. `id` doubles as the URL slug, so it is generated from 24 random bytes
+ * and never derived from a clip or tenant id.
+ */
+export interface ShareLink {
+  id: string;
+  tenant_id: string;
+  clip_uids: string[];
+  note: string;
+  created_by: string;
+  created_at: number;
+  expires_at: number | null;
+  /** Whether recipients may download the original audio files. */
+  allow_download: boolean;
+  /** scrypt hash of the visitor passcode; null when the link is open. */
+  passcode_hash: string | null;
+  revoked: boolean;
+  views: number;
+  last_viewed_at: number | null;
+}
+
 export interface DomainEvent {
   type: 'clip.created' | 'audio.ready' | 'transcript.ready' | 'summary.ready' | 'memory.created';
   tenant_id: string;

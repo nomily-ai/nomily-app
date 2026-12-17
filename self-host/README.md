@@ -97,6 +97,13 @@ you choose to remove the server copy too.
   - Path B — a box that already serves other sites on nginx, or wants audio on disk: [`deploy/vps/README.md`](deploy/vps/README.md) (no MinIO, loopback only, 3 GiB default per-tenant quota).
 - Audio is served with HTTP Range requests; any proxy in front must keep
   buffering off or seeking stalls.
+- Share links: in `/admin` → **Recordings**, tick one or more clips (or use a
+  row's **Share** button) to mint a `/s/sh_…` link that plays them in a browser
+  without signing in. Links expire after 1 hour, 24 hours, 7 days, 30 days, a
+  custom window or never; each link can disallow downloads and/or require a
+  visitor passcode. They are managed and revoked in the **Sharing** tab and are
+  built from `NOMILY_PUBLIC_URL`, so set that to the public origin. See
+  [`docs/self-hosting.md`](docs/self-hosting.md#share-recordings-with-a-link).
 - Everything is optional and self-operated: without `NOMILY_LLM_*` the server
   reports the `llm` capability as off and the phone keeps using its own model.
 

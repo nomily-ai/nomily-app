@@ -19,7 +19,8 @@ and keep transcribing; uploads resume when it comes back.
 | `webhooks` | Events (`clip.created`, `audio.ready`, `transcript.ready`, `summary.ready`, `memory.created`) delivered to an HTTP endpoint with an HMAC signature, retried and replayable. |
 | `llm` | Optional server-side model for summaries and ask. Off unless you configure one. |
 | `mail` | Optional mail relay for "transcript is ready" notifications. Off unless you configure one. |
-| `/admin` | Console for pairing, devices, clips, keys, webhooks and the automation log. |
+| `shares` | Share links for one or more recordings: anyone with the link can play them in a browser without a console account. |
+| `/admin` | Bilingual console for pairing, devices, clips, share links, keys, webhooks and the automation log. |
 
 The phone reads all of this from `GET /v1/info` and `GET /v1/status`, so its
 self-hosted page shows which capabilities and service accounts a given
@@ -177,6 +178,54 @@ Claude Desktop:
 Keys are hashed at rest: the plaintext is shown once, and revoking one takes
 effect on the next request. Scopes are `read:memory`, `write:memory`,
 `full:transcripts`, `admin:gateway`.
+
+## Share recordings with a link
+
+Open **Recordings** in `/admin`, tick one or more clips that have audio, pick an
+expiry and press **Create share link**. The row **Share** button does the same
+for a single clip. The generated URL looks like
+`https://nomily.example.com/s/sh_…` and opens a small player page:
+
+- no account or app is needed — the random id in the path is the capability;
+- only the clips chosen for that link are playable, and Range requests work so
+  the player can seek;
+- expiry options are 1 hour, 24 hours, 7 days, 30 days, a custom window
+  (hours or days, up to 365 days) or never; a revoked or expired link answers 404;
+- **Allow downloads** can be turned off so visitors can only stream in the
+  browser; download requests (`?dl=1`) are then refused with 403;
+- an optional **passcode** (4–32 characters) locks the link: visitors must
+  enter it before metadata or audio is served, and the unlock grant lasts at
+  most 12 hours (shorter when the link expires sooner);
+- the **Sharing** tab lists every link with its clips, expiry, access mode
+  (downloadable / play only, passcode) and visit count, and can revoke one
+  immediately;
+- the recipient page shows the note, clip titles, dates and sizes, and never
+  exposes transcripts, tenant ids or other recordings.
+
+Set `NOMILY_PUBLIC_URL` to the public origin (for example
+`https://nomily.example.com`) before sharing: links are built from it. The
+console mints, lists and revokes links only for owners and admins; viewers stay
+read-only.
+
+Raw endpoints, if you script them with an admin session token:
+
+```bash
+# expires_in_seconds: null = never; allow_download / passcode are optional
+curl -s -X POST $NOMILY/v1/admin/shares \
+  -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+  -d '{"clip_uids":["<uid>"],"note":"for the team","expires_in_seconds":86400,"allow_download":true,"passcode":"4829"}' | jq -r .share.url
+
+curl -s $NOMILY/v1/admin/shares -H "authorization: Bearer $TOKEN" | jq
+curl -s -X DELETE $NOMILY/v1/admin/shares/<share-id> -H "authorization: Bearer $TOKEN"
+```
+
+Public routes (no Authorization header): `GET /s/:id` (player page),
+`GET /v1/shares/:id` (link metadata) and
+`GET /v1/shares/:id/clips/:uid/audio` (audio stream, supports `Range`/`HEAD`).
+For a passcode link, `POST /v1/shares/:id/unlock` with `{"passcode":"…"}` returns
+`{"token":"…","expires_at":…}`; send it as `x-share-token` on metadata requests
+or as `?k=…` on audio requests. Locked requests answer 401 with
+`code: "passcode_required"`.
 
 ## Verify the deployment
 

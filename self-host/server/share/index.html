@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<meta name="color-scheme" content="dark" />
+<title>Nomily</title>
+<style>
+  :root {
+    --ink: #eef2fb;
+    --ink-2: #a7b3cb;
+    --ink-3: #7e8ba6;
+    --line: rgba(129,140,248,.20);
+    --line-strong: rgba(129,140,248,.40);
+    --accent: #818cf8;
+    --accent-strong: #6366f1;
+    --cyan: #22d3ee;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    position: relative; min-height: 100vh; overflow-x: hidden; isolation: isolate;
+    background: #070a12; color: var(--ink);
+    font: 15px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ---------- backdrop: grid + glow orbs + slow scan, same family as the console ---------- */
+  .bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .bg::before {
+    content: ''; position: absolute; inset: -60% -40%;
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.08) 1px, transparent 1px);
+    background-size: 54px 54px;
+    -webkit-mask-image: radial-gradient(1100px 820px at 50% 24%, #000 18%, transparent 72%);
+    mask-image: radial-gradient(1100px 820px at 50% 24%, #000 18%, transparent 72%);
+    animation: gridDrift 28s linear infinite;
+  }
+  @keyframes gridDrift { from { background-position: 0 0; } to { background-position: 0 -54px; } }
+  .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .orb-a { width: 520px; height: 520px; left: 50%; top: -260px; margin-left: -280px;
+    background: radial-gradient(circle at 50% 50%, rgba(99,102,241,.85), rgba(99,102,241,0) 68%); }
+  .orb-b { width: 420px; height: 420px; right: -160px; top: 22%;
+    background: radial-gradient(circle at 50% 50%, rgba(34,211,238,.32), rgba(34,211,238,0) 70%); }
+
+  /* ---------- top bar ---------- */
+  .top {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; max-width: 760px; margin: 0 auto; padding: 22px 22px 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .mark {
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    font-weight: 700; font-size: 15px; color: #fff; letter-spacing: -.02em;
+    background: linear-gradient(150deg, #818cf8, #4f46e5 58%, #22d3ee 145%);
+    box-shadow: 0 10px 24px -12px rgba(99,102,241,.95), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .brand-name { font-weight: 650; font-size: 15px; letter-spacing: -.01em; }
+  .brand-sub { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+  .lang-switch {
+    margin-left: auto; display: inline-flex; align-items: center; gap: 2px; padding: 2px; flex: none;
+    border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid var(--line);
+  }
+  .lang-switch button {
+    border: 0; background: transparent; color: #93a0ba; font-size: 12px; font-weight: 600;
+    height: 24px; padding: 0 10px; border-radius: 999px;
+  }
+  .lang-switch button:hover { color: #dbe3f5; }
+  .lang-switch button.active { background: rgba(129,140,248,.24); color: #eef2ff; }
+
+  /* ---------- layout ---------- */
+  main { flex: 1; width: 100%; max-width: 760px; margin: 0 auto; padding: 44px 22px 28px; }
+  .hero { margin-bottom: 26px; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 10px; margin: 0 0 14px;
+    font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #8d9bb8;
+  }
+  .eyebrow::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(124,138,168,.45), transparent); }
+  .hero h1 {
+    margin: 0; font-size: clamp(24px, 4.6vw, 34px); line-height: 1.2; font-weight: 650;
+    letter-spacing: -.02em; color: #f4f7ff; overflow-wrap: anywhere;
+  }
+  .sub { margin: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--ink-2); font-size: 13.5px; }
+  .sub .sep { color: #3d475e; }
+
+  /* ---------- clip cards ---------- */
+  .clips { display: flex; flex-direction: column; gap: 14px; }
+  .clip {
+    position: relative; padding: 20px 22px 18px; border-radius: 18px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(120% 90% at 50% -12%, rgba(99,102,241,.08), transparent 58%),
+      linear-gradient(180deg, rgba(22,28,44,.88), rgba(9,13,21,.94));
+    box-shadow: 0 30px 70px -34px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    animation: clipIn .45s cubic-bezier(.2,.7,.2,1) both;
+  }
+  .clip:nth-child(2) { animation-delay: .05s; }
+  .clip:nth-child(3) { animation-delay: .1s; }
+  .clip:nth-child(4) { animation-delay: .15s; }
+  .clip:nth-child(n+5) { animation-delay: .2s; }
+  @keyframes clipIn { from { opacity: 0; transform: translateY(10px); } }
+  .clip::before {
+    content: ''; position: absolute; left: 20%; right: 20%; top: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(129,140,248,.8), rgba(125,211,252,.6), transparent);
+  }
+  .clip-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 16px; }
+  .idx {
+    flex: none; margin-top: 2px; font: 600 11px/1 var(--mono); letter-spacing: .08em; color: #8fa0c4;
+    padding: 5px 7px; border-radius: 7px; border: 1px solid var(--line); background: rgba(129,140,248,.08);
+  }
+  .clip-title { margin: 0; font-size: 16.5px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; color: #f2f5ff; overflow-wrap: anywhere; }
+  .meta { margin: 4px 0 0; font-size: 12.5px; color: var(--ink-3); }
+
+  /* ---------- player ---------- */
+  .player { display: flex; align-items: center; gap: 12px; }
+  .play {
+    flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+    color: #fff; border: 1px solid rgba(129,140,248,.5);
+    background: linear-gradient(140deg, #6366f1, #4f46e5 60%, #4338ca);
+    box-shadow: 0 10px 24px -12px rgba(79,70,229,.95), inset 0 1px 0 rgba(255,255,255,.22);
+    transition: transform .15s, filter .15s;
+  }
+  .play:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .play:active { transform: translateY(0); }
+  .play svg { width: 17px; height: 17px; display: block; }
+  .time { flex: none; width: 42px; text-align: center; font: 500 11.5px/1 var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .time.dur { color: var(--ink-3); }
+  .track { position: relative; flex: 1; height: 22px; display: flex; align-items: center; }
+  .track::before {
+    content: ''; position: absolute; left: 0; right: 0; height: 4px; border-radius: 4px;
+    background: rgba(148,163,184,.18);
+  }
+  .fill {
+    position: absolute; left: 0; height: 4px; width: 0; border-radius: 4px; pointer-events: none;
+    background: linear-gradient(90deg, #818cf8, #22d3ee);
+    box-shadow: 0 0 12px -2px rgba(99,102,241,.8);
+  }
+  .seek {
+    position: absolute; inset: 0; width: 100%; height: 22px; margin: 0; padding: 0;
+    background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer;
+  }
+  .seek:focus { outline: none; }
+  .seek::-webkit-slider-runnable-track { height: 22px; background: transparent; }
+  .seek::-moz-range-track { height: 22px; background: transparent; }
+  .seek::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 12px; height: 12px; margin-top: 5px; border-radius: 50%;
+    background: #f1f4ff; border: 2px solid #6366f1; box-shadow: 0 0 0 4px rgba(99,102,241,.16);
+  }
+  .seek::-moz-range-thumb {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #f1f4ff; border: 2px solid #6366f1;
+  }
+  .seek:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(99,102,241,.45); }
+  .dl {
+    flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px;
+    color: var(--ink-2); border: 1px solid var(--line); background: rgba(255,255,255,.03);
+    transition: color .15s, border-color .15s, background .15s;
+  }
+  .dl:hover { color: #eef2ff; border-color: var(--line-strong); background: rgba(129,140,248,.14); text-decoration: none; }
+  .dl svg { width: 16px; height: 16px; display: block; }
+
+  /* ---------- loading / error states ---------- */
+  .state {
+    display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+    padding: 54px 26px; border-radius: 20px; border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(22,28,44,.82), rgba(9,13,21,.92));
+    box-shadow: 0 30px 70px -34px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .state-icon {
+    width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; margin-bottom: 4px;
+    color: #c7d2fe; border: 1px solid var(--line); background: rgba(129,140,248,.10);
+  }
+  .state-icon svg { width: 24px; height: 24px; }
+  .state h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .state p { margin: 0; max-width: 420px; color: var(--ink-2); font-size: 13.5px; }
+  .spinner {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(129,140,248,.25); border-top-color: #818cf8;
+    animation: spin .8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- passcode gate ---------- */
+  .gate-form { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; max-width: 340px; margin-top: 6px; }
+  .gate-input {
+    flex: 1; min-width: 0; height: 40px; padding: 0 14px; border-radius: 11px;
+    border: 1px solid var(--line-strong); background: rgba(9,13,21,.78); color: var(--ink);
+    font-size: 14px; letter-spacing: .04em; outline: none; transition: border-color .15s, box-shadow .15s;
+  }
+  .gate-input::placeholder { color: #6f7c96; letter-spacing: 0; }
+  .gate-input:focus { border-color: #818cf8; box-shadow: 0 0 0 4px rgba(99,102,241,.18); }
+  .gate-btn {
+    height: 40px; padding: 0 18px; border-radius: 11px; border: 1px solid rgba(129,140,248,.5);
+    color: #fff; font-weight: 600; font-size: 13.5px;
+    background: linear-gradient(140deg, #6366f1, #4f46e5 60%, #4338ca);
+    box-shadow: 0 10px 24px -12px rgba(79,70,229,.95), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .gate-btn:hover { filter: brightness(1.08); }
+  .gate-btn:disabled { opacity: .55; cursor: default; filter: none; }
+  .gate-err { margin: 2px 0 0; min-height: 18px; font-size: 12.5px; color: #fca5a5; }
+
+  footer {
+    width: 100%; max-width: 760px; margin: 0 auto; padding: 10px 22px 28px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    color: var(--ink-3); font-size: 11.5px;
+  }
+  footer .sep { color: #3d475e; }
+  footer .mono { font-family: var(--mono); }
+
+  @media (max-width: 520px) {
+    main { padding-top: 30px; }
+    .clip { padding: 16px 16px 14px; }
+    .player { gap: 9px; }
+    .play { width: 38px; height: 38px; }
+    .time { width: 36px; font-size: 11px; }
+    .dl { width: 34px; height: 34px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg::before, .clip { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">N</span>
+    <div>
+      <div class="brand-name">Nomily</div>
+      <div class="brand-sub" data-i18n="tagline">自托管 · 录音分享</div>
+    </div>
+  </div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-lang="zh">中文</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</header>
+
+<main>
+  <section id="loading" class="state" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span>
+    <p data-i18n="loading">正在打开分享的录音…</p>
+  </section>
+
+  <section id="error" class="state hidden">
+    <span class="state-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+    </span>
+    <h2 data-i18n="errorTitle">链接已失效</h2>
+    <p data-i18n="errorBody">这个分享链接不存在、已过期，或已被分享者撤销。请联系分享给你的人重新发一条。</p>
+  </section>
+
+  <section id="gate" class="state hidden">
+    <span class="state-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>
+    </span>
+    <h2 data-i18n="gateTitle">需要访问密码</h2>
+    <p data-i18n="gateBody">分享者给这个链接设置了访问密码，输入后即可播放。</p>
+    <form class="gate-form" id="gate-form" autocomplete="off">
+      <input class="gate-input" id="gate-passcode" type="password" maxlength="32" placeholder="访问密码" data-i18n-ph="gatePh" />
+      <button class="gate-btn" id="gate-submit" type="submit" data-i18n="gateBtn">解锁</button>
+    </form>
+    <p class="gate-err" id="gate-err" role="alert"></p>
+  </section>
+
+  <section id="content" class="hidden">
+    <div class="hero">
+      <p class="eyebrow" data-i18n="eyebrow">录音分享</p>
+      <h1 id="share-title"></h1>
+      <p class="sub" id="share-sub"></p>
+    </div>
+    <div class="clips" id="clips"></div>
+  </section>
+</main>
+
+<footer>
+  <span data-i18n="footer">由 Nomily 自托管服务器提供</span>
+  <span class="sep">·</span>
+  <span class="mono">self-hosted</span>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const I18N = {
+    zh: {
+      'doc.title': 'Nomily · 共享录音',
+      'tagline': '自托管 · 录音分享',
+      'loading': '正在打开分享的录音…',
+      'errorTitle': '链接已失效',
+      'errorBody': '这个分享链接不存在、已过期，或已被分享者撤销。请联系分享给你的人重新发一条。',
+      'eyebrow': '录音分享',
+      'title': '共享录音',
+      'count': '{n} 条录音',
+      'expiresAt': '有效期至 {date}',
+      'expiresNever': '长期有效',
+      'expiresSoon': '即将过期',
+      'emptyTitle': '录音已不可用',
+      'emptyBody': '这个链接里的录音音频已被释放或删除。',
+      'play': '播放',
+      'pause': '暂停',
+      'download': '下载录音',
+      'playOnly': '仅在线播放',
+      'noDuration': '--:--',
+      'gateTitle': '需要访问密码',
+      'gateBody': '分享者给这个链接设置了访问密码，输入后即可播放。',
+      'gatePh': '访问密码',
+      'gateBtn': '解锁',
+      'gateChecking': '验证中…',
+      'gateWrong': '密码不对，请再试一次',
+      'footer': '由 Nomily 自托管服务器提供',
+    },
+    en: {
+      'doc.title': 'Nomily · Shared recordings',
+      'tagline': 'Self-hosted · Shared audio',
+      'loading': 'Opening the shared recordings…',
+      'errorTitle': 'This link is no longer active',
+      'errorBody': 'The share link does not exist, has expired, or was revoked by the person who sent it. Ask them for a new one.',
+      'eyebrow': 'Shared recordings',
+      'title': 'Shared recordings',
+      'count': '{n} recordings',
+      'expiresAt': 'Available until {date}',
+      'expiresNever': 'No expiry',
+      'expiresSoon': 'Expires soon',
+      'emptyTitle': 'Recordings unavailable',
+      'emptyBody': 'The audio behind this link was released or deleted.',
+      'play': 'Play',
+      'pause': 'Pause',
+      'download': 'Download recording',
+      'playOnly': 'Play only',
+      'noDuration': '--:--',
+      'gateTitle': 'Passcode required',
+      'gateBody': 'The sender put a passcode on this link. Enter it to listen.',
+      'gatePh': 'Passcode',
+      'gateBtn': 'Unlock',
+      'gateChecking': 'Checking…',
+      'gateWrong': 'That passcode is not right. Try again.',
+      'footer': 'Served by a self-hosted Nomily server',
+    },
+  };
+
+  const LANG_KEY = 'nomily.share.lang';
+  const $ = (id) => document.getElementById(id);
+
+  function detectLang() {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === 'zh' || saved === 'en') return saved;
+    return (navigator.language || 'en').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  }
+  let LANG = detectLang();
+  function t(key, vars) {
+    let s = (I18N[LANG] && I18N[LANG][key]) || I18N.zh[key] || key;
+    if (!vars) return s;
+    return String(s).replace(/\{(\w+)\}/g, (m, name) => (vars[name] !== undefined ? vars[name] : m));
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+    document.title = t('doc.title');
+    document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t(n.dataset.i18n); });
+    document.querySelectorAll('[data-i18n-ph]').forEach((n) => { n.placeholder = t(n.dataset.i18nPh); });
+    document.querySelectorAll('.lang-switch [data-lang]').forEach((b) => {
+      const on = b.dataset.lang === LANG;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+  }
+
+  /** "1:05" / "1:02:05": hours only appear when there are any. */
+  function clock(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return t('noDuration');
+    const total = Math.floor(seconds);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = String(total % 60).padStart(2, '0');
+    return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+  }
+
+  function bytes(n) {
+    if (!Number.isFinite(n) || n <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    let i = 0;
+    let v = n;
+    while (v >= 1024 && i < units.length - 1) { v /= 1024; i += 1; }
+    return (v >= 10 || i === 0 ? Math.round(v) : v.toFixed(1)) + ' ' + units[i];
+  }
+
+  function dateText(ms) {
+    const loc = LANG === 'zh' ? 'zh-CN' : 'en-US';
+    return new Date(ms).toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function dateTimeText(ms) {
+    const loc = LANG === 'zh' ? 'zh-CN' : 'en-US';
+    const d = new Date(ms);
+    return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' }) +
+      ' ' + d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function extensionFor(mime) {
+    const m = String(mime || '').toLowerCase();
+    if (m.includes('mpeg') || m.includes('mp3')) return '.mp3';
+    if (m.includes('mp4') || m.includes('m4a') || m.includes('aac')) return '.m4a';
+    if (m.includes('wav')) return '.wav';
+    return '.ogg';
+  }
+
+  const ICONS = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.52.85l11.2-6.8a1 1 0 0 0 0-1.7L9.52 4.35A1 1 0 0 0 8 5.2z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/></svg>',
+    download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 11l4.5 4.5L16.5 11"/><path d="M5 19.5h14"/></svg>',
+  };
+
+  function buildClip(clip, index, shareId) {
+    const card = document.createElement('article');
+    card.className = 'clip';
+
+    const head = document.createElement('div');
+    head.className = 'clip-head';
+    const idx = document.createElement('span');
+    idx.className = 'idx';
+    idx.textContent = String(index + 1).padStart(2, '0');
+    const titles = document.createElement('div');
+    const h2 = document.createElement('h2');
+    h2.className = 'clip-title';
+    h2.textContent = clip.title || ('#' + clip.uid.slice(0, 8));
+    const meta = document.createElement('p');
+    meta.className = 'meta';
+    meta.textContent = [dateText(clip.created_at), bytes(clip.size)].filter(Boolean).join(' · ');
+    titles.append(h2, meta);
+    head.append(idx, titles);
+    card.appendChild(head);
+
+    const audioUrl = shareAudioUrl(shareId, clip);
+    const audio = document.createElement('audio');
+    audio.preload = 'metadata';
+    audio.src = audioUrl;
+
+    const player = document.createElement('div');
+    player.className = 'player';
+
+    const play = document.createElement('button');
+    play.type = 'button';
+    play.className = 'play';
+    play.innerHTML = ICONS.play;
+    play.setAttribute('aria-label', t('play'));
+
+    const cur = document.createElement('span');
+    cur.className = 'time cur';
+    cur.textContent = '0:00';
+
+    const track = document.createElement('div');
+    track.className = 'track';
+    const fill = document.createElement('div');
+    fill.className = 'fill';
+    const seek = document.createElement('input');
+    seek.type = 'range';
+    seek.className = 'seek';
+    seek.min = '0';
+    seek.max = '1000';
+    seek.step = '1';
+    seek.value = '0';
+    seek.setAttribute('aria-label', t('play'));
+    track.append(fill, seek);
+
+    const dur = document.createElement('span');
+    dur.className = 'time dur';
+    dur.textContent = t('noDuration');
+
+    player.append(play, cur, track, dur);
+    // Downloads are only offered when the sender left them on for this link.
+    if (!share || share.allow_download !== false) {
+      const dl = document.createElement('a');
+      dl.className = 'dl';
+      dl.href = shareAudioUrl(shareId, clip, 'dl=1');
+      dl.download = (clip.title || 'recording') + extensionFor(clip.mime);
+      dl.innerHTML = ICONS.download;
+      dl.setAttribute('aria-label', t('download'));
+      dl.title = t('download');
+      player.append(dl);
+    }
+    card.append(player, audio);
+
+    let dragging = false;
+    function syncProgress() {
+      const total = audio.duration;
+      if (!Number.isFinite(total) || total <= 0) return;
+      const ratio = Math.min(1, Math.max(0, audio.currentTime / total));
+      fill.style.width = (ratio * 100) + '%';
+      if (!dragging) seek.value = String(Math.round(ratio * 1000));
+      cur.textContent = clock(audio.currentTime);
+    }
+    function syncPlayState() {
+      play.innerHTML = audio.paused ? ICONS.play : ICONS.pause;
+      play.setAttribute('aria-label', audio.paused ? t('play') : t('pause'));
+    }
+
+    play.addEventListener('click', () => {
+      if (audio.paused) {
+        // One player at a time: pause the others on the page.
+        document.querySelectorAll('audio').forEach((other) => { if (other !== audio) other.pause(); });
+        const started = audio.play();
+        if (started && started.catch) started.catch(() => {});
+      } else {
+        audio.pause();
+      }
+    });
+    audio.addEventListener('play', syncPlayState);
+    audio.addEventListener('pause', syncPlayState);
+    audio.addEventListener('ended', () => { syncPlayState(); syncProgress(); });
+    audio.addEventListener('loadedmetadata', () => {
+      dur.textContent = clock(audio.duration);
+      syncProgress();
+    });
+    audio.addEventListener('durationchange', () => { dur.textContent = clock(audio.duration); });
+    audio.addEventListener('timeupdate', syncProgress);
+    seek.addEventListener('input', () => {
+      dragging = true;
+      const total = audio.duration;
+      if (Number.isFinite(total) && total > 0) {
+        const ratio = Number(seek.value) / 1000;
+        fill.style.width = (ratio * 100) + '%';
+        cur.textContent = clock(total * ratio);
+      }
+    });
+    seek.addEventListener('change', () => {
+      const total = audio.duration;
+      if (Number.isFinite(total) && total > 0) {
+        audio.currentTime = (Number(seek.value) / 1000) * total;
+      }
+      dragging = false;
+      syncProgress();
+    });
+
+    return card;
+  }
+
+  let share = null;
+  let grantToken = '';
+  let gateNote = '';
+
+  function shareAudioUrl(shareId, clip, extra) {
+    const base = '/v1/shares/' + encodeURIComponent(shareId) + '/clips/' + encodeURIComponent(clip.uid) + '/audio';
+    const params = [];
+    if (grantToken) params.push('k=' + encodeURIComponent(grantToken));
+    if (extra) params.push(extra);
+    return params.length ? base + '?' + params.join('&') : base;
+  }
+
+  function render() {
+    if (!share) return;
+    document.title = (share.note || t('title')) + ' · Nomily';
+    $('share-title').textContent = share.note || t('title');
+
+    const sub = $('share-sub');
+    sub.textContent = '';
+    const parts = [];
+    if (share.clips.length > 0) parts.push(t('count', { n: share.clips.length }));
+    if (share.expires_at == null) parts.push(t('expiresNever'));
+    else parts.push(t('expiresAt', { date: dateTimeText(share.expires_at) }));
+    parts.forEach((text, i) => {
+      if (i > 0) {
+        const sep = document.createElement('span');
+        sep.className = 'sep';
+        sep.textContent = '/';
+        sub.appendChild(sep);
+      }
+      const span = document.createElement('span');
+      span.textContent = text;
+      sub.appendChild(span);
+    });
+
+    const list = $('clips');
+    list.textContent = '';
+    if (share.clips.length === 0) {
+      const box = document.createElement('div');
+      box.className = 'state';
+      const title = document.createElement('h2');
+      title.textContent = t('emptyTitle');
+      const body = document.createElement('p');
+      body.textContent = t('emptyBody');
+      box.append(title, body);
+      list.appendChild(box);
+    } else {
+      share.clips.forEach((clip, i) => list.appendChild(buildClip(clip, i, share.id)));
+    }
+    $('loading').classList.add('hidden');
+    $('error').classList.add('hidden');
+    $('content').classList.remove('hidden');
+  }
+
+  let shareId = '';
+
+  function hideAll() {
+    $('loading').classList.add('hidden');
+    $('content').classList.add('hidden');
+    $('error').classList.add('hidden');
+    $('gate').classList.add('hidden');
+  }
+  function fail() {
+    hideAll();
+    $('error').classList.remove('hidden');
+  }
+  function showGate() {
+    hideAll();
+    $('gate').classList.remove('hidden');
+    $('gate-err').textContent = gateNote ? t(gateNote) : '';
+    const input = $('gate-passcode');
+    if (!input.disabled) setTimeout(() => input.focus(), 30);
+  }
+
+  async function load() {
+    try {
+      const headers = { accept: 'application/json' };
+      if (grantToken) headers['x-share-token'] = grantToken;
+      const res = await fetch('/v1/shares/' + encodeURIComponent(shareId), { headers });
+      if (res.status === 401) {
+        // The cached grant can go stale (revoked, re-keyed or expired); drop it and ask again.
+        grantToken = '';
+        sessionStorage.removeItem('nomily.share.grant.' + shareId);
+        showGate();
+        return;
+      }
+      if (!res.ok) { fail(); return; }
+      share = await res.json();
+      render();
+    } catch {
+      fail();
+    }
+  }
+
+  $('gate-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const input = $('gate-passcode');
+    const button = $('gate-submit');
+    const code = input.value.trim();
+    if (!code) { input.focus(); return; }
+    button.disabled = true;
+    button.textContent = t('gateChecking');
+    $('gate-err').textContent = '';
+    gateNote = '';
+    try {
+      const res = await fetch('/v1/shares/' + encodeURIComponent(shareId) + '/unlock', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify({ passcode: code }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        grantToken = data.token || '';
+        if (grantToken) sessionStorage.setItem('nomily.share.grant.' + shareId, grantToken);
+        input.value = '';
+        $('loading').classList.remove('hidden');
+        $('gate').classList.add('hidden');
+        await load();
+        if (!share) showGate();
+      } else {
+        gateNote = 'gateWrong';
+        $('gate-err').textContent = t('gateWrong');
+        input.select();
+      }
+    } catch {
+      gateNote = 'gateWrong';
+      $('gate-err').textContent = t('gateWrong');
+    } finally {
+      button.disabled = false;
+      button.textContent = t('gateBtn');
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.lang-switch [data-lang]');
+    if (!btn) return;
+    const next = btn.dataset.lang;
+    if (next !== 'zh' && next !== 'en') return;
+    LANG = next;
+    localStorage.setItem(LANG_KEY, next);
+    applyI18n();
+    if (share) render();
+    else if (!$('loading').classList.contains('hidden')) $('loading').querySelector('p').textContent = t('loading');
+    if (!$('gate').classList.contains('hidden')) $('gate-err').textContent = gateNote ? t(gateNote) : '';
+  });
+
+  applyI18n();
+  shareId = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+  if (!shareId) {
+    fail();
+  } else {
+    grantToken = sessionStorage.getItem('nomily.share.grant.' + shareId) || '';
+    load();
+  }
+})();
+</script>
+</body>
+</html>

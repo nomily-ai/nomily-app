@@ -10,7 +10,8 @@ import type { SyncService, QuotaExceeded } from './sync.js';
 import type { McpService } from './mcp.js';
 import type { WebhookService } from './webhooks.js';
 import type { AskService } from './ask.js';
-import type { AdminRole, AdminUser, Op, Principal, Scope, Tenant } from './types.js';
+import { ShareService } from './shares.js';
+import type { AdminRole, AdminUser, Clip, Op, Principal, Scope, Tenant } from './types.js';
 import { ADMIN_ROLES } from './types.js';
 import { log } from './log.js';
 
@@ -24,6 +25,7 @@ export interface Services {
   hooks: WebhookService;
   ask: AskService;
   settings?: SettingsService;
+  shares?: ShareService;
 }
 
 interface RpcBody {
@@ -45,6 +47,78 @@ const adminPage = ((): string | null => {
     return null;
   }
 })();
+
+/**
+ * Recipient-facing page for `/s/<id>`. It is plain static markup: the page
+ * itself fetches the share metadata and streams audio through the public
+ * routes below, so the same file works for every link.
+ */
+const sharePage = ((): string | null => {
+  try {
+    return readFileSync(new URL('../share/index.html', import.meta.url), 'utf8');
+  } catch {
+    return null;
+  }
+})();
+
+/**
+ * Stream one clip with Range support. Shared by the device audio route and
+ * the public share route: both players probe with `bytes=0-1` first and seek
+ * by asking for new windows.
+ */
+async function streamAudio(
+  request: FastifyRequest,
+  reply: FastifyReply,
+  probe: { clip: Clip; size: number },
+  open: (range?: { start: number; end: number }) => Promise<NodeJS.ReadableStream | null>,
+): Promise<unknown> {
+  const total = probe.size;
+
+  // Range is resolved before any audio headers go out: once content-type is
+  // audio/*, Fastify rejects a JSON error body for the same reply.
+  const range = parseRange(request.headers.range, total);
+  if (range === 'unsatisfiable') {
+    reply.code(416).header('content-range', `bytes */${total}`);
+    return reply.send({ error: 'range not satisfiable', size: total });
+  }
+
+  const status = range ? 206 : 200;
+  const length = range ? range.end - range.start + 1 : total;
+  // Clip titles are user text and often not ASCII (a Chinese title would make
+  // Node reject the whole response as an invalid header). Send an ASCII
+  // fallback plus the RFC 5987 UTF-8 form so browsers show the real name.
+  const rawName = probe.clip.title.replace(/["\\\r\n]/g, '').trim() || probe.clip.uid;
+  const asciiName = rawName.replace(/[^\x20-\x7e]/g, '_') || 'recording';
+  const encodedName = encodeURIComponent(rawName).replace(/['()*]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  const headers: Record<string, string | number> = {
+    'accept-ranges': 'bytes',
+    'content-type': probe.clip.mime,
+    'content-length': length,
+    'content-disposition': `inline; filename="${asciiName}"; filename*=UTF-8''${encodedName}`,
+    'cache-control': 'private, max-age=0, must-revalidate',
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'no-referrer',
+  };
+  if (range) headers['content-range'] = `bytes ${range.start}-${range.end}/${total}`;
+
+  if (request.method === 'HEAD') {
+    // Fastify rewrites content-length to 0 on an empty body. A player probing
+    // with HEAD needs the real size, so answer straight on the socket.
+    reply.hijack();
+    reply.raw.writeHead(status, headers);
+    reply.raw.end();
+    return;
+  }
+
+  const stream = await open(range ?? undefined);
+  if (!stream) {
+    reply.code(404).send({ error: 'audio not available' });
+    return;
+  }
+  reply.code(status);
+  for (const [name, value] of Object.entries(headers)) reply.header(name, String(value));
+  return reply.send(stream);
+}
 
 function unauthorized(reply: FastifyReply): void {
   reply.code(401).send({ error: 'unauthorized' });
@@ -85,6 +159,7 @@ function parseRange(header: string | undefined, size: number): { start: number; 
 export function buildServer(services: Services): FastifyInstance {
   const { config, store, auth, sync, mcp, hooks, ask } = services;
   const settings = services.settings ?? new SettingsService(store, config);
+  const shares = services.shares ?? new ShareService(store, sync, config);
   const app = Fastify({ logger: false, bodyLimit: 64 * 1024 * 1024 });
 
   app.addContentTypeParser('application/octet-stream', { parseAs: 'buffer' }, (_request, body, done) => {
@@ -177,7 +252,7 @@ export function buildServer(services: Services): FastifyInstance {
     // it speaks so a client can check compatibility before calling /v1/mcp.
     bridgeVersion: '1.0.0',
     contractVersion: '1.0.0',
-    capabilities: ['tools', 'sync', 'audio', 'ask', 'webhooks'],
+    capabilities: ['tools', 'sync', 'audio', 'ask', 'webhooks', 'shares'],
     stores: { records: config.storeDriver, audio: config.blobDriver },
   }));
 
@@ -199,6 +274,7 @@ export function buildServer(services: Services): FastifyInstance {
       { id: 'tools', enabled: true, label: 'MCP 工具（Agent 可调用）', count: mcp.tools().length },
       { id: 'ask', enabled: true, label: '基于镜像记忆的问答' },
       { id: 'webhooks', enabled: true, label: '事件 Webhook（录完/转录完自动通知）' },
+      { id: 'shares', enabled: true, label: '录音分享链接（免登录播放）' },
       { id: 'llm', enabled: Boolean(llm), label: '服务端大模型（问答与摘要）', detail: llm?.model },
       { id: 'mail', enabled: Boolean(mail.relayUrl), label: '邮件通知（转录完成）' },
     ],
@@ -641,6 +717,56 @@ export function buildServer(services: Services): FastifyInstance {
     return { ok: true, purged: 'audio', kept: 'transcript' };
   });
 
+  // --- share links (console) ------------------------------------------------
+  // A share is a capability URL: listening needs no console account. Only
+  // admins and owners may mint, list or revoke them; viewers stay read-only.
+  app.get('/v1/admin/shares', async (request, reply) => {
+    if (!(await adminWrite(request, reply))) return;
+    const tenant = await tenantOf(request);
+    return { items: await shares.list(tenant.id) };
+  });
+
+  app.post('/v1/admin/shares', async (request, reply) => {
+    if (!(await adminWrite(request, reply))) return;
+    const tenant = await tenantOf(request);
+    const session = sessionOf(request);
+    const body = (request.body ?? {}) as {
+      clip_uids?: unknown; note?: unknown; expires_in_days?: unknown;
+      expires_in_seconds?: unknown; expires_in_hours?: unknown;
+      allow_download?: unknown; passcode?: unknown;
+    };
+    try {
+      const share = await shares.create(tenant, `admin:${session.email}`, {
+        clipUids: body.clip_uids,
+        note: body.note,
+        expiresInDays: body.expires_in_days,
+        expiresInSeconds: body.expires_in_seconds,
+        expiresInHours: body.expires_in_hours,
+        allowDownload: body.allow_download,
+        passcode: body.passcode,
+      });
+      log.info('shares', 'share link created from admin', {
+        tenant: tenant.id, share: share.id.slice(0, 6), clips: share.clips.length,
+      });
+      return { share };
+    } catch (error) {
+      reply.code(400).send({ error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  app.delete('/v1/admin/shares/:id', async (request, reply) => {
+    if (!(await adminWrite(request, reply))) return;
+    const tenant = await tenantOf(request);
+    const { id } = request.params as { id: string };
+    const ok = await shares.revoke(tenant.id, id, `admin:${sessionOf(request).email}`);
+    if (!ok) {
+      reply.code(404).send({ error: 'share not found' });
+      return;
+    }
+    log.info('shares', 'share link revoked from admin', { tenant: tenant.id, share: id.slice(0, 6) });
+    return { ok: true };
+  });
+
   app.get('/v1/admin/integrations', async (request, reply) => {
     if (!(await adminOf(request, reply))) return;
     const tenant = await tenantOf(request);
@@ -997,44 +1123,10 @@ function mcpClientConfigs(endpoint: string, key: string): Record<string, unknown
       reply.code(404).send({ error: 'audio not available' });
       return;
     }
-    const total = probe.size;
-
-    // Range is resolved before any audio headers go out: once content-type is
-    // audio/*, Fastify rejects a JSON error body for the same reply.
-    const range = parseRange(request.headers.range, total);
-    if (range === 'unsatisfiable') {
-      reply.code(416).header('content-range', `bytes */${total}`);
-      return reply.send({ error: 'range not satisfiable', size: total });
-    }
-
-    const status = range ? 206 : 200;
-    const length = range ? range.end - range.start + 1 : total;
-    const headers: Record<string, string | number> = {
-      'accept-ranges': 'bytes',
-      'content-type': probe.clip.mime,
-      'content-length': length,
-      'content-disposition': `inline; filename="${probe.clip.title.replace(/"/g, '')}"`,
-      'cache-control': 'private, max-age=0, must-revalidate',
-    };
-    if (range) headers['content-range'] = `bytes ${range.start}-${range.end}/${total}`;
-
-    if (request.method === 'HEAD') {
-      // Fastify rewrites content-length to 0 on an empty body. A player probing
-      // with HEAD needs the real size, so answer straight on the socket.
-      reply.hijack();
-      reply.raw.writeHead(status, headers);
-      reply.raw.end();
-      return;
-    }
-
-    const found = await sync.openAudio(principal.tenant_id, uid, range ?? undefined);
-    if (!found) {
-      reply.code(404).send({ error: 'audio not available' });
-      return;
-    }
-    reply.code(status);
-    for (const [name, value] of Object.entries(headers)) reply.header(name, String(value));
-    return reply.send(found.stream);
+    return streamAudio(request, reply, probe, async (range) => {
+      const found = await sync.openAudio(principal.tenant_id, uid, range);
+      return found?.stream ?? null;
+    });
   });
 
   app.delete('/v1/audio/:uid', async (request, reply) => {
@@ -1117,6 +1209,89 @@ function mcpClientConfigs(endpoint: string, key: string): Record<string, unknown
     } catch (error) {
       reply.code(502).send({ error: error instanceof Error ? error.message : String(error) });
     }
+  });
+
+  // --- public share links ---------------------------------------------------
+  // These routes carry no session: the unguessable share id in the path is the
+  // capability. Everything else stays scoped to the share's own clip list.
+  app.get('/s/:id', async (_request, reply) => {
+    if (!sharePage) {
+      reply.code(404).send({ error: 'share page not bundled' });
+      return;
+    }
+    reply.header('cache-control', 'no-store');
+    reply.header('referrer-policy', 'no-referrer');
+    reply.header('x-robots-tag', 'noindex, nofollow');
+    reply.header('x-content-type-options', 'nosniff');
+    reply.type('text/html; charset=utf-8');
+    return reply.send(sharePage);
+  });
+
+  // The visitor grant travels in `?k=` (an <audio> element cannot set headers)
+  // or in the `x-share-token` header for fetch calls.
+  const shareGrant = (request: FastifyRequest): string => {
+    const query = (request.query ?? {}) as { k?: unknown };
+    const header = request.headers['x-share-token'];
+    const raw = (typeof query.k === 'string' && query.k) || (typeof header === 'string' ? header : '');
+    return raw.trim();
+  };
+
+  app.get('/v1/shares/:id', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const result = await shares.publicView(id, shareGrant(request));
+    if (result.status === 'missing') {
+      reply.header('cache-control', 'no-store');
+      reply.code(404).send({ error: 'share not found or expired', code: 'missing' });
+      return;
+    }
+    if (result.status === 'passcode') {
+      reply.header('cache-control', 'no-store');
+      reply.code(401).send({ error: 'passcode required', code: 'passcode_required' });
+      return;
+    }
+    await shares.recordView(id);
+    reply.header('cache-control', 'no-store');
+    reply.header('referrer-policy', 'no-referrer');
+    reply.header('x-robots-tag', 'noindex, nofollow');
+    return result.view;
+  });
+
+  app.post('/v1/shares/:id/unlock', async (request, reply) => {
+    const { id } = request.params as { id: string };
+    const body = (request.body ?? {}) as { passcode?: unknown };
+    const grant = await shares.unlock(id, String(body.passcode ?? ''));
+    reply.header('cache-control', 'no-store');
+    reply.header('referrer-policy', 'no-referrer');
+    if (!grant) {
+      // A missing or expired share and a wrong passcode look the same on purpose.
+      reply.code(401).send({ error: 'passcode incorrect or link inactive', code: 'passcode_invalid' });
+      return;
+    }
+    return grant;
+  });
+
+  app.get('/v1/shares/:id/clips/:uid/audio', async (request, reply) => {
+    const { id, uid } = request.params as { id: string; uid: string };
+    const result = await shares.probeSharedAudio(id, uid, shareGrant(request));
+    if (result.status === 'missing') {
+      reply.code(404).send({ error: 'audio not available' });
+      return;
+    }
+    if (result.status === 'passcode') {
+      reply.code(401).send({ error: 'passcode required', code: 'passcode_required' });
+      return;
+    }
+    const wantsDownload = String((request.query as { dl?: unknown }).dl ?? '') === '1';
+    if (wantsDownload && result.share.allow_download === false) {
+      reply.code(403).send({ error: 'downloads are disabled for this link', code: 'download_disabled' });
+      return;
+    }
+    reply.header('referrer-policy', 'no-referrer');
+    reply.header('x-robots-tag', 'noindex, nofollow');
+    return streamAudio(request, reply, result.probe, async (range) => {
+      const found = await shares.openSharedAudio(id, uid, range, shareGrant(request));
+      return found?.stream ?? null;
+    });
   });
 
   // --- admin ui -----------------------------------------------------------

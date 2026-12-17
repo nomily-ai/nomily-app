@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import type {
   AccessEntry, AdminRole, AdminUser, Clip, Delivery, Device, DomainEvent, Entity, Integration, Op,
-  RecordRow, Tenant, UploadState, Webhook,
+  RecordRow, ShareLink, Tenant, UploadState, Webhook,
 } from '../types.js';
 import type { Store } from './store.js';
 
@@ -63,6 +63,15 @@ CREATE TABLE IF NOT EXISTS admin_users (
 CREATE INDEX IF NOT EXISTS idx_admin_users_tenant ON admin_users(tenant_id);
 CREATE TABLE IF NOT EXISTS settings (
   key text PRIMARY KEY, value text NOT NULL, updated_at bigint NOT NULL);
+CREATE TABLE IF NOT EXISTS shares (
+  id text PRIMARY KEY, tenant_id text NOT NULL, clip_uids text[] NOT NULL,
+  note text NOT NULL DEFAULT '', created_by text NOT NULL, created_at bigint NOT NULL,
+  expires_at bigint, revoked boolean NOT NULL DEFAULT false,
+  views int NOT NULL DEFAULT 0, last_viewed_at bigint,
+  allow_download boolean NOT NULL DEFAULT true, passcode_hash text);
+CREATE INDEX IF NOT EXISTS idx_shares_tenant ON shares(tenant_id, created_at DESC);
+ALTER TABLE shares ADD COLUMN IF NOT EXISTS allow_download boolean NOT NULL DEFAULT true;
+ALTER TABLE shares ADD COLUMN IF NOT EXISTS passcode_hash text;
 `;
 
 function rowToRecord(row: Record<string, unknown>): RecordRow {
@@ -495,6 +504,38 @@ export class PostgresStore implements Store {
     return (rowCount ?? 0) > 0;
   }
 
+  // --- share links -------------------------------------------------------
+
+  async putShare(share: ShareLink) {
+    await this.pool.query(
+      `INSERT INTO shares (id, tenant_id, clip_uids, note, created_by, created_at, expires_at, allow_download, passcode_hash, revoked, views, last_viewed_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+       ON CONFLICT (id) DO UPDATE SET clip_uids=$3, note=$4, expires_at=$7, allow_download=$8, passcode_hash=$9, revoked=$10, views=$11, last_viewed_at=$12`,
+      [share.id, share.tenant_id, share.clip_uids, share.note, share.created_by,
+        share.created_at, share.expires_at, share.allow_download, share.passcode_hash,
+        share.revoked, share.views, share.last_viewed_at],
+    );
+  }
+  async getShare(id: string) {
+    const { rows } = await this.pool.query('SELECT * FROM shares WHERE id=$1', [id]);
+    return rows[0] ? rowToShare(rows[0]) : null;
+  }
+  async listShares(tenantId: string) {
+    const { rows } = await this.pool.query(
+      'SELECT * FROM shares WHERE tenant_id=$1 ORDER BY created_at DESC', [tenantId],
+    );
+    return rows.map(rowToShare);
+  }
+  async revokeShare(id: string, tenantId: string) {
+    const result = await this.pool.query(
+      'UPDATE shares SET revoked=true WHERE id=$1 AND tenant_id=$2', [id, tenantId],
+    );
+    return (result.rowCount ?? 0) > 0;
+  }
+  async touchShareView(id: string, at: number) {
+    await this.pool.query('UPDATE shares SET views=views+1, last_viewed_at=$2 WHERE id=$1', [id, at]);
+  }
+
   async getSetting(key: string) {
     const { rows } = await this.pool.query('SELECT value FROM settings WHERE key=$1', [key]);
     return (rows[0]?.value as string | undefined) ?? null;
@@ -516,6 +557,23 @@ export class PostgresStore implements Store {
   async deleteSetting(key: string) {
     await this.pool.query('DELETE FROM settings WHERE key=$1', [key]);
   }
+}
+
+function rowToShare(row: Record<string, unknown>): ShareLink {
+  return {
+    id: row.id as string,
+    tenant_id: row.tenant_id as string,
+    clip_uids: (row.clip_uids as string[] | null) ?? [],
+    note: (row.note as string | null) ?? '',
+    created_by: (row.created_by as string | null) ?? '',
+    created_at: Number(row.created_at),
+    expires_at: row.expires_at == null ? null : Number(row.expires_at),
+    allow_download: row.allow_download == null ? true : Boolean(row.allow_download),
+    passcode_hash: (row.passcode_hash as string | null) ?? null,
+    revoked: Boolean(row.revoked),
+    views: Number(row.views ?? 0),
+    last_viewed_at: row.last_viewed_at == null ? null : Number(row.last_viewed_at),
+  };
 }
 
 function rowToAdminUser(row: Record<string, unknown>): AdminUser {

@@ -701,6 +701,345 @@ describe('console accounts and service settings', () => {
   });
 });
 
+describe('share links', () => {
+  async function consoleHeaders(): Promise<Record<string, string>> {
+    const login = await harness.app.inject({
+      method: 'POST', url: '/v1/admin/login',
+      payload: { email: 'admin@test.local', password: 'password' },
+    });
+    assert.equal(login.statusCode, 200);
+    return { authorization: `Bearer ${login.json().token as string}` };
+  }
+
+  async function uploadClip(content: Buffer, filename = 'a.ogg'): Promise<string> {
+    const device = await pair();
+    const headers = { authorization: `Bearer ${device.token}` };
+    const sha = createHash('sha256').update(content).digest('hex');
+    const begun = await harness.app.inject({
+      method: 'POST', url: '/v1/audio/uploads', headers,
+      payload: { sha256: sha, size: content.length, filename, mime: 'audio/ogg' },
+    });
+    assert.equal(begun.statusCode, 200);
+    const upload = begun.json();
+    await harness.app.inject({
+      method: 'PUT', url: `/v1/audio/uploads/${upload.id}/chunks/0`,
+      headers: { ...headers, 'content-type': 'application/octet-stream' },
+      payload: content,
+    });
+    const completed = await harness.app.inject({
+      method: 'POST', url: `/v1/audio/uploads/${upload.id}/complete`, headers, payload: {},
+    });
+    assert.equal(completed.statusCode, 200);
+    return upload.id as string;
+  }
+
+  async function makeShare(
+    headers: Record<string, string>,
+    clipUids: string[],
+    extra: Record<string, unknown> = {},
+  ): Promise<{
+    id: string; url: string; note: string; expires_at: number | null;
+    allow_download: boolean; has_passcode: boolean;
+    clips: { uid: string; title: string }[];
+  }> {
+    const res = await harness.app.inject({
+      method: 'POST', url: '/v1/admin/shares', headers,
+      payload: { clip_uids: clipUids, ...extra },
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    return res.json().share;
+  }
+
+  it('streams one or several clips through a link without a console session', async () => {
+    const headers = await consoleHeaders();
+    const first = Buffer.from('first clip bytes');
+    const second = Buffer.from('0123456789abcdef');
+    const a = await uploadClip(first, 'Morning standup.ogg');
+    const b = await uploadClip(second, 'Evening notes.ogg');
+    const notShared = await uploadClip(Buffer.from('keep private'), 'Private.ogg');
+
+    const share = await makeShare(headers, [a, b], { note: '给产品组' });
+    assert.match(share.id, /^sh_[A-Za-z0-9_-]{20,}$/);
+    assert.ok(share.url.endsWith('/s/' + share.id));
+    assert.equal(share.note, '给产品组');
+    assert.deepEqual(share.clips.map((clip) => clip.uid), [a, b]);
+
+    // The page and metadata need no Authorization header.
+    const page = await harness.app.inject({ method: 'GET', url: `/s/${share.id}` });
+    assert.equal(page.statusCode, 200);
+    assert.match(page.headers['content-type'] as string, /text\/html/);
+    assert.equal(page.headers['referrer-policy'], 'no-referrer');
+
+    const meta = await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}` });
+    assert.equal(meta.statusCode, 200);
+    assert.equal(meta.json().clips.length, 2);
+    assert.equal(meta.json().clips[0].uid, a);
+    assert.equal(meta.json().clips[0].title, 'Morning standup.ogg');
+    assert.equal(meta.json().tenant_id, undefined);
+
+    // Range streaming works like the device route, so a browser player can seek.
+    const part = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${share.id}/clips/${b}/audio`, headers: { range: 'bytes=2-5' },
+    });
+    assert.equal(part.statusCode, 206);
+    assert.equal(part.headers['content-range'], `bytes 2-5/${second.length}`);
+    assert.equal(part.rawPayload.toString(), '2345');
+    const whole = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${share.id}/clips/${a}/audio`,
+    });
+    assert.equal(whole.statusCode, 200);
+    assert.equal(whole.rawPayload.toString(), first.toString());
+
+    // A clip outside the share is not reachable through it.
+    const outsider = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${share.id}/clips/${notShared}/audio`,
+    });
+    assert.equal(outsider.statusCode, 404);
+    const unknownShare = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/sh_does_not_exist/clips/${a}/audio`,
+    });
+    assert.equal(unknownShare.statusCode, 404);
+
+    // Opening the link page counts a view.
+    const list = await harness.app.inject({ method: 'GET', url: '/v1/admin/shares', headers });
+    assert.equal(list.statusCode, 200);
+    assert.equal(list.json().items[0].views, 1);
+    assert.ok(list.json().items[0].last_viewed_at > 0);
+  });
+
+  it('expires after a week by default and accepts an explicit no-expiry link', async () => {
+    const headers = await consoleHeaders();
+    const a = await uploadClip(Buffer.from('expiry probe'));
+
+    const week = await makeShare(headers, [a]);
+    const weekMs = 7 * 24 * 60 * 60 * 1000;
+    assert.ok(week.expires_at !== null);
+    assert.ok(Math.abs(week.expires_at - (Date.now() + weekMs)) < 60_000);
+
+    const forever = await makeShare(headers, [a], { expires_in_days: null });
+    assert.equal(forever.expires_at, null);
+
+    for (const payload of [
+      { clip_uids: [] },
+      { clip_uids: ['missing-uid'] },
+      { clip_uids: [a], expires_in_days: 0 },
+      { clip_uids: [a], expires_in_days: 9999 },
+    ]) {
+      const bad = await harness.app.inject({ method: 'POST', url: '/v1/admin/shares', headers, payload });
+      assert.equal(bad.statusCode, 400, JSON.stringify(payload));
+    }
+  });
+
+  it('streams clips whose title is not ASCII', async () => {
+    // A raw non-ASCII character in content-disposition makes Node reject the
+    // response, so the header has to carry an ASCII fallback plus filename*.
+    const headers = await consoleHeaders();
+    const a = await uploadClip(Buffer.from('chinese title audio'), '2026-12-17 客户需求确认.ogg');
+    const share = await makeShare(headers, [a]);
+    const res = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${share.id}/clips/${a}/audio`,
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.rawPayload.toString(), 'chinese title audio');
+    const disposition = res.headers['content-disposition'] as string;
+    assert.match(disposition, /filename\*=UTF-8''/);
+    assert.match(disposition, /%E5%AE%A2%E6%88%B7/);
+    assert.ok(/^[\x20-\x7e]+$/.test(disposition), 'header must stay ASCII');
+  });
+
+  it('stops serving a link once it is revoked or past its expiry', async () => {
+    const headers = await consoleHeaders();
+    const a = await uploadClip(Buffer.from('revoke me'));
+    const share = await makeShare(headers, [a]);
+
+    const revoked = await harness.app.inject({ method: 'DELETE', url: `/v1/admin/shares/${share.id}`, headers });
+    assert.equal(revoked.statusCode, 200);
+    assert.equal((await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}` })).statusCode, 404);
+    assert.equal((await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}/clips/${a}/audio` })).statusCode, 404);
+
+    const expiring = await makeShare(headers, [a]);
+    const stored = await harness.store.getShare(expiring.id);
+    assert.ok(stored);
+    await harness.store.putShare({ ...stored, expires_at: Date.now() - 1000 });
+    assert.equal((await harness.app.inject({ method: 'GET', url: `/v1/shares/${expiring.id}` })).statusCode, 404);
+    assert.equal((await harness.app.inject({ method: 'GET', url: `/v1/shares/${expiring.id}/clips/${a}/audio` })).statusCode, 404);
+
+    const listed = await harness.app.inject({ method: 'GET', url: '/v1/admin/shares', headers });
+    const items = listed.json().items as { id: string; revoked: boolean; expired: boolean }[];
+    assert.equal(items.find((item) => item.id === share.id)?.revoked, true);
+    assert.equal(items.find((item) => item.id === expiring.id)?.expired, true);
+  });
+
+  it('keeps share management to admins of the space that owns the clips', async () => {
+    const headers = await consoleHeaders();
+    const a = await uploadClip(Buffer.from('tenant scoped'));
+    const share = await makeShare(headers, [a]);
+
+    // A viewer in the same space may read the console but not mint or list links.
+    const overview = await harness.app.inject({ method: 'GET', url: '/v1/admin/overview', headers });
+    const tenantId = overview.json().tenant.id as string;
+    const viewerCreated = await harness.app.inject({
+      method: 'POST', url: '/v1/admin/users', headers,
+      payload: { email: 'viewer@test.local', password: 'viewer-password', role: 'viewer', tenantId },
+    });
+    assert.equal(viewerCreated.statusCode, 200);
+    const viewerLogin = await harness.app.inject({
+      method: 'POST', url: '/v1/admin/login',
+      payload: { email: 'viewer@test.local', password: 'viewer-password' },
+    });
+    const viewer = { authorization: `Bearer ${viewerLogin.json().token as string}` };
+    assert.equal((await harness.app.inject({ method: 'GET', url: '/v1/admin/shares', headers: viewer })).statusCode, 403);
+    assert.equal((await harness.app.inject({
+      method: 'POST', url: '/v1/admin/shares', headers: viewer, payload: { clip_uids: [a] },
+    })).statusCode, 403);
+
+    // Another space neither sees the share nor can revoke it.
+    await harness.app.inject({
+      method: 'POST', url: '/v1/admin/users', headers,
+      payload: { email: 'other@test.local', password: 'other-password', role: 'admin' },
+    });
+    const otherLogin = await harness.app.inject({
+      method: 'POST', url: '/v1/admin/login',
+      payload: { email: 'other@test.local', password: 'other-password' },
+    });
+    const other = { authorization: `Bearer ${otherLogin.json().token as string}` };
+    const otherList = await harness.app.inject({ method: 'GET', url: '/v1/admin/shares', headers: other });
+    assert.equal(otherList.statusCode, 200);
+    assert.equal(otherList.json().items.length, 0);
+    assert.equal((await harness.app.inject({
+      method: 'DELETE', url: `/v1/admin/shares/${share.id}`, headers: other,
+    })).statusCode, 404);
+    // The original link is untouched.
+    assert.equal((await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}` })).statusCode, 200);
+
+    // No session, no management routes.
+    assert.equal((await harness.app.inject({ method: 'GET', url: '/v1/admin/shares' })).statusCode, 403);
+    assert.equal((await harness.app.inject({
+      method: 'POST', url: '/v1/admin/shares', payload: { clip_uids: [a] },
+    })).statusCode, 403);
+  });
+
+  it('accepts hour, day, custom and no-expiry windows', async () => {
+    const headers = await consoleHeaders();
+    const a = await uploadClip(Buffer.from('expiry windows'));
+    const day = await makeShare(headers, [a], { expires_in_seconds: 24 * 3600 });
+    assert.ok(day.expires_at !== null);
+    assert.ok(Math.abs(day.expires_at - (Date.now() + 24 * 3600_000)) < 60_000);
+    const month = await makeShare(headers, [a], { expires_in_seconds: 30 * 86400 });
+    assert.ok(month.expires_at !== null);
+    assert.ok(Math.abs(month.expires_at - (Date.now() + 30 * 86400_000)) < 60_000);
+    const halfDay = await makeShare(headers, [a], { expires_in_hours: 12 });
+    assert.ok(halfDay.expires_at !== null);
+    assert.ok(Math.abs(halfDay.expires_at - (Date.now() + 12 * 3600_000)) < 60_000);
+    const forever = await makeShare(headers, [a], { expires_in_seconds: null });
+    assert.equal(forever.expires_at, null);
+
+    for (const payload of [
+      { clip_uids: [a], expires_in_seconds: 30 },
+      { clip_uids: [a], expires_in_seconds: 366 * 86400 },
+      { clip_uids: [a], passcode: '123' },
+      { clip_uids: [a], passcode: 'x'.repeat(40) },
+    ]) {
+      const bad = await harness.app.inject({ method: 'POST', url: '/v1/admin/shares', headers, payload });
+      assert.equal(bad.statusCode, 400, JSON.stringify(payload));
+    }
+  });
+
+  it('can turn downloads off while still streaming', async () => {
+    const headers = await consoleHeaders();
+    const a = await uploadClip(Buffer.from('play only audio'));
+    const share = await makeShare(headers, [a], { allow_download: false });
+    assert.equal(share.allow_download, false);
+
+    const meta = await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}` });
+    assert.equal(meta.statusCode, 200);
+    assert.equal(meta.json().allow_download, false);
+
+    // Playback still works; only the explicit download request is refused.
+    const stream = await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}/clips/${a}/audio` });
+    assert.equal(stream.statusCode, 200);
+    assert.equal(stream.rawPayload.toString(), 'play only audio');
+    const download = await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}/clips/${a}/audio?dl=1` });
+    assert.equal(download.statusCode, 403);
+
+    const open = await makeShare(headers, [a]);
+    assert.equal(open.allow_download, true);
+    const okDownload = await harness.app.inject({ method: 'GET', url: `/v1/shares/${open.id}/clips/${a}/audio?dl=1` });
+    assert.equal(okDownload.statusCode, 200);
+  });
+
+  it('locks a link behind a visitor passcode and unlocks with a scoped grant', async () => {
+    const headers = await consoleHeaders();
+    const a = await uploadClip(Buffer.from('secret audio bytes'));
+    const share = await makeShare(headers, [a], { passcode: '4829' });
+    assert.equal(share.has_passcode, true);
+    assert.equal(JSON.stringify(share).includes('4829'), false);
+    assert.equal((share as unknown as Record<string, unknown>).passcode_hash, undefined);
+
+    const lockedMeta = await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}` });
+    assert.equal(lockedMeta.statusCode, 401);
+    assert.equal(lockedMeta.json().code, 'passcode_required');
+    const lockedAudio = await harness.app.inject({ method: 'GET', url: `/v1/shares/${share.id}/clips/${a}/audio` });
+    assert.equal(lockedAudio.statusCode, 401);
+    // Locked fetches must not inflate the view counter.
+    const before = await harness.app.inject({ method: 'GET', url: '/v1/admin/shares', headers });
+    assert.equal(before.json().items.find((s: { id: string }) => s.id === share.id).views, 0);
+
+    const wrong = await harness.app.inject({
+      method: 'POST', url: `/v1/shares/${share.id}/unlock`, payload: { passcode: '0000' },
+    });
+    assert.equal(wrong.statusCode, 401);
+    assert.equal((await harness.app.inject({
+      method: 'POST', url: `/v1/shares/${share.id}/unlock`, payload: {},
+    })).statusCode, 401);
+
+    const unlocked = await harness.app.inject({
+      method: 'POST', url: `/v1/shares/${share.id}/unlock`, payload: { passcode: '4829' },
+    });
+    assert.equal(unlocked.statusCode, 200);
+    const { token } = unlocked.json() as { token: string };
+    assert.ok(token.includes('.'));
+
+    const meta = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${share.id}`, headers: { 'x-share-token': token },
+    });
+    assert.equal(meta.statusCode, 200);
+    assert.equal(meta.json().has_passcode, true);
+    assert.equal(meta.json().clips.length, 1);
+
+    const audio = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${share.id}/clips/${a}/audio?k=${encodeURIComponent(token)}`,
+    });
+    assert.equal(audio.statusCode, 200);
+    assert.equal(audio.rawPayload.toString(), 'secret audio bytes');
+
+    const tampered = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${share.id}`, headers: { 'x-share-token': token.slice(0, -2) + 'xx' },
+    });
+    assert.equal(tampered.statusCode, 401);
+
+    // A grant for one share must not open another locked link.
+    const other = await makeShare(headers, [a], { passcode: '1357' });
+    assert.equal((await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${other.id}`, headers: { 'x-share-token': token },
+    })).statusCode, 401);
+
+    // Revoking cuts off an already unlocked visitor.
+    await harness.app.inject({ method: 'DELETE', url: `/v1/admin/shares/${share.id}`, headers });
+    const revoked = await harness.app.inject({
+      method: 'GET', url: `/v1/shares/${share.id}`, headers: { 'x-share-token': token },
+    });
+    assert.equal(revoked.statusCode, 404);
+
+    // An open link unlocks trivially so the page code path stays uniform.
+    const open = await makeShare(headers, [a]);
+    const openUnlock = await harness.app.inject({
+      method: 'POST', url: `/v1/shares/${open.id}/unlock`, payload: { passcode: '' },
+    });
+    assert.equal(openUnlock.statusCode, 200);
+  });
+});
+
 describe('audio', () => {
   /** Upload once so range tests do not each re-implement the chunk dance. */
   async function uploadClip(bytes: Buffer): Promise<{ id: string; headers: Record<string, string> }> {

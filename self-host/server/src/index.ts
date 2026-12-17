@@ -10,6 +10,7 @@ import { SyncService } from './sync.js';
 import { McpService, type Registry } from './mcp.js';
 import { WebhookService } from './webhooks.js';
 import { AskService } from './ask.js';
+import { ShareService } from './shares.js';
 import { buildServer } from './http.js';
 import type { Store } from './store/store.js';
 import { log } from './log.js';
@@ -77,7 +78,8 @@ async function main(): Promise<void> {
   const mcp = new McpService(store, registry, makeCompleter(settings));
   const hooks = new WebhookService(store, config);
   const ask = new AskService(store, config, fetch, () => settings.llm());
-  const app = buildServer({ config, store, blobs, auth, sync, mcp, hooks, ask, settings });
+  const shares = new ShareService(store, sync, config);
+  const app = buildServer({ config, store, blobs, auth, sync, mcp, hooks, ask, settings, shares });
 
   await auth.ensureAdminTenant();
   await app.listen({ host: '0.0.0.0', port: config.port });
