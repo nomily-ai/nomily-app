@@ -228,11 +228,11 @@ hostname -I
 
 ## Nomily AI App
 
-| 錄音庫 | 摘要 | 心智圖 | ASR 設定 | LLM 設定 | 設定 |
+| 轉錄 | 摘要 | 心智圖 | ASR 設定 | LLM 設定 | 設定 |
 |---|---|---|---|---|---|
-| <img src="media/nomily-ai-home.png" alt="Nomily AI App 錄音庫" width="120"> | <img src="media/nomily-ai-summary.png" alt="Nomily AI App 錄音摘要" width="120"> | <img src="media/nomily-ai-mind-map.png" alt="Nomily AI App 根據會議產生的心智圖" width="120"> | <img src="media/nomily-ai-asr.png" alt="Nomily AI App ASR 服務商設定，使用區域網路 IP 預留字" width="120"> | <img src="media/nomily-ai-llm.png" alt="Nomily AI App LLM 服務商設定，API Key 已遮蔽" width="120"> | <img src="media/nomily-ai-settings.png" alt="Nomily AI App 設定頁" width="120"> |
+| <img src="media/nomily-ai-transcript.png" alt="Nomily AI App 錄音波形與轉錄文字" width="120"> | <img src="media/nomily-ai-summary.png" alt="Nomily AI App 錄音摘要" width="120"> | <img src="media/nomily-ai-mind-map.png" alt="Nomily AI App 根據會議產生的心智圖" width="120"> | <img src="media/nomily-ai-asr.png" alt="Nomily AI App ASR 服務商設定" width="120"> | <img src="media/nomily-ai-llm.png" alt="Nomily AI App LLM 服務商設定" width="120"> | <img src="media/nomily-ai-settings.png" alt="Nomily AI App 設定頁" width="120"> |
 
-這些目前的 App 預覽完整展示 Nomily 的流程：錄音庫、摘要、心智圖、ASR、LLM 與設定。各平台的建置說明仍以對應的原生用戶端儲存庫為準。Key 欄位已遮蔽，截圖使用非敏感測試內容；重複使用產品圖片或品牌素材前請查看 [`media/README.md`](media/README.md)。
+這些目前的 App 預覽完整展示 Nomily 的流程：轉錄、摘要、心智圖、ASR、LLM 與設定。各平台的建置說明仍以對應的原生用戶端儲存庫為準。截圖使用非敏感測試內容；重複使用產品圖片或品牌素材前請查看 [`media/README.md`](media/README.md)。
 
 ## Apple Watch 夥伴
 
@@ -271,7 +271,6 @@ hostname -I
 | **nomily-app** | 專案入口、跨專案文件、授權、預覽素材，以及選用的自託管伺服器端（`self-host/`） | 從這裡開始；本儲存庫本身不包含可安裝的行動用戶端。 |
 | [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) | iPhone 與 Apple Watch 的 SwiftUI 用戶端 | 有獨立原生專案、建置說明與 Issue 追蹤。 |
 | [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) | Android Kotlin / Jetpack Compose 用戶端 | 有獨立原生專案、建置說明與 Issue 追蹤。 |
-| `nomily-site` | 私有靜態網站部署原始碼 | 承載設定和展示材料；不是行動用戶端原始碼儲存庫。 |
 
 ## 建置與專案結構
 
@@ -281,7 +280,6 @@ hostname -I
 nomily-app/       專案說明、授權、公開預覽素材
 nomily-ios/       iOS App、Watch 夥伴、BLE / ASR / 本機錄音庫模組
 nomily-android/   Android App，以及協定、加密、音訊、ASR、LLM 核心模組
-nomily-site/      私有靜態部署原始碼，用於指南與展示
 ```
 
 | 目標 | 從這裡開始 |

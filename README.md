@@ -275,14 +275,14 @@ before assuming a recorder model is supported.
 
 ## Nomily AI App
 
-| Library | Summary | Mind Map | ASR configuration | LLM configuration | Settings |
+| Transcript | Summary | Mind Map | ASR configuration | LLM configuration | Settings |
 |---|---|---|---|---|---|
-| <img src="media/nomily-ai-home.png" alt="Nomily AI App recording library" width="120"> | <img src="media/nomily-ai-summary.png" alt="Nomily AI App recording summary" width="120"> | <img src="media/nomily-ai-mind-map.png" alt="Nomily AI App mind map built from a meeting" width="120"> | <img src="media/nomily-ai-asr.png" alt="Nomily AI App ASR provider configuration using a LAN IP placeholder" width="120"> | <img src="media/nomily-ai-llm.png" alt="Nomily AI App LLM provider configuration with a masked API key" width="120"> | <img src="media/nomily-ai-settings.png" alt="Nomily AI App settings" width="120"> |
+| <img src="media/nomily-ai-transcript.png" alt="Nomily AI App recording with waveform and transcript" width="120"> | <img src="media/nomily-ai-summary.png" alt="Nomily AI App recording summary" width="120"> | <img src="media/nomily-ai-mind-map.png" alt="Nomily AI App mind map built from a meeting" width="120"> | <img src="media/nomily-ai-asr.png" alt="Nomily AI App ASR provider configuration" width="120"> | <img src="media/nomily-ai-llm.png" alt="Nomily AI App LLM provider configuration" width="120"> | <img src="media/nomily-ai-settings.png" alt="Nomily AI App settings" width="120"> |
 
-These current App previews make the full workflow visible: library, summary,
+These current App previews make the full workflow visible: transcript, summary,
 Mind Map, ASR, LLM, and settings. Platform-specific build instructions remain
-in the respective native-client repositories. Key fields are masked and the
-screens use non-sensitive test content. Review [`media/README.md`](media/README.md)
+in the respective native-client repositories. The screens use non-sensitive
+test content. Review [`media/README.md`](media/README.md)
 before reusing product imagery or brand assets.
 
 ## Apple Watch companion
@@ -325,7 +325,6 @@ After Nomily AI is installed on the paired iPhone, install its Watch companion:
 | **nomily-app** | Project entry, cross-project documentation, licence, preview assets, and the optional self-hosted server (`self-host/`) | Start here. It does not contain an installable mobile client by itself. |
 | [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) | SwiftUI client for iPhone and Apple Watch | Its own native project, build instructions, and issue tracker. |
 | [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) | Kotlin / Jetpack Compose client for Android | Its own native project, build instructions, and issue tracker. |
-| `nomily-site` | Private static-site deployment source | Hosts setup and demo material; it is not a mobile-client source repository. |
 
 ## Build and project layout
 
@@ -337,7 +336,6 @@ path:
 nomily-app/       project map, licence, public preview assets
 nomily-ios/       iOS app, Watch companion, BLE / ASR / local library modules
 nomily-android/   Android app and core protocol, crypto, audio, ASR, LLM modules
-nomily-site/      private static deployment source for guides and the demo
 ```
 
 | Goal | Start here |

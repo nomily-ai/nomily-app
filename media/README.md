@@ -4,11 +4,11 @@ The screenshots in this directory are App previews for the Nomily App repository
 
 Product photography, screenshots, logos, product names, and other brand assets in this directory are not covered by the repository's source-code license. Their inclusion does not grant trademark or commercial reuse rights.
 
-`nomily-ai-home.png`, `nomily-ai-summary.png`, `nomily-ai-mind-map.png`,
+`nomily-ai-transcript.png`, `nomily-ai-summary.png`, `nomily-ai-mind-map.png`,
 `nomily-ai-asr.png`, `nomily-ai-llm.png`, and `nomily-ai-settings.png` are the
 current unified App-preview screenshots used by the project README. They cover
-the library, summary, Mind Map, ASR, LLM, and settings flows. Key fields are
-masked; the library, summary, and Mind Map use non-sensitive test content.
+the transcript, summary, Mind Map, ASR, LLM, and settings flows. The transcript,
+summary, and Mind Map use non-sensitive test content.
 
 `nomily-watch-home.png`, `nomily-watch-recap.png`, and
 `nomily-watch-recording.png` are English, non-sensitive Apple Watch previews
@@ -21,10 +21,10 @@ installation status.
 list with Nomily AI ready to install. It is an installation guide image, not a
 claim that every listed third-party app is associated with Nomily.
 
-`nomily-readme-demo.gif` is a 7.5-second, silent README workflow preview made
-from approved Nomily product visuals. It shows recording, the library,
-transcription, summary and mind-map results, and links readers to the public
-interactive demo.
+`nomily-readme-demo.gif` is a 13-second, silent README workflow preview made
+from current App screenshots. It shows recorder sync and transcripts, live
+transcription, summary templates, model choice, and local data storage, and
+links readers to the public interactive demo.
 
 App screenshots must use synthetic or non-sensitive data. Do not add images containing API keys, Wi-Fi credentials, device serial numbers, Bluetooth MAC addresses, peripheral UUIDs, recordings, transcripts, account details, or private infrastructure.
 

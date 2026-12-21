@@ -232,11 +232,11 @@ hostname -I
 
 ## Nomily AI App
 
-| 录音库 | 摘要 | 思维导图 | ASR 配置 | LLM 配置 | 设置 |
+| 转写 | 摘要 | 思维导图 | ASR 配置 | LLM 配置 | 设置 |
 |---|---|---|---|---|---|
-| <img src="media/nomily-ai-home.png" alt="Nomily AI App 录音库" width="120"> | <img src="media/nomily-ai-summary.png" alt="Nomily AI App 录音摘要" width="120"> | <img src="media/nomily-ai-mind-map.png" alt="Nomily AI App 根据会议生成的思维导图" width="120"> | <img src="media/nomily-ai-asr.png" alt="Nomily AI App ASR 服务商配置，使用局域网 IP 占位符" width="120"> | <img src="media/nomily-ai-llm.png" alt="Nomily AI App LLM 服务商配置，API Key 已遮蔽" width="120"> | <img src="media/nomily-ai-settings.png" alt="Nomily AI App 设置页" width="120"> |
+| <img src="media/nomily-ai-transcript.png" alt="Nomily AI App 录音波形与转写文本" width="120"> | <img src="media/nomily-ai-summary.png" alt="Nomily AI App 录音摘要" width="120"> | <img src="media/nomily-ai-mind-map.png" alt="Nomily AI App 根据会议生成的思维导图" width="120"> | <img src="media/nomily-ai-asr.png" alt="Nomily AI App ASR 服务商配置" width="120"> | <img src="media/nomily-ai-llm.png" alt="Nomily AI App LLM 服务商配置" width="120"> | <img src="media/nomily-ai-settings.png" alt="Nomily AI App 设置页" width="120"> |
 
-这些当前 App 预览完整展示 Nomily 的流程：录音库、摘要、思维导图、ASR、LLM 与设置。各平台的构建说明仍以对应的原生客户端仓库为准。Key 字段已遮蔽，截图使用非敏感测试内容；复用产品图片或品牌素材前请查看 [`media/README.md`](media/README.md)。
+这些当前 App 预览完整展示 Nomily 的流程：转写、摘要、思维导图、ASR、LLM 与设置。各平台的构建说明仍以对应的原生客户端仓库为准。截图使用非敏感测试内容；复用产品图片或品牌素材前请查看 [`media/README.md`](media/README.md)。
 
 ## Apple Watch 伴侣
 
@@ -275,7 +275,6 @@ hostname -I
 | **nomily-app** | 项目入口、跨项目文档、许可、预览素材，以及可选的自托管服务端（`self-host/`） | 从这里开始；本仓库本身不包含可安装的移动客户端。 |
 | [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) | iPhone 与 Apple Watch 的 SwiftUI 客户端 | 有独立原生工程、构建说明与 Issue 追踪。 |
 | [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) | Android Kotlin / Jetpack Compose 客户端 | 有独立原生工程、构建说明与 Issue 追踪。 |
-| `nomily-site` | 私有静态站点部署源码 | 承载设置和演示材料；不是移动客户端源码仓库。 |
 
 ## 构建与项目结构
 
@@ -285,7 +284,6 @@ hostname -I
 nomily-app/       项目说明、许可、公开预览素材
 nomily-ios/       iOS App、Watch 伴侣、BLE / ASR / 本地录音库模块
 nomily-android/   Android App，以及协议、加密、音频、ASR、LLM 核心模块
-nomily-site/      私有静态部署源码，用于指南与演示
 ```
 
 | 目标 | 从这里开始 |
