@@ -162,7 +162,7 @@ Note: this is a deployment on my own machine; do not upload any recording to a t
 ## Data Flow & Privacy Boundaries
 
 <p align="center">
-  <img src="media/diagrams/nomily-byok-data-flow.svg" width="900" alt="Nomily AI BYOK data flow showing user-configured ASR, AI providers, and optional iCloud Drive, NAS, or Nextcloud storage">
+  <img src="media/diagrams/nomily-byok-data-flow.jpg" width="900" alt="Nomily AI BYOK and MCP data flow showing Recording Inputs, Nomily Native Client, ASR/LLM providers, 52 MCP AI Agent tools, and optional self-hosted storage">
 </p>
 
 Nomily AI does not operate a shared recording cloud or sell transcription minutes. Your audio and transcripts only go to the services you explicitly configure:

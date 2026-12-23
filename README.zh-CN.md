@@ -160,7 +160,7 @@
 ## 数据流与隐私边界
 
 <p align="center">
-  <img src="media/diagrams/nomily-byok-data-flow.svg" width="900" alt="Nomily AI BYOK 数据流">
+  <img src="media/diagrams/nomily-byok-data-flow.jpg" width="900" alt="Nomily AI BYOK 与 MCP 数据流架构图">
 </p>
 
 Nomily AI 不运营共享录音云，也不售卖转写时长。你的音频与文本只会发往你明确配置的服务：

@@ -154,7 +154,7 @@ Azure Speech 或         你的 LLM 服務商
 ```
 
 <p align="center">
-  <img src="media/diagrams/nomily-byok-data-flow.svg" width="900" alt="Nomily AI BYOK 資料流，展示使用者設定的 ASR、AI 服務商和選用的 iCloud Drive、NAS 或 Nextcloud 儲存空間">
+  <img src="media/diagrams/nomily-byok-data-flow.jpg" width="900" alt="Nomily AI BYOK 資料流，展示使用者設定的 ASR、AI 服務商和選用的 iCloud Drive、NAS 或 Nextcloud 儲存空間">
 </p>
 
 選用儲存空間仍由你控制：可使用你自己的 iCloud Drive、NAS、Nextcloud 或其他儲存設定，儲存或同步錄音、轉錄文字與匯出檔案。
