@@ -127,7 +127,7 @@ Nomily AI 不是託管轉錄帳戶或共用錄音雲端。API Key 由使用者�
 | LLM 服務商 | 用於摘要、標題或翻譯所需的轉錄文字 | 你選擇的服務商、模型、端點與 Key。 |
 | 你的儲存空間（選用） | 你選擇儲存或同步的錄音、轉錄文字與匯出檔案 | 你的 iCloud Drive、NAS、Nextcloud 或其他儲存設定。 |
 
-公開儲存庫不包含共用 Nomily AI 雲端、內建服務商帳戶或完整自託管同步堆疊。本機 ASR 與 Ollama 是服務商整合，不代表整個產品均可自託管。
+本儲存庫不提供共用的 Nomily AI 雲端或內建服務商帳戶；若需要跨裝置同步與 MCP 存取，請部署選用的 [`self-host/`](self-host/README.md) 自託管伺服器端。
 
 ## 工作流程
 
@@ -261,7 +261,7 @@ hostname -I
 |---|---|
 | 其他錄音器型號與協定 | 僅在相關韌體完成測試後才會確認相容性。 |
 | Android Watch 夥伴 | 未發布。 |
-| RAG、MCP、共用自託管同步 | 目前公開用戶端原始碼未呈現，尚非已宣布能力。 |
+| 選用自託管同步與 MCP（52 工具） | 已隨 [`self-host/`](self-host/README.md) 提供，支援 `POST /v1/mcp` 接入 Claude Desktop / Cursor / Codex。 |
 | 無需 Key 的線上展示 | 固定資料預覽已在 [Geekis.com/demo](https://geekis.com/demo/) 上線；不會上傳音訊、呼叫 ASR 或 LLM 服務，也不會儲存 Key。 |
 
 ## 儲存庫關係

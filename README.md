@@ -1,6 +1,8 @@
 # Nomily AI
 
-> **Recorder → Nomily AI → Your API Key → Your AI**
+> **Your voice, your models, your MCP memory — \$0 subscription.**
+>
+> **Recorder → Nomily AI → On-Device / Your API Key → Your AI & Agents**
 
 <p align="center">
   <a href="https://geekis.com/">
@@ -9,73 +11,82 @@
 </p>
 
 <p align="center">
-  <a href="https://geekis.com/">Explore the interactive demo →</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Nomily-Ai/nomily-ios"><img src="https://img.shields.io/badge/iOS%20%2B%20Apple%20Watch-SwiftUI-111318?style=for-the-badge&logo=swift&logoColor=white" alt="iOS and Apple Watch client"></a>
-  <a href="https://github.com/Nomily-Ai/nomily-android"><img src="https://img.shields.io/badge/Android-Jetpack%20Compose-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android client"></a>
-  <a href="https://geekis.com"><img src="https://img.shields.io/badge/BYOK-Your%20Key%20Your%20AI-E4002B?style=for-the-badge" alt="Bring your own key"></a>
-  <a href="https://apps.apple.com/us/app/nomily-ai/id6811033606"><img src="https://img.shields.io/badge/iPhone-US%20App%20Store-111318?style=for-the-badge&logo=apple&logoColor=white" alt="Nomily AI on the US App Store"></a>
-  <a href="https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas"><img src="https://img.shields.io/badge/Vobot%20V05E-Buy%20on%20Amazon-FF9900?style=for-the-badge&logo=amazon&logoColor=white" alt="Buy Vobot V05E on Amazon"></a>
-  <a href="https://discord.gg/uQFj3Rfv54"><img src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Nomily AI Discord community"></a>
+  <a href="https://apps.apple.com/us/app/nomily-ai/id6811033606"><img src="https://img.shields.io/badge/iPhone%20%2B%20Watch-App%20Store-111318?style=for-the-badge&logo=apple&logoColor=white" alt="Nomily AI on the US App Store"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.nomily.app"><img src="https://img.shields.io/badge/Android-Google%20Play-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Nomily AI on Google Play"></a>
+  <a href="self-host/README.md"><img src="https://img.shields.io/badge/MCP-52%20Tools%20%C2%B7%20Self--Host-7B5CFF?style=for-the-badge" alt="52 MCP Tools and Optional Self-Hosted Server"></a>
+  <a href="https://geekis.com/demo/"><img src="https://img.shields.io/badge/Interactive-Live%20Demo-E4002B?style=for-the-badge" alt="Explore the interactive demo"></a>
+  <a href="https://discord.gg/uQFj3Rfv54"><img src="https://img.shields.io/badge/Discord-Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Nomily AI Discord community"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Source--available-4B5563?style=for-the-badge" alt="Source-available licence"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
+  <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="https://geekis.com">Website</a> · <a href="https://x.com/nomilyai">X (@nomilyai)</a> · <a href="https://www.youtube.com/@Nomily-Ai/shorts">YouTube</a>
 </p>
 
-**BYOK voice-recording companion for Vobot V05E, Apple Watch, and audio imported on iPhone —
-ASR transcription, speaker diarization, AI summaries, and local ASR endpoint
-support.**
+**Nomily AI** is a native, zero-subscription voice second brain for iPhone, Apple Watch, Android, and BLE voice recorders. Transcribe completely offline with **on-device SenseVoice**, or plug in your own **Azure / OpenAI / Anthropic / Gemini / Ollama** keys — and optionally connect your entire recording memory to **Claude Desktop, Cursor, or Codex via 52 native MCP tools**.
 
-Nomily AI brings recordings into a native client, transcribes them with a provider
-you configure, and generates a summary with an AI provider you choose.
+---
 
-This repository is the project entry point. The runnable native clients live in
-[`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) and
-[`nomily-android`](https://github.com/Nomily-Ai/nomily-android).
+## Why Nomily AI?
 
-## Quick links
+| Capability | Subscription Cloud Recorders | **Nomily AI** |
+|---|---|---|
+| **Subscription fee** | \$99 – \$239 / year paywall | **\$0 subscription** (free on-device models or BYOK at API list rates) |
+| **Account & cloud lock-in** | Mandatory cloud login; audio stored on vendor servers | **No backend server, no sign-up** — audio stays on your device or your own storage |
+| **Offline & local AI** | Cloud-only or limited offline cache | **On-device SenseVoice** + optional LAN faster-whisper & Ollama |
+| **AI Agent integration** | Closed app silo | **52 MCP tools (`POST /v1/mcp`)** + optional Docker self-hosted server & webhooks |
 
-| 📱 iPhone app | 🤖 Android app | 🌐 Online demo | 🎥 Video demos | 𝕏 Updates | 💬 Discord | 📚 Documentation |
-|---|---|---|---|---|---|---|
-| [Download on the US App Store](https://apps.apple.com/us/app/nomily-ai/id6811033606) | [Get it on Google Play](https://play.google.com/store/apps/details?id=com.nomily.app) | [Try the fixed-data preview](https://geekis.com/demo/) | [Nomily AI on YouTube Shorts](https://www.youtube.com/@Nomily-Ai/shorts) | [@nomilyai](https://x.com/nomilyai) | [Join the community](https://discord.gg/uQFj3Rfv54) | [Geekis.com](https://geekis.com) |
+---
 
-> **Have a Vobot V05E in mind?** [**Buy Vobot V05E on Amazon →**](https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas)
-> The V05E is Nomily AI's primary BLE recording input.
+## Quick Start
 
-## Choose your path
+| Goal | Where to go |
+|---|---|
+| **Install the mobile app** | [iPhone & Apple Watch (App Store)](https://apps.apple.com/us/app/nomily-ai/id6811033606) · [Android (Google Play)](https://play.google.com/store/apps/details?id=com.nomily.app) |
+| **Try without hardware or keys** | [Interactive fixed-data demo →](https://geekis.com/demo/) |
+| **Connect Claude / Cursor via MCP** | [Self-hosted server & 52 MCP tools (`self-host/`)](self-host/README.md) |
+| **Build native clients from source** | [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) (SwiftUI) · [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) (Jetpack Compose) |
+| **Recommended BLE hardware** | [Vobot V05E on Amazon →](https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas) *(primary tested BLE recorder; also works with Apple Watch & imported audio)* |
 
-| Build or need | Start here |
-| --- | --- |
-| Build for iPhone or Apple Watch | [nomily-ios](https://github.com/Nomily-Ai/nomily-ios) |
-| Install Nomily AI on iPhone | [Download on the US App Store](https://apps.apple.com/us/app/nomily-ai/id6811033606) |
-| Install Nomily AI on Android | [Get Nomily AI on Google Play](https://play.google.com/store/apps/details?id=com.nomily.app). |
-| Build for Android | [nomily-android](https://github.com/Nomily-Ai/nomily-android) |
-| Explore the workflow without a device, key, or upload | [Try the fixed-data demo](https://geekis.com/demo/) |
-| Run your own server (optional self-hosted gateway) | [`self-host/`](self-host/README.md) |
-| Get help, report a documentation issue, or ask about licensing | [SUPPORT.md](SUPPORT.md) · [nomily@geekis.com](mailto:nomily@geekis.com) |
+---
 
-This repository is not an installable mobile client: the runnable clients live in
-`nomily-ios` and `nomily-android`. It does carry the optional self-hosted server
-and its deploy stacks under [`self-host/`](self-host/README.md). Read the
-client-specific build instructions before starting a local build.
+## Connect Your Voice Memory to AI Agents (52 MCP Tools)
 
-## Self-hosting the server (optional)
+Turn your real-world meetings, calls, and voice notes into live context for **Claude Desktop, Cursor, Codex**, or any MCP-compatible agent.
 
-The app works without any server. If you want your own always-on copy — reachable
-from your other devices and from agents over MCP — this repository ships the
-server and its Docker stacks under [`self-host/`](self-host/README.md):
+When you run the optional self-hosted gateway ([`self-host/`](self-host/README.md)), mint a scoped `nmi_…` key in `/admin` (`read:memory`, `write:memory`, `full:transcripts`) and drop this into your MCP config:
 
-- [Self-hosting guide](self-host/docs/self-hosting.md): deploy, pair a phone, agents, backup, upgrade, troubleshooting.
-- [Stack B — behind your own nginx, audio on disk](self-host/deploy/vps/README.md) (sized for 2 vCPU / 1.6 GB).
-- [Stack A — standalone with Caddy + MinIO](self-host/deploy/README.md).
+```json
+{
+  "mcpServers": {
+    "nomily": {
+      "type": "http",
+      "url": "https://nomily.example.com/v1/mcp",
+      "headers": { "Authorization": "Bearer nmi_…" }
+    }
+  }
+}
+```
 
-Standing it up is a job for an agent. Copy this prompt (the same text is in the
-app under **Settings → Self-hosted server → Copy deployment prompt** and in
-[`self-host/README.md`](self-host/README.md)):
+- **52 standard JSON-RPC tools** ([`gateway-tools.json`](self-host/docs/gateway-tools.json)): list recordings by day (`list_day`), search transcripts, read full bodies, manage todos, people, meetings, and memories.
+- **HMAC-signed webhooks**: subscribe to `clip.created`, `audio.ready`, `transcript.ready`, `summary.ready`, and `memory.created` for custom scripts and automation.
+- **Share links**: create expiring, passcode-protected recording share links with download control.
+
+---
+
+## Optional Self-Hosted Server (Docker)
+
+The mobile app works standalone with **zero server required**. If you want an always-on private copy across devices — plus HTTP Range audio streaming and MCP agent access — this repo ships the complete Node 22 + Fastify + Postgres server under [`self-host/`](self-host/README.md):
+
+- **Lightweight**: runs on any 2 vCPU / 2 GB RAM Linux box (or local Docker Desktop).
+- **Two compose stacks**: [Stack A (standalone Caddy + MinIO)](self-host/deploy/README.md) or [Stack B (behind your own nginx, audio on disk)](self-host/deploy/vps/README.md).
+- **6-digit pairing**: open `/admin`, generate a pairing code, and enter it in **Settings → Self-hosted server**.
+- Full manual & API reference: [`self-host/docs/self-hosting.md`](self-host/docs/self-hosting.md) · [`gateway-contract.md`](self-host/docs/gateway-contract.md).
+
+<details>
+<summary><strong>🤖 Copy one-click AI Agent deployment prompt (Docker-first, macOS / Windows / Linux)</strong></summary>
+
+Copy this prompt into Claude Code, Codex, or your coding agent (the same text is inside the app under **Settings → Self-hosted server → Copy deployment prompt**):
 
 ```text
 Follow the official Nomily AI self-hosting procedure to deploy the service on one machine of mine; when done, print the values I have to enter in the app.
@@ -102,105 +113,73 @@ Self-host code lives under self-host/ in that repository: server/ (backend), dep
 Note: this is a deployment on my own machine; do not upload any recording to a third-party service, and do not touch the other sites or databases already on it.
 ```
 
-## Project navigation
+</details>
 
-- [Architecture and integration boundary](ARCHITECTURE.md): exact client,
-  device, provider, and local-ASR boundaries.
-- [Public roadmap](ROADMAP.md): what is available, in progress, or only under
-  evaluation.
-- [Agent guide](AGENTS.md) · [LLM navigation](llms.txt): concise project map
-  for code agents and other machine readers.
+---
 
-## What is Nomily AI?
+## What Nomily AI Does Today
 
-Nomily AI is not a hosted transcription account or a shared recording cloud. It is
-a native companion workflow for recordings and user-configured AI services. The
-app keeps the choice of transcription and summary provider with the user.
+- **On-Device Offline Transcription**: built-in **SenseVoice** on-device ASR runs offline on your phone at \$0 cost, with no API key or server required.
+- **Flexible Cloud & Local ASR**: also supports **Azure Speech** (live streaming + speaker diarization up to 10 speakers) or your own LAN **faster-whisper** endpoint.
+- **BYOK AI Summaries, Mind Maps & Q&A**: connect **OpenAI, Anthropic, Gemini, OpenRouter, Ollama**, or any OpenAI-compatible endpoint to generate structured minutes, interactive mind maps, to-dos, and cited answers.
+- **Hardware & Audio Inputs**: direct BLE sync with **Vobot V05E**, watchOS recording via the **Apple Watch companion**, and direct audio file import on iPhone.
+- **Native Clients**: written natively in SwiftUI (`nomily-ios`) and Kotlin / Jetpack Compose (`nomily-android`).
 
-The public repositories provide source for inspection and local builds. Store
-availability may vary by storefront and version; source commits do not promise
-device/firmware compatibility or a production service release.
+---
 
-## What it does today
+## App Previews
 
-- Connects to the V05E BLE recorder workflow, downloads recordings, and manages
-  a local recordings library.
-- Imports recordings on iPhone, including recordings transferred from the Apple
-  Watch companion.
-- Transcribes live or recorded audio through Azure Speech or a user-operated
-  local faster-whisper-compatible ASR endpoint; Azure transcription enables
-  speaker diarization for up to 10 speakers.
-- Generates summaries, titles, and translations with a configured LLM provider:
-  OpenAI, Anthropic, Gemini, OpenRouter, Ollama, or a custom OpenAI-compatible
-  endpoint.
-- Provides native iOS / Apple Watch and Android implementations rather than a
-  cross-platform wrapper.
-
-## Privacy and provider boundaries
-
-Nomily AI is not a hosted transcription account or a shared recording cloud. API
-keys are supplied by the user and must never be committed. Keep recordings,
-transcripts, device identifiers, logs, generated configuration files, and access
-credentials out of issues and pull requests.
-
-Nomily AI does not charge a subscription fee. Third-party ASR and LLM costs are
-paid separately under the selected provider's pricing.
-
-| Service layer | Data sent in a configured workflow | Who provides it |
+| Transcript | Summary | Mind Map |
 |---|---|---|
-| Nomily AI client | Recording library, transfer state, and generated files on the client | You install and operate the client. |
-| Azure Speech | Audio for transcription, when Azure is selected | Your Azure account and key. |
-| Local ASR endpoint | Audio for transcription, when a local endpoint is selected | You operate the endpoint. |
-| LLM provider | Transcript text needed for summary, title, or translation | Your selected provider, model, endpoint, and key. |
-| Your storage (optional) | Recordings, transcripts, and exports that you choose to save or sync | Your iCloud Drive, NAS, Nextcloud, or other storage setup. |
+| <img src="media/nomily-ai-transcript.png" alt="Nomily AI App recording with waveform and transcript" width="220"> | <img src="media/nomily-ai-summary.png" alt="Nomily AI App recording summary" width="220"> | <img src="media/nomily-ai-mind-map.png" alt="Nomily AI App mind map built from a meeting" width="220"> |
 
-The public repositories do not include a shared Nomily AI cloud, a bundled provider
-account, or a complete self-hosted sync stack. Local ASR and Ollama are
-provider integrations, not a claim that every product layer is self-hosted.
+| ASR Configuration | LLM Configuration | Settings |
+|---|---|---|
+| <img src="media/nomily-ai-asr.png" alt="Nomily AI App ASR provider configuration" width="220"> | <img src="media/nomily-ai-llm.png" alt="Nomily AI App LLM provider configuration" width="220"> | <img src="media/nomily-ai-settings.png" alt="Nomily AI App settings" width="220"> |
 
-## How it works
+## Apple Watch Companion
 
-```text
-Vobot V05E recorder / Apple Watch / audio imported on iPhone
-                  │
-                  ▼
-        Nomily AI native client
-  local library · transfer · playback
-                  │
-        ┌─────────┴──────────┐
-        ▼                    ▼
-Azure Speech or        Your LLM provider
-local ASR endpoint     summary · title · translation
-diarization when       OpenAI · Anthropic · Gemini
-Azure is selected      OpenRouter · Ollama · compatible endpoint
-        │                    │
-        └─────────┬──────────┘
-                  ▼
-         Transcript and summary
-                  │ optional save / sync
-                  ▼
- iCloud Drive / NAS / Nextcloud / your storage
-```
+| Watch Library | Recap | Recording |
+|---|---|---|
+| <img src="media/nomily-watch-home.png" alt="Nomily Apple Watch recording library" width="220"> | <img src="media/nomily-watch-recap.png" alt="Nomily Apple Watch recap with key points" width="220"> | <img src="media/nomily-watch-recording.png" alt="Nomily Apple Watch recording in progress" width="220"> |
+
+<details>
+<summary><strong>How to install the Apple Watch companion (4 steps)</strong></summary>
+
+1. Open the **Watch** app on iPhone and scroll to **Available Apps**.
+2. Find **Nomily AI** and tap **Install**.
+3. In Nomily AI on iPhone, open **Settings → Apple Watch** and confirm it shows **Installed**.
+4. Record directly on Apple Watch when V05E is not with you — recordings sync to your iPhone library automatically.
+
+| Install from Watch App | Confirm in Nomily AI settings | Record on Apple Watch |
+|---|---|---|
+| <img src="media/apple-watch-install-nomily-ai.png" alt="iPhone Watch app showing Nomily AI with an Install button" width="220"> | <img src="media/apple-watch-settings.png" alt="Nomily AI settings showing Apple Watch installed" width="220"> | <img src="media/apple-watch-recording.png" alt="Nomily AI ready to record on Apple Watch" width="220"> |
+
+</details>
+
+---
+
+## Data Flow & Privacy Boundaries
 
 <p align="center">
   <img src="media/diagrams/nomily-byok-data-flow.svg" width="900" alt="Nomily AI BYOK data flow showing user-configured ASR, AI providers, and optional iCloud Drive, NAS, or Nextcloud storage">
 </p>
 
-Optional storage remains under your control: save or sync recordings, transcripts,
-and exports with your own iCloud Drive, NAS, Nextcloud, or other storage setup.
+Nomily AI does not operate a shared recording cloud or sell transcription minutes. Your audio and transcripts only go to the services you explicitly configure:
 
-## Advanced: run ASR and an LLM on your own network
+| Service layer | Data sent when configured | Who operates it |
+|---|---|---|
+| **Nomily AI client** | Local recording library, transfer state, on-device SenseVoice model | You (on your phone). |
+| **Azure Speech / Local ASR** | Audio for transcription | Your Azure key or your LAN server. |
+| **LLM provider** | Transcript text for summary, mind map, title, or translation | Your API key or local Ollama. |
+| **Self-hosted server / Storage (optional)** | Synced recordings, transcripts, MCP index, exports | Your Docker server, iCloud Drive, NAS, or Nextcloud. |
 
-This is an optional advanced setup, not a complete self-hosted Nomily stack.
-Run both services on a trusted computer on the same private Wi-Fi as the phone;
-do not expose either service to the public internet.
+<details>
+<summary><strong>Advanced: Run Local Whisper + Ollama on Your Own Wi-Fi (LAN)</strong></summary>
 
-### 1. Local Whisper transcription
+Run both services on a trusted computer on the same private Wi-Fi as your phone (do not expose to the public internet):
 
-The included reference service implements the exact Local ASR Server contract:
-WebSocket port `12300` for live audio and HTTP port `12301` for recording files.
-It needs Python 3.10+ and `ffmpeg` (`brew install ffmpeg` on macOS, or
-`sudo apt install ffmpeg python3-venv` on Ubuntu/Debian).
+**1. Local Whisper reference server** (WebSocket `12300` live + HTTP `12301` files, requires Python 3.10+ and `ffmpeg`):
 
 ```bash
 git clone https://github.com/nomily-ai/nomily-app.git
@@ -210,164 +189,49 @@ pip install -r nomily_local_asr/requirements.txt
 python -m nomily_local_asr --host 0.0.0.0 --port 12300 --http-port 12301 --model small --lang auto
 ```
 
-The first run downloads the Whisper model. Follow the complete
-[local ASR reference guide](examples/local-asr-server/README.md), including a
-local `curl` test and firewall notes. For a guided local installation, copy
-the [English AI-agent deployment prompt](examples/local-asr-server/AI_AGENT_SETUP_PROMPT.md)
-into an agent running on the computer that will host the services.
+See the full [local ASR reference guide](examples/local-asr-server/README.md) or [AI-agent setup prompt](examples/local-asr-server/AI_AGENT_SETUP_PROMPT.md).
 
-### 2. Local Ollama summaries
-
-Install Ollama from [ollama.com/download](https://ollama.com/download/), then
-download a model:
+**2. Local Ollama summaries**:
 
 ```bash
 ollama pull qwen3:8b
-# Linux foreground service; bind to LAN only when the phone must reach it.
 OLLAMA_HOST=0.0.0.0:11434 ollama serve
 ```
 
-If Ollama is managed by its desktop app or a service manager, set its
-`OLLAMA_HOST` environment variable to `0.0.0.0:11434` and restart that service.
-This makes it reachable on the LAN; it does not add authentication.
+**3. Point Nomily AI at your computer's LAN IP** (e.g. `192.168.1.20` — never `localhost`):
+- **Settings → ASR providers → Local ASR Server**: Host `192.168.1.20`, Port `12300`
+- **Settings → LLM providers → Ollama**: Endpoint `http://192.168.1.20:11434`, Model `qwen3:8b`
 
-### 3. Find the computer address and fill in Nomily AI
+</details>
 
-Keep the phone and computer on the same Wi-Fi, then run one of these commands:
+---
 
-```bash
-# macOS
-ipconfig getifaddr en0
-# Linux
-hostname -I
-```
+## Recording Input Support
 
-If the computer prints `192.168.1.20`, enter the following in the phone app:
-
-| Nomily AI screen | Field | Value to enter |
-| --- | --- | --- |
-| **Settings -> ASR providers -> Local ASR Server** | Host | `192.168.1.20` |
-| | Port | `12300` |
-| **Settings -> LLM providers -> Ollama** | Endpoint URL | `http://192.168.1.20:11434` |
-| | Model | `qwen3:8b` (or a model returned by Verify) |
-
-Do not use `localhost` or `127.0.0.1` in the phone app: those addresses point
-to the phone, not to the computer. The ASR client automatically sends complete
-files to port `12301`. Allow inbound LAN connections to ports `12300`, `12301`,
-and `11434` only when the corresponding service is running.
-
-## Recording input support
-
-| Input | Current source status | Notes |
+| Input | Status | Notes |
 |---|---|---|
-| Vobot V05E recorder | Implemented in both clients | Primary BLE recording input; compatibility still depends on the actual device and firmware under test. [View on Amazon](https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas) |
-| Apple Watch microphone | Implemented in `nomily-ios` | The watchOS companion records on Watch and transfers recordings to the paired iPhone client. |
-| Audio files already on iPhone | Implemented in `nomily-ios` | Import files into the library for transcription and summary workflows. This is a file-import feature, not a device-integration claim. |
-| Other recorder models | No public compatibility claim | Recording or Bluetooth capability alone does not indicate Nomily support. |
-| Android Watch companion | Not published | Do not infer a Wear OS client from the Android app source. |
+| **Vobot V05E recorder** | Supported (iOS & Android) | Primary tested BLE recording input. [View on Amazon](https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas) |
+| **Apple Watch microphone** | Supported (`nomily-ios`) | Record on Watch and transfer to the paired iPhone client. |
+| **iPhone audio file import** | Supported (`nomily-ios`) | Import existing recordings into the library for transcription & summaries. |
+| **Other recorder models** | See compatibility matrix | Check [`media/devices/README.md`](media/devices/README.md) for tested models and firmware notes. |
+| **Android Watch (Wear OS)** | Not yet published | Planned evaluation; not yet available in `nomily-android`. |
 
-<p align="center">
-  <img src="media/diagrams/recording-input-support.svg" width="900" alt="Nomily AI recording input support and future-device boundary">
-</p>
+---
 
-See the expandable [device compatibility matrix](media/devices/README.md)
-before assuming a recorder model is supported.
+## Repository Map & Docs
 
-## Nomily AI App
-
-| Transcript | Summary | Mind Map | ASR configuration | LLM configuration | Settings |
-|---|---|---|---|---|---|
-| <img src="media/nomily-ai-transcript.png" alt="Nomily AI App recording with waveform and transcript" width="120"> | <img src="media/nomily-ai-summary.png" alt="Nomily AI App recording summary" width="120"> | <img src="media/nomily-ai-mind-map.png" alt="Nomily AI App mind map built from a meeting" width="120"> | <img src="media/nomily-ai-asr.png" alt="Nomily AI App ASR provider configuration" width="120"> | <img src="media/nomily-ai-llm.png" alt="Nomily AI App LLM provider configuration" width="120"> | <img src="media/nomily-ai-settings.png" alt="Nomily AI App settings" width="120"> |
-
-These current App previews make the full workflow visible: transcript, summary,
-Mind Map, ASR, LLM, and settings. Platform-specific build instructions remain
-in the respective native-client repositories. The screens use non-sensitive
-test content. Review [`media/README.md`](media/README.md)
-before reusing product imagery or brand assets.
-
-## Apple Watch companion
-
-### Watch preview
-
-| Watch library | Recap | Recording |
-|---|---|---|
-| <img src="media/nomily-watch-home.png" alt="Nomily Apple Watch recording library" width="220"> | <img src="media/nomily-watch-recap.png" alt="Nomily Apple Watch recap with key points" width="220"> | <img src="media/nomily-watch-recording.png" alt="Nomily Apple Watch recording in progress" width="220"> |
-
-These Apple Watch previews use English, non-sensitive demo content.
-
-After Nomily AI is installed on the paired iPhone, install its Watch companion:
-
-1. Open the **Watch** app on iPhone and scroll to **Available Apps**.
-2. Find **Nomily AI** and tap **Install**.
-3. In Nomily AI on iPhone, open **Settings → Apple Watch** and confirm it shows
-   **Installed**.
-4. Open Nomily AI on Apple Watch and record when V05E is not with you. The
-   recording syncs to the iPhone Nomily AI app for transcription, organization,
-   and summaries.
-
-| Install from Watch App | Confirm in Nomily AI settings | Record on Apple Watch |
-|---|---|---|
-| <img src="media/apple-watch-install-nomily-ai.png" alt="iPhone Watch app showing Nomily AI with an Install button" width="250"> | <img src="media/apple-watch-settings.png" alt="Nomily AI settings showing Apple Watch installed" width="250"> | <img src="media/apple-watch-recording.png" alt="Nomily AI ready to record on Apple Watch" width="250"> |
-
-### Planned or not published
-
-| Item | Status |
+| Repository / Doc | Role |
 |---|---|
-| Other recorder models and protocols | Compatibility is not committed until tested with the relevant firmware. |
-| Android Watch companion | Not published. |
-| RAG, MCP, shared self-hosted sync | Not represented by the current public client source; not an announced capability. |
-| Online no-key demo | A fixed-data preview is live at [Geekis.com/demo](https://geekis.com/demo/). It does not upload audio, call ASR or LLM services, or store keys. |
+| **`nomily-app`** *(this repo)* | Project entry, cross-project docs, preview assets, and the optional **self-hosted server + MCP gateway** (`self-host/`). |
+| [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) | Native SwiftUI client for iPhone & Apple Watch (macOS, Xcode 15+). |
+| [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) | Native Kotlin / Jetpack Compose client for Android (JDK 21, Android Studio). |
+| [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [AGENTS.md](AGENTS.md) · [llms.txt](llms.txt) | Integration boundaries, roadmap, and machine-readable project map. |
 
-## Repository map
+## Licence, Community & Security
 
-| Repository | Role | Relationship |
-|---|---|---|
-| **nomily-app** | Project entry, cross-project documentation, licence, preview assets, and the optional self-hosted server (`self-host/`) | Start here. It does not contain an installable mobile client by itself. |
-| [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) | SwiftUI client for iPhone and Apple Watch | Its own native project, build instructions, and issue tracker. |
-| [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) | Kotlin / Jetpack Compose client for Android | Its own native project, build instructions, and issue tracker. |
+- **Licence**: Source-available under the [Nomily Small Team License 1.0.0](LICENSE) — free for personal use and teams up to 10 people; larger teams contact <nomily@geekis.com>. Brand assets under [`media/`](media/) are governed by [`media/README.md`](media/README.md).
+- **Community & Support**: [Join Discord](https://discord.gg/uQFj3Rfv54) · [SUPPORT.md](SUPPORT.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md) *(never commit API keys or recordings to issues/PRs)*.
 
-## Build and project layout
-
-The clients share product concepts and protocol expectations, but are separate
-native implementations. Review the relevant repository before choosing a build
-path:
-
-```text
-nomily-app/       project map, licence, public preview assets
-nomily-ios/       iOS app, Watch companion, BLE / ASR / local library modules
-nomily-android/   Android app and core protocol, crypto, audio, ASR, LLM modules
-```
-
-| Goal | Start here |
-|---|---|
-| Build for iPhone or Apple Watch | [`nomily-ios`](https://github.com/Nomily-Ai/nomily-ios) — macOS, Xcode 15+, and a physical iPhone; Apple Watch optional. |
-| Build for Android | [`nomily-android`](https://github.com/Nomily-Ai/nomily-android) — JDK 21, Android Studio or Gradle, and a physical Android phone. |
-| Report a defect | Open an issue in the affected native-client repository with redacted reproduction steps. |
-| Need support or have a project-entry question | Read [SUPPORT.md](SUPPORT.md) or email [nomily@geekis.com](mailto:nomily@geekis.com). |
-| Review terms | Read the [Nomily Small Team License](LICENSE). |
-
-## Licence
-
-The source is available under the [Nomily Small Team License 1.0.0](LICENSE).
-It permits personal use and company use by teams of up to 10 people; larger
-teams need a separate paid licence. Contact <nomily@geekis.com> for commercial
-licensing. This is a source-available licence, not an OSI-approved open-source
-licence.
-
-Brand assets under [`media/`](media/) are excluded from that licence; see
-[`media/README.md`](media/README.md).
-
-## Community and security
-
-### Join the Nomily AI Discord
-
-Ask setup questions, share feedback, and meet other Nomily users in the
-[Nomily AI Discord community](https://discord.gg/uQFj3Rfv54).
-
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before proposing a change. For general
-help, use [SUPPORT.md](SUPPORT.md). Report vulnerabilities privately according
-to [SECURITY.md](SECURITY.md), never in a public issue.
-
-## Star history
+## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=nomily-ai/nomily-app&type=date&legend=top-left)](https://www.star-history.com/#nomily-ai/nomily-app&type=date&legend=top-left)
