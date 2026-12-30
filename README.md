@@ -25,7 +25,7 @@
 
 > [!TIP]
 > **Limited-Time 50% OFF Deal — Vobot V05E Recorder Card (`$109.99` → `$54.99`)**
-> Use Amazon promo code **`M29SP5OW`** at checkout (as featured on DealNews). Ends **Sun, Jan 3, 2027 at 5:00 PM PST / 8:00 PM EST** *(Mon, Jan 4 at 9:00 AM UTC+8)*.
+> Use Amazon promo code **`M29SP5OW`** at checkout (as featured on DealNews). Ends **Sun, Jan 3, 2027 at 5:00 PM PST / 8:00 PM EST**.
 > 👉 [**Get Vobot V05E on Amazon US →**](https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas)
 
 **Nomily AI** is a native, zero-subscription voice second brain for iPhone, Apple Watch, Android, and BLE voice recorders. Transcribe completely offline with **on-device SenseVoice**, or plug in your own **Azure / OpenAI / Anthropic / Gemini / Ollama** keys — and optionally connect your entire recording memory to **Claude Desktop, Cursor, or Codex via 52 native MCP tools**.
