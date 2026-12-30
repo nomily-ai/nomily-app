@@ -26,6 +26,11 @@
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a>
 </p>
 
+> [!TIP]
+> **限時 5 折特惠 — Vobot V05E 錄音卡（`$109.99` → `$54.99`）**
+> 於美國 Amazon 結帳輸入 DealNews 折扣碼 **`M29SP5OW`** 立享 50% OFF！截止時間：**台北/北京時間 1 月 4 日（週一）09:00**（美西 **Jan 3, 5:00 PM PST** / 美東 **8:00 PM EST**）。
+> 👉 [**前往美國 Amazon 購買 Vobot V05E →**](https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas)
+
 **面向 Vobot V05E、Apple Watch 與 iPhone 匯入音訊的 BYOK 錄音夥伴：支援 ASR 轉錄、說話者分離、AI 摘要與本機 ASR 端點。**
 
 Nomily AI 將錄音帶入原生用戶端，使用你設定的服務商轉錄，並透過你選擇的 AI 服務商產生摘要。

@@ -23,6 +23,11 @@
   <a href="README.md">English</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="https://geekis.com">官网</a> · <a href="https://x.com/nomilyai">X (@nomilyai)</a> · <a href="https://www.youtube.com/@Nomily-Ai/shorts">YouTube</a>
 </p>
 
+> [!TIP]
+> **限时 5 折特惠 — Vobot V05E 录音卡（`$109.99` → `$54.99`）**
+> 在美国亚马逊结账输入 DealNews 折扣码 **`M29SP5OW`** 立享 50% OFF！截止时间：**北京时间 1 月 4 日（周一）09:00**（美西 **Jan 3, 5:00 PM PST** / 美东 **8:00 PM EST**）。
+> 👉 [**前往美亚立即入手 Vobot V05E →**](https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas)
+
 **Nomily AI** 是一款面向 iPhone、Apple Watch、Android 与蓝牙录音硬件的原生、零订阅「语音第二大脑」。支持手机端 **SenseVoice 离线转写**，也支持自带 **Azure / OpenAI / Anthropic / Gemini / Ollama** 等自有 API Key，并可通过可选自托管服务端开放 **52 个原生 MCP 工具**，让 **Claude Desktop、Cursor、Codex** 直接读取你的录音与会议记忆。
 
 ---
