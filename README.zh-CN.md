@@ -38,6 +38,35 @@
 
 ---
 
+## 兼容录音卡与设备一览
+
+已有设备可直接接入零订阅 BYOK + MCP，无需更换硬件；若准备新购，主力推荐实测最稳的 **Vobot V05E**：
+
+<table>
+  <tr>
+    <td valign="top">
+
+| 设备型号 | 连接方式 | 说明 |
+| :--- | :--- | :--- |
+| **Vobot V05E** | 蓝牙直连 | **主力重点适配（Best-tested）**，开箱直连 |
+| **TicNote** | 蓝牙直连 | 打开 App 直接配对连接 |
+| **Soundcore Work（飞书录音豆）** | 蓝牙直连 | 打开 App 直接配对连接 |
+| **Comu Action Pro** | 蓝牙直连 | 打开 App 直接配对连接 |
+| **钉钉 A1（DingTalk A1）** | 蓝牙连接（一次性密钥） | 首次获取并输入一次设备密钥后即可直连，后续无需重复调整 |
+| **Plaud** | 蓝牙连接（开发者密钥） | 需先前往开发者网址获取设备密钥并在 App 内填入后连接 |
+| **Apple Watch** | 同步至 iPhone（iOS） | 支持抬腕录音回传；另支持手机麦克风直录与本地音频导入 |
+
+<sub><em>具体兼容性视 App 版本与设备固件而定。商标免责声明：Nomily AI 为独立第三方客户端软件，与 Vobot、出门问问（TicNote）、钉钉（DingTalk）、Anker（Soundcore）、Comu、Plaud、Apple 均无隶属、合作或官方背书关系；上述名称及商标归各自权利人所有。</em></sub>
+
+    </td>
+    <td width="280" align="center" valign="top">
+      <img src="media/screenshots/supported-devices-zh.jpg" width="260" alt="Nomily AI 添加设备实机界面：支持 Vobot V05E、TicNote、钉钉 A1、Soundcore Work、Comu Action Pro、Plaud 与 Apple Watch">
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 快速开始
 
 | 目标 | 入口 |

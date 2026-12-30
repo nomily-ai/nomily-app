@@ -38,6 +38,35 @@
 
 ---
 
+## Supported Recorders & Devices
+
+Use the recorder you already own — or pair a new **Vobot V05E** — with zero monthly subscription:
+
+<table>
+  <tr>
+    <td valign="top">
+
+| Device | Connection | Notes |
+| :--- | :--- | :--- |
+| **Vobot V05E** | Direct Bluetooth | **Primary / best-tested** BLE recorder card |
+| **TicNote** | Direct Bluetooth | Works directly over BLE |
+| **Soundcore Work** | Direct Bluetooth | Works directly over BLE |
+| **Comu Action Pro** | Direct Bluetooth | Works directly over BLE |
+| **DingTalk A1** | Bluetooth (one-time key) | Enter your device key once; connects directly afterward |
+| **Plaud** | Bluetooth (developer key) | Requires fetching your device key from the developer portal before connecting |
+| **Apple Watch** | Companion sync (iOS) | Record on wrist and sync to iPhone; phone mic & audio import also supported |
+
+<sub><em>Compatibility depends on app version and device firmware. Disclaimer: Nomily AI is an independent companion app and is not affiliated with, endorsed by, or sponsored by Vobot, Mobvoi (TicNote), DingTalk, Anker (Soundcore), Comu, Plaud, or Apple. All product names and trademarks belong to their respective owners.</em></sub>
+
+    </td>
+    <td width="280" align="center" valign="top">
+      <img src="media/screenshots/supported-devices-en.jpg" width="260" alt="Nomily AI Add Device screen listing Vobot V05E, TicNote, DingTalk A1, Soundcore Work, Comu Action Pro, Plaud, and Apple Watch">
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Quick Start
 
 | Goal | Where to go |

@@ -41,7 +41,32 @@ Nomily AI 將錄音帶入原生用戶端，使用你設定的服務商轉錄，�
 | [在美國區 App Store 下載](https://apps.apple.com/us/app/nomily-ai/id6811033606) | [在 Google Play 下載](https://play.google.com/store/apps/details?id=com.nomily.app) | [體驗固定範例預覽](https://geekis.com/demo/) | [Nomily AI YouTube Shorts](https://www.youtube.com/@Nomily-Ai/shorts) | [@nomilyai](https://x.com/nomilyai) | [加入社群](https://discord.gg/uQFj3Rfv54) | [Geekis.com](https://geekis.com) |
 
 > **想搭配 Vobot V05E 使用？** [**前往 Amazon 購買 Vobot V05E →**](https://www.amazon.com/dp/B0HHGWYS6J?maas=maas_adg_7561A19815A1FBF370F5F7E1AAD78D3E_afap_abs&ref_=aa_maas&tag=maas)
-> V05E 是 Nomily AI 目前的主要 BLE 錄音輸入裝置。
+> V05E 是 Nomily AI 目前的主力重點適配 BLE 錄音輸入裝置。
+
+## 相容錄音卡與裝置一覽
+
+<table>
+  <tr>
+    <td valign="top">
+
+| 裝置型號 | 連線方式 | 說明 |
+| :--- | :--- | :--- |
+| **Vobot V05E** | 藍牙直連 | **主力重點適配（Best-tested）**，開箱直連 |
+| **TicNote** | 藍牙直連 | 開啟 App 直接配對連線 |
+| **Soundcore Work** | 藍牙直連 | 開啟 App 直接配對連線 |
+| **Comu Action Pro** | 藍牙直連 | 開啟 App 直接配對連線 |
+| **釘釘 A1（DingTalk A1）** | 藍牙連線（一次性金鑰） | 首次輸入一次裝置金鑰後即可直連，後續無需重複調整 |
+| **Plaud** | 藍牙連線（開發者金鑰） | 需先前往開發者網站取得裝置金鑰並於 App 填入後連線 |
+| **Apple Watch** | 同步至 iPhone（iOS） | 支援抬腕錄音同步；亦支援手機麥克風錄音與匯入音訊 |
+
+<sub><em>實際相容性視 App 版本與裝置韌體而定。商標免責聲明：Nomily AI 為獨立第三方應用，與 Vobot、TicNote、DingTalk、Anker（Soundcore）、Comu、Plaud、Apple 均無隸屬或官方背書關係；相關名稱與商標歸各自權利人所有。</em></sub>
+
+    </td>
+    <td width="280" align="center" valign="top">
+      <img src="media/screenshots/supported-devices-zh.jpg" width="260" alt="Nomily AI 新增裝置介面：支援 Vobot V05E、TicNote、釘釘 A1、Soundcore Work、Comu Action Pro、Plaud 與 Apple Watch">
+    </td>
+  </tr>
+</table>
 
 ## 選擇你的路徑
 
